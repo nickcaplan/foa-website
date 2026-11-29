@@ -17,7 +17,7 @@ const date=homepage
   ? new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/London'}).format(new Date(event.start)).replace(',', '')
   : ordinalDateFormatter({weekday:'long',timeZone:'Europe/London'})(event.start);
 ---
-<section class="narnia-landscape" aria-label={supportersPage ? "Fayre Supporters" : "Christmas Fayre"} id={eventPage ? "sign-up" : undefined} data-homepage-christmas={homepage ? "" : undefined} data-hero-snow={snowfall ? "" : undefined} data-supporters-hero={supportersPage ? "" : undefined} style={homepage ? `--narnia-woodland:url(${withBase('/brand/narnia-woodland-continuation.avif')})` : undefined}>
+<section class="narnia-landscape" aria-label={supportersPage ? "Fayre Supporters" : "Christmas Fayre"} id={eventPage ? "sign-up" : undefined} data-homepage-christmas={homepage ? "" : undefined} data-event-page={eventPage ? "" : undefined} data-hero-snow={snowfall ? "" : undefined} data-supporters-hero={supportersPage ? "" : undefined} style={homepage ? `--narnia-woodland:url(${withBase('/brand/narnia-woodland-continuation.avif')})` : undefined}>
 <img class="narnia-landscape__art" src={withBase('/brand/narnia-hero-landscape.avif')} width="1280" height="720" alt="" aria-hidden="true" loading="eager" fetchpriority="high" />
 <div class="narnia-landscape__body">
 {snowfall && <div class="xmas-snow" aria-hidden="true">
@@ -63,6 +63,7 @@ const date=homepage
 .narnia-landscape[data-homepage-christmas] .button{text-shadow:none}
 .narnia-landscape[data-homepage-christmas] .narnia-landscape__secondary{background:#102d3866}
 .narnia-landscape .narnia-landscape__secondary{background:#102d3866}
+@media(min-width:48rem){.narnia-landscape[data-event-page] .narnia-landscape__actions{grid-auto-flow:column;grid-auto-columns:1fr;gap:0 .75rem;width:auto}}
 @media(min-width:48rem){.narnia-landscape[data-homepage-christmas] .narnia-landscape__copy{padding-bottom:5rem}}
 @media(max-width:47.99rem){
 .narnia-landscape[data-homepage-christmas] .narnia-landscape__art{mask-image:linear-gradient(#000 65%,transparent 100%)}
