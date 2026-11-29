@@ -9,7 +9,7 @@ test('Christmas Fayre page links to the official Zeffy raffle page in a new tab'
 });
 test('Christmas Fayre page carries the raffle prices and prizes and no Art Competition section',async()=>{
  const html=await readFile('dist/events/christmas-fayre-2026/index.html','utf8');
- for(const text of ['over 40 prizes worth over £2,600','family days out','dining vouchers','fitness passes','beauty treatments','£2 each, 5 for £8, 10 for £15 or 20 for £25','All of the money from every ticket goes to the Friends of Ashley'])assert.ok(html.includes(text),text);
+ for(const text of ['over 40 prizes worth over £2,600','family days out','dining vouchers','fitness passes','beauty treatments','£2 each, 5 for £8, 10 for £15 or 20 for £25','All of the money from every ticket goes to The Friends of Ashley'])assert.ok(html.includes(text),text);
  assert.ok(!html.includes('id="xmas-art-title"'));
 });
 test('homepage hero swaps the Art Competition button for the Zeffy raffle page in a new tab',async()=>{
