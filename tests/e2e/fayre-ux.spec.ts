@@ -33,3 +33,15 @@ for(const width of [390,1280,1440,1920])test(`contact organisers top right only 
  if(width>=1280){expect(Math.abs(heading!.y-leads!.y)).toBeLessThan(5);expect(leads!.x).toBeGreaterThan(heading!.x+heading!.width);expect(box!.x+box!.width-leads!.x-leads!.width).toBeGreaterThanOrEqual(20);expect(box!.x+box!.width-leads!.x-leads!.width).toBeLessThan(28);}else expect(leads!.y).toBeGreaterThan(heading!.y+heading!.height);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
 });
+
+for(const width of [320,390,768,1440])test(`Fayre page hero has a Raffle CTA beside Volunteer at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:900});await page.goto('/events/christmas-fayre-2026/');await page.evaluate(()=>document.fonts.ready);
+ const hero=page.locator('.narnia-landscape');
+ const raffle=hero.getByRole('link',{name:/^Raffle/});
+ await expect(raffle).toHaveAttribute('href','https://www.zeffy.com/en-GB/ticketing/the-friends-of-ashleys-christmas-raffle--2026');
+ await expect(raffle).toHaveAttribute('target','_blank');await expect(raffle).toHaveAttribute('rel',/noopener/);
+ await expect(raffle).toContainText('(opens in a new tab)');
+ const [v,r]=await Promise.all([hero.getByRole('link',{name:'Volunteer'}).boundingBox(),raffle.boundingBox()]);
+ expect(Math.abs(v!.width-r!.width)).toBeLessThan(1);expect(r!.y).toBeGreaterThan(v!.y);expect(r!.height).toBe(v!.height);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
+});
