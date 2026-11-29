@@ -4,7 +4,7 @@ test('Christmas Fayre page links to the official Zeffy raffle page in a new tab'
  const link=html.match(/<a[^>]*href="(https:\/\/www\.zeffy\.com\/en-GB\/ticketing\/the-friends-of-ashleys-christmas-raffle--2026)"[^>]*>/);
  assert.ok(link,'raffle link present');
  assert.match(link[0],/target="_blank"/);assert.match(link[0],/rel="noopener noreferrer"/);
- assert.ok(html.includes('Our online Christmas raffle opens on Monday 30th November'));
+ assert.ok(html.includes('Our online Christmas raffle is open now and closes on Saturday 5th December at 7pm'));
  assert.ok(html.includes('(opens in a new tab)'));
 });
 test('Christmas Fayre page carries the raffle prices and prizes and no Art Competition section',async()=>{
