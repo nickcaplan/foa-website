@@ -39,7 +39,7 @@ test.describe('without JavaScript',()=>{test.use({javaScriptEnabled:false});test
 test('What’s On Fayre item keeps details and links to volunteering',async({page})=>{await page.goto('/whats-on/');const row=page.locator('[data-event-title="Christmas Fayre"][data-past="false"]');await expect(row.getByRole('link',{name:'Christmas Fayre',exact:true})).toHaveAttribute('href',route);await expect(row.getByRole('link',{name:'Volunteer',exact:true})).toHaveAttribute('href','/christmas-fayre-volunteering/');await expect(row.locator('a a')).toHaveCount(0);});
 
 for (const width of [320, 390]) {
-  test(`Volunteer and Art Competition CTAs share one width at ${width}px`, async ({ page }) => {
+  test(`Volunteer and Raffle CTAs share one width at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto(route);
     const widths = await page.evaluate(() => {
@@ -61,7 +61,6 @@ const snowSponsorRoutes:{url:string,hero:string,widths:number[]}[]=[
  {url:'/christmas-fayre-volunteering/',hero:'.narnia-landscape',widths:[320,390,1024]},
  // Art included since its logo was lowered to the shared family position (Nick, 18 Nov
  // 2026): 1000 guards the band where the old constant shift let clearance fall to 4px.
- {url:'/christmas-fayre-art-competition/',hero:'.fayre-art-hero',widths:[320,390,768,1000,1024]},
 ];
 for(const {url:snowSponsorRoute,hero:heroSel,widths} of snowSponsorRoutes) for(const width of widths) for(const scale of [1,2]) test(`hero snow stays clear of sponsor at ${width}/${scale} on ${snowSponsorRoute}`,async({page})=>{
  await page.setViewportSize({width,height:1000});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(snowSponsorRoute);
@@ -105,7 +104,7 @@ for(const width of [320,390]) test(`snow adds no hero height at 200% text @${wid
 });
 
 // Snow on the volunteering and art heroes: same hero-confined behaviour as the event page.
-const snowRoutes:[string,string][]=[['/christmas-fayre-volunteering/','.narnia-landscape'],['/christmas-fayre-art-competition/','.fayre-art-hero']];
+const snowRoutes:[string,string][]=[['/christmas-fayre-volunteering/','.narnia-landscape']];
 for(const [snowRoute,heroSel] of snowRoutes){
  test(`hero snow present and confined on ${snowRoute}`,async({page})=>{
   await page.setViewportSize({width:390,height:1000});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(snowRoute);
@@ -137,7 +136,7 @@ for(const [snowRoute,heroSel] of snowRoutes){
 
 // Snow must render behind hero content: flake lanes on these pages can reach the
 // copy, CTA or framed picture (QA animation sampling found intersections).
-for(const [snowRoute2,heroSel2,copySel] of [['/christmas-fayre-volunteering/','.narnia-landscape','.narnia-landscape__copy'],['/christmas-fayre-art-competition/','.fayre-art-hero','.fayre-art-hero__copy']] as [string,string,string][]){
+for(const [snowRoute2,heroSel2,copySel] of [['/christmas-fayre-volunteering/','.narnia-landscape','.narnia-landscape__copy']] as [string,string,string][]){
  test(`snow layer stacks behind hero content on ${snowRoute2}`,async({page})=>{
   await page.setViewportSize({width:390,height:1000});await page.goto(snowRoute2);
   const r=await page.evaluate(([h,c])=>{

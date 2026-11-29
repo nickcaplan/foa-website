@@ -67,19 +67,12 @@ const eventJsonLd = {
       </div>
     </section>
 
-    <section class="xmas-section" aria-labelledby="xmas-art-title">
-      <div>
-        <h2 id="xmas-art-title">Art Competition</h2>
-        <p class="xmas-section__lead">Show us your lions, witches and snow queens! The theme is Narnia, and any medium is welcome. Deadline: Monday 30th November.</p>
-        <p class="xmas-actions xmas-art-cta"><a class="button button--large xmas-art-cta__button" href={withBase('/christmas-fayre-art-competition/')}><span class="cta-label">Enter the <span class="cta-tail">Art&nbsp;Competition<svg data-cta-arrow="forward" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></a></p>
-      </div>
-    </section>
-
     <section class="xmas-section" aria-labelledby="xmas-raffle-title">
       <div>
         <h2 id="xmas-raffle-title">Christmas Raffle</h2>
-        <p class="xmas-section__lead">Our online Christmas raffle opens on Monday 30th November and closes on Saturday 5th December, in the evening after the Fayre.</p>
-        <p class="xmas-actions xmas-art-cta"><a class="button button--large xmas-art-cta__button" href="https://www.zeffy.com/en-GB/ticketing/the-friends-of-ashleys-christmas-raffle--2026" target="_blank" rel="noopener noreferrer"><span class="cta-label">Buy <span class="cta-tail">raffle&nbsp;tickets<svg data-cta-arrow="external" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
+        <p class="xmas-section__lead">Our online Christmas raffle opens on Monday 30th November and closes on Saturday 5th December, in the evening after the Fayre. With over 40 prizes worth over £2,600, including family days out, dining vouchers, fitness passes, beauty treatments and kids’ gifts, there is something for everyone.</p>
+        <p class="xmas-section__lead">Tickets are £2 each, 5 for £8, 10 for £15 or 20 for £25. All of the money from every ticket goes to the Friends of Ashley.</p>
+        <p class="xmas-actions xmas-art-cta"><a class="button button--large xmas-art-cta__button" href="https://www.zeffy.com/en-GB/ticketing/the-friends-of-ashleys-christmas-raffle--2026" target="_blank" rel="noopener noreferrer"><span class="cta-label">Buy your <span class="cta-tail">raffle&nbsp;tickets<svg data-cta-arrow="external" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></span><span class="visually-hidden"> (opens in a new tab)</span></a></p>
       </div>
     </section>
 
@@ -243,8 +236,6 @@ const eventJsonLd = {
 .narnia-event .xmas-help-copy .xmas-section__lead:first-child{margin-top:.8rem}
 .narnia-event .xmas-contact__copy{max-width:72ch}
 @container(min-width:56em){
- .narnia-event .xmas-upcoming__grid>section[aria-labelledby="xmas-art-title"]>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 2rem;align-items:center}
- .narnia-event #xmas-art-title{grid-column:1 / -1}
  .narnia-event .xmas-art-cta{margin:0!important}
  .narnia-event .xmas-help-layout .xmas-notes{padding-top:.8rem;border-top:0}
 }
@@ -252,7 +243,6 @@ const eventJsonLd = {
 
 <style is:global>
 @container(min-width:56em){
- .narnia-event .xmas-upcoming__grid>section[aria-labelledby="xmas-art-title"]>div{grid-template-columns:minmax(0,62ch) max-content;justify-content:start}
 }
 </style>
 
@@ -279,7 +269,6 @@ const eventJsonLd = {
 .narnia-event .xmas-followup .xmas-contact .xmas-actions{text-align:left;justify-content:flex-start}
 .narnia-event .xmas-followup .fayre-leads__grid{grid-template-columns:1fr}
 @container(min-width:56em){
- .narnia-event .xmas-upcoming__grid>section[aria-labelledby="xmas-art-title"]>div{grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr);gap:0 2.5rem;justify-content:stretch}
  .narnia-event .xmas-followup:has(.narnia-event-details){grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}
 }
 @media(max-width:47.99rem){
@@ -295,7 +284,6 @@ const eventJsonLd = {
 </style>
 <style is:global>
 /* Keep the art action in the reading flow, beneath its explanation. */
-.narnia-event .xmas-upcoming__grid>section[aria-labelledby="xmas-art-title"]>div{display:block}
 .narnia-event .xmas-stage .xmas-art-cta{margin:1.25rem 0 0!important;max-width:40rem}
 </style>
 <style is:global>
@@ -328,12 +316,12 @@ const eventJsonLd = {
 }
 /* Balance short reading units, rather than leaving a stray last word. */
 .narnia-event .xmas-stage h2,
-.narnia-event .xmas-stage #xmas-art-title + .xmas-section__lead,
+.narnia-event .xmas-stage #xmas-raffle-title + .xmas-section__lead,
 .narnia-event .xmas-stage .xmas-points li,
 .narnia-event .xmas-stage .fayre-leads__card {text-wrap:balance}
 .narnia-event .xmas-stage .xmas-section__lead,
 .narnia-event .xmas-stage .xmas-contact__copy p {text-wrap:pretty}
-.narnia-event .xmas-stage #xmas-art-title + .xmas-section__lead {text-wrap:balance}
+.narnia-event .xmas-stage #xmas-raffle-title + .xmas-section__lead {text-wrap:balance}
 /* Organisers are a byline; contact has its own full-width reading block. */
 .narnia-event .xmas-followup:has(.narnia-event-details){grid-template-columns:minmax(0,1fr);gap:1.5rem}
 .narnia-event .xmas-stage .fayre-leads{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.5rem}

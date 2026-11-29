@@ -5,7 +5,6 @@ import { expect, test } from "@playwright/test";
 // the filed viewport, 100% and 200% root text, day and night. The word-by-word
 // Range check fails on main (both CTAs split) and passes with the fixes.
 const cases: { route: string; button: string; width: number; name: string }[] = [
-  { route: "/christmas-fayre-art-competition/", button: ".art-comp__back .button", width: 390, name: "back-to-fayre CTA (#177)" },
   { route: "/christmas-fayre-volunteering/", button: ".fayre-volunteer__loan .button", width: 320, name: "loan-list CTA (#178)" },
 ];
 
