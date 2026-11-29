@@ -4,6 +4,7 @@ import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
 import EventVisibilityInit from "../components/EventVisibilityInit.astro";
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeFayreHighlights from "../components/HomeFayreHighlights.astro";
 import FundraisingSummary from "../components/FundraisingSummary.astro";
 import { withBase } from "../lib/urls";
 const events = await getCollection("events");
@@ -28,6 +29,7 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
      </div>
     </div>
   </section>
+  <HomeFayreHighlights event={event} />
   <noscript><div class="site-width"><p>Homepage event shown as of the last site update. <a href={withBase(event.path!)}>Christmas Fayre details</a> are always available.</p></div></noscript>
   <section class="fundraising-update" aria-labelledby="fundraising-update-title">
     <div class="site-width">

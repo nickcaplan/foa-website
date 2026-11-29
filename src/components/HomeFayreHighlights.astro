@@ -1,0 +1,37 @@
+---
+import { withBase } from "../lib/urls";
+const { event } = Astro.props;
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/London" });
+// Times come from the Fayre timeline data so this line cannot drift from the Fayre page.
+const at = (label: string) => {
+  const item = (event.schedule ?? []).find((entry: { label: string }) => entry.label === label);
+  if (!item) throw new Error(`Homepage Fayre highlights: timeline item "${label}" is missing`);
+  return clock.format(new Date(item.time));
+};
+const items = [
+  { name: "Christmas tree auction", when: at("Christmas tree auction") },
+  { name: "Ashley School Choir", when: at("Ashley School Choir performance") },
+  { name: "Online raffle, prizes worth over £2,600" },
+];
+---
+<section class="fayre-highlights" aria-labelledby="fayre-highlights-title" data-fayre-highlights>
+  <div class="site-width fayre-highlights__inner">
+    <h2 id="fayre-highlights-title" class="fayre-highlights__title">Also at the Fayre</h2>
+    <ul class="fayre-highlights__list">
+      {items.map((item) => <li>{item.name}{item.when && <> <time>{item.when}</time></>}</li>)}
+      <li><a class="fayre-highlights__link" href={withBase(event.path + "#xmas-timeline-title")}><span class="cta-label">See the full <span class="cta-tail">timeline<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></a></li>
+    </ul>
+  </div>
+</section>
+<style is:global>
+.fayre-highlights{padding:0 0 clamp(1.5rem,4vw,2.5rem)}
+.fayre-highlights__inner{display:grid;gap:.6rem 1.25rem;align-items:baseline;padding-block:1rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fayre-highlights__title{margin:0;font-size:1rem;letter-spacing:.04em;text-transform:uppercase}
+.fayre-highlights__list{display:grid;gap:.4rem;margin:0;padding:0;list-style:none}
+.fayre-highlights__list li{margin:0;padding:0;text-wrap:balance;overflow-wrap:normal}
+.fayre-highlights__list time{font-weight:700}
+.fayre-highlights__link{font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.fayre-highlights__link .cta-icon{display:inline-block;width:1em;height:1em;margin-left:.3em;vertical-align:-.1em}
+.fayre-highlights__link svg{width:100%;height:100%}
+@media(min-width:48rem){.fayre-highlights__inner{grid-template-columns:auto minmax(0,1fr)}.fayre-highlights__list{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem}}
+</style>
