@@ -1788,7 +1788,7 @@ svg.cta-icon {
   .newsletter-letterhead {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.3rem 0.4rem;
+    gap: 0.6rem 0.4rem;
     margin-bottom: 1rem;
     padding-bottom: 0.65rem;
     font-size: 0.8rem;
