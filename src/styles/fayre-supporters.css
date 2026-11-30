@@ -178,7 +178,7 @@
        border needs the .supporter-card prefix to outrank global.css's
        .button{border:1px solid transparent}, which lands after this sheet
        and wins the specificity tie. */
-    /* Nick (30 Nov 2026): on desktop the Glitter Tree card was the tallest in its
+    /* 30 Nov 2026: on desktop the Glitter Tree card was the tallest in its
        row because Copy code and Visit The Glitter Tree stacked. In the three-column
        row (wide enough for both) they share one row; each hugs its label at 13.5px
        with a tighter icon lane (6px between label and icon). Below that width, and in the compact single-column

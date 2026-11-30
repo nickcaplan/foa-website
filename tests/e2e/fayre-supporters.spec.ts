@@ -1341,7 +1341,7 @@ test("partner CTAs share one width in the desktop row", async ({ page }) => {
   await page.goto(route);
   const w = await page.evaluate(() =>
     [...document.querySelectorAll(".supporter-card a.fayre-supporters__button")]
-      // The Glitter link shares a row with Copy code at this width (Nick, 30 Nov
+      // The Glitter link shares a row with Copy code at this width (30 Nov
       // 2026), so it hugs its label; the other seven span their card.
       .filter((b) => !b.parentElement!.querySelector("[data-copy-code]"))
       .map((b) => b.getBoundingClientRect().width),
@@ -1384,7 +1384,7 @@ test("partner CTAs share one height across the whole three-column range", async 
   expect(new Set(tops).size, "partner cards stack below 1152px").toBe(8);
 });
 
-// Nick (30 Nov 2026): on desktop the Glitter Tree card was the tallest in its
+// 30 Nov 2026: on desktop the Glitter Tree card was the tallest in its
 // row because Copy code and Visit The Glitter Tree stacked. At 1280px and up
 // (three-column row) they share one row inside the card; phones, tablets and
 // the narrower two-row desktop widths keep the stacked full-width buttons.
