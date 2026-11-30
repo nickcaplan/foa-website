@@ -1012,8 +1012,9 @@ test("card titles are bigger only in the desktop three-column row", async ({
 
 // Design re-review of 96024ee (19 Nov 2026, round 7): the page shared the
 // Fayre social card, whose alt text describes the Fayre date and venue.
-// Supporters now has its own card with accurate alt text. The v3 card
-// (20 Nov 2026) shows the seven sponsor logos and its alt names all seven.
+// Supporters now has its own card with accurate alt text. The v4 card
+// (30 Nov 2026) shows all eight sponsor logos below the headline sponsor and
+// its alt names every one.
 test("supporters has its own social card with accurate alt text", async ({
   page,
 }) => {
@@ -1021,7 +1022,7 @@ test("supporters has its own social card with accurate alt text", async ({
   const ogImage = page.locator('meta[property="og:image"]');
   await expect(ogImage).toHaveAttribute(
     "content",
-    /fayre-supporters-2026-v3\.jpg/,
+    /fayre-supporters-2026-v4\.jpg/,
   );
   const alt = await page
     .locator('meta[property="og:image:alt"]')
@@ -1030,9 +1031,11 @@ test("supporters has its own social card with accurate alt text", async ({
   expect(alt).toContain("Ottershaw Christmas Tree Farm");
   expect(alt).toContain("The Glitter Tree");
   expect(alt).toContain("Galeta");
+  expect(alt).toContain("The Ginger Bread Man Bakery");
   expect(alt).toContain("W3 Colour");
   expect(alt).toContain("Moore's Tree Company");
   expect(alt).toContain("Giardina Family Butchers");
+  expect(alt).toContain("Kinderzimmer nursery");
 });
 
 // Nick (19 Nov 2026, 18:38, design agent Direction A): small sponsor marks in
