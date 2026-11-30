@@ -19,7 +19,7 @@ test("supporters page loads with the Fayre navigation marking it current", async
   const response = await page.goto(route);
   expect(response!.status()).toBe(200);
   const nav = page.getByRole("navigation", { name: "Christmas Fayre pages" });
-  await expect(nav.getByRole("link")).toHaveCount(4);
+  await expect(nav.getByRole("link")).toHaveCount(3);
   await expect(nav.getByRole("link", { name: "Supporters" })).toHaveAttribute(
     "aria-current",
     "page",

@@ -90,7 +90,7 @@ test("supporter tiles and cards never paint as empty boxes", async () => {
 });
 
 test("the hero artwork is preloaded on the Christmas hero pages", async () => {
-  for (const page of ["index.html", "events/christmas-fayre-2026/index.html", "christmas-fayre-supporters/index.html", "christmas-fayre-art-competition/index.html"]) {
+  for (const page of ["index.html", "events/christmas-fayre-2026/index.html", "christmas-fayre-supporters/index.html"]) {
     const html = await read(page);
     const preloads = [...html.matchAll(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g)];
     assert.deepEqual(preloads.map((m) => m[0].match(/href="([^"]*)"/)?.[1]),

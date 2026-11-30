@@ -30,7 +30,8 @@ test("all pages share the larger desktop introduction/navigation row and an inde
     assert.equal(html.match(/\bdata-theme-toggle(?=[\s=>])/g)?.length, 2, route);
     assert.match(html, /class="mobile-menu-theme"[\s\S]*?data-theme-toggle/, route);
     assert.match(html, /<a class="mobile-menu-home" href="\/(?:foa-website\/)?" aria-label="The Friends of Ashley home">/, route);
-    assert.match(html.slice(menuStartCheck(html)), /href="\/(?:foa-website\/)?events\/christmas-fayre-2026\/"[\s\S]*?aria-label="Christmas Fayre pages"[\s\S]*?href="\/(?:foa-website\/)?christmas-fayre-volunteering\/"[\s\S]*?href="\/(?:foa-website\/)?christmas-fayre-art-competition\/"/, route);
+    assert.match(html.slice(menuStartCheck(html)), /href="\/(?:foa-website\/)?events\/christmas-fayre-2026\/"[\s\S]*?aria-label="Christmas Fayre pages"[\s\S]*?href="\/(?:foa-website\/)?christmas-fayre-volunteering\/"/, route);
+    assert.doesNotMatch(html.slice(menuStartCheck(html)), /christmas-fayre-art-competition/, route);
     const menuStart = html.indexOf('id="mobile-menu"');
     assert.ok(menuStart > html.indexOf("</header>"), route);
     assert.doesNotMatch(html.slice(menuStart), /href="\/(?:foa-website\/)?events\/fireworks-2026\/"/, "retired event is not an active menu item");
@@ -115,14 +116,6 @@ test("every public page embeds one mobile home-linked logo beside its heading", 
         assert.match(main, /class="homepage-mobile-identity"/, path.pathname);
         assert.doesNotMatch(main, /class="mobile-page-logo page-logo-home"/, path.pathname);
       }
-      continue;
-    }
-    if (path.pathname.includes("christmas-fayre-art-competition")) {
-      // Approved 11 November 2026: the art competition hero carries no logo;
-      // the identity bar above it links home.
-      assert.match(main, /class="homepage-mobile-identity"/, path.pathname);
-      assert.match(main, /class="homepage-mobile-identity__home" href="\//, path.pathname);
-      assert.doesNotMatch(main, /class="mobile-page-logo page-logo-home"/, path.pathname);
       continue;
     }
     assert.equal(main.match(/class="mobile-page-logo page-logo-home"/g)?.length, 1, path.pathname);

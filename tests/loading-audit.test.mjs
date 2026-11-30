@@ -19,7 +19,7 @@ test('fayre route styles ship in the shared head stylesheet, not body-inlined',a
  // page styles inlined in the body, which applied after first paint and caused the
  // #182 cold-load hero shift. The new invariant: fayre/hero rules live in the
  // head-linked FayrePageStyles bundle; no body <style> may carry them.
- const html=await readFile('dist/christmas-fayre-art-competition/index.html','utf8');
+ const html=await readFile('dist/christmas-fayre-volunteering/index.html','utf8');
  const styles=[...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)].map(m=>m[0]);
  assert.ok(styles.some(t=>/FayrePageStyles/.test(t)),'FayrePageStyles bundle linked in the head');
  const body=html.split(/<body[^>]*>/i)[1]??'';

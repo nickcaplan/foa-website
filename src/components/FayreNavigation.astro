@@ -1,11 +1,10 @@
 ---
 import { withBase } from '../lib/urls';
-interface Props { current: 'event' | 'volunteer' | 'art' | 'supporters' }
+interface Props { current: 'event' | 'volunteer' | 'supporters' }
 const { current } = Astro.props;
 const pages = [
   { key: 'event', label: 'Fayre', path: '/events/christmas-fayre-2026/' },
   { key: 'volunteer', label: 'Volunteer', path: '/christmas-fayre-volunteering/' },
-  { key: 'art', label: 'Art competition', path: '/christmas-fayre-art-competition/' },
   { key: 'supporters', label: 'Supporters', path: '/christmas-fayre-supporters/' },
 ];
 if (!pages.some(page => page.key === current)) throw new Error(`FayreNavigation: unknown current "${current}"`);

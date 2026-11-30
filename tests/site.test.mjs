@@ -45,8 +45,13 @@ test("retired Fireworks URLs redirect home without active event effects or sales
   for (const route of ["/events/fireworks-2026/", "/fireworks-volunteering/"]) assert.ok(rules.includes(`${route} / 301!`));
 });
 
+test("the retired Art Competition URL redirects to the Christmas Fayre page", async () => {
+  const rules = await readFile(path.join(dist, "_redirects"), "utf8");
+  for (const route of ["/christmas-fayre-art-competition", "/christmas-fayre-art-competition/", "/christmas-fayre-art-competition/index.html"]) assert.ok(rules.includes(`${route} /events/christmas-fayre-2026/ 301!`), route);
+});
+
 test("the four changed pages use compact purpose-made social cards", async () => {
-  const cards={"":"home","whats-on":"whats-on","events/christmas-fayre-2026":"christmas-fayre","christmas-fayre-volunteering":"fayre-volunteering","christmas-fayre-art-competition":"art-competition"};
+  const cards={"":"home","whats-on":"whats-on","events/christmas-fayre-2026":"christmas-fayre","christmas-fayre-volunteering":"fayre-volunteering"};
   for(const [route,name] of Object.entries(cards)) {
     const html=await readFile(path.join(dist,route,"index.html"),"utf8");
     const version=["home","whats-on"].includes(name)?"v3":(name==="christmas-fayre"?"v1":"v2");
@@ -153,7 +158,7 @@ test("navigation exposes the menu on Home and both menus on interior pages", asy
       const destinations = [...nav.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
       const expected = ["/", "/newsletter/", "/whats-on/", "/fundraising/", "/get-involved/", "/uniform/"];
       if (label === "Mobile navigation") {
-        expected.splice(3, 0, "/events/christmas-fayre-2026/", "/christmas-fayre-volunteering/", "/christmas-fayre-art-competition/", "/christmas-fayre-supporters/");
+        expected.splice(3, 0, "/events/christmas-fayre-2026/", "/christmas-fayre-volunteering/", "/christmas-fayre-supporters/");
         expected.splice(expected.indexOf("/get-involved/"), 1);
         expected.push("/contact/");
       }
