@@ -813,7 +813,7 @@ test("the Giardina card carries an ornate G monogram tile", async ({
       .getBoundingClientRect();
     const rowMates = [
       ...document.querySelectorAll(
-        ".supporter-card:not(.supporter-card--monogram)",
+        ".supporter-card:not(.supporter-card--monogram):not([aria-labelledby='supporter-gingerbread'])",
       ),
     ]
       .map((m) => {
@@ -864,8 +864,8 @@ test("the Giardina card carries an ornate G monogram tile", async ({
   expect(t.titleSize, "card keeps the desktop title size").toBe("24px");
   expect(Math.abs(t.h3TopVsPad), "heading at the top padding").toBeLessThanOrEqual(2);
   expect(Math.abs(t.copyGap - 9.6), "normal copy gap").toBeLessThanOrEqual(2);
-  // Giardina shares the third row with the bakery card (30 Nov 2026), which is
-  // also a monogram card and so is not counted here: no other row-mates.
+  // Giardina shares the third row with the bakery card (30 Nov 2026), which
+  // carries the bakery's own logo and is not counted here: no other row-mates.
   expect(t.mateH.length, "no other row-mates on the last row").toBe(0);
 });
 
@@ -1049,7 +1049,7 @@ test("the hero shows the sponsor mark row below the subtitle, non-interactive", 
   await expect(row).toHaveCount(1);
   await expect(row).toHaveAttribute("aria-hidden", "true");
   const imgs = row.locator("img");
-  await expect(imgs).toHaveCount(7);
+  await expect(imgs).toHaveCount(8);
   for (const img of await imgs.all()) await expect(img).toHaveAttribute("alt", "");
   await expect(imgs.nth(0)).toHaveAttribute("src", /martin-flashman\.png/);
   await expect(imgs.nth(1)).toHaveAttribute("src", /kinderzimmer-mark\.svg/);
@@ -1058,6 +1058,7 @@ test("the hero shows the sponsor mark row below the subtitle, non-interactive", 
   await expect(imgs.nth(4)).toHaveAttribute("src", /galeta\.svg/);
   await expect(imgs.nth(5)).toHaveAttribute("src", /w3-colour\.svg/);
   await expect(imgs.nth(6)).toHaveAttribute("src", /moores-tree-company\.jpg/);
+  await expect(imgs.nth(7)).toHaveAttribute("src", /ginger-bread-man-mark\.png/);
   // No text mark for Giardina anywhere in the hero.
   await expect(row.locator(".narnia-landscape__supporters-word")).toHaveCount(0);
   // Nothing in the row is a link or otherwise interactive.
@@ -1069,12 +1070,12 @@ test("the hero shows the sponsor mark row below the subtitle, non-interactive", 
     return intro.nextElementSibling === row;
   });
   expect(order).toBe(true);
-  // The six partner marks share one wrapper.
+  // The seven partner marks share one wrapper.
   const shared = await page.evaluate(() => {
     const partners = document.querySelector(
       ".narnia-landscape__supporters-partners",
     )!;
-    return partners.querySelectorAll("img").length === 6;
+    return partners.querySelectorAll("img").length === 7;
   });
   expect(shared).toBe(true);
 });
@@ -1087,14 +1088,14 @@ test("the hero shows the sponsor mark row below the subtitle, non-interactive", 
 // 96x48 at 1440; #FFF6EB, Glitter's 4px radius), gaps 12/20/24 (1440 keeps
 // the 768 gaps so all six marks share one line inside the 624px column). On
 // phones the partner group wraps under Martin as a unit on one line with 8px
-// between the lines; from 768px all six share one line. Giardina has no hero
+// between the lines; from 768px the seven partners also wrap under Martin on one line of their own. Giardina has no hero
 // mark (Nick, 22:32: logo marks only). Fails on any size drift.
-test("the hero sponsor row matches the six-mark sizes", async ({ page }) => {
+test("the hero sponsor row matches the seven-mark sizes", async ({ page }) => {
   const tiers = [
     { w: 320, lead: 152, side: [22, 32], tile: 32, galeta: [62, 32], gap: 8, lines: 2 },
     { w: 390, lead: 176, side: [27, 38], tile: 38, galeta: [76, 38], gap: 10, lines: 2 },
-    { w: 768, lead: 200, side: [34, 48], tile: 48, galeta: [88, 48], gap: 12, lines: 1 },
-    { w: 1440, lead: 224, side: [34, 48], tile: 48, galeta: [96, 48], gap: 12, lines: 1 },
+    { w: 768, lead: 200, side: [34, 48], tile: 48, galeta: [88, 48], gap: 12, lines: 2 },
+    { w: 1440, lead: 224, side: [34, 48], tile: 48, galeta: [96, 48], gap: 12, lines: 2 },
   ];
   for (const t of tiers) {
     await page.setViewportSize({ width: t.w, height: 900 });
@@ -1107,7 +1108,7 @@ test("the hero sponsor row matches the six-mark sizes", async ({ page }) => {
       const imgs = [
         ...row.querySelectorAll(".narnia-landscape__supporters-partners img"),
       ].map((i) => i.getBoundingClientRect());
-      const [kinder, otter, glitter, galeta, w3, moores] = imgs;
+      const [kinder, otter, glitter, galeta, w3, moores, bakery] = imgs;
       const gaps = [];
       for (let k = 0; k + 1 < imgs.length; k++) {
         if (Math.abs(imgs[k].top - imgs[k + 1].top) < 2)
@@ -1128,6 +1129,7 @@ test("the hero sponsor row matches the six-mark sizes", async ({ page }) => {
         galeta: [galeta.width, galeta.height],
         w3: [w3.width, w3.height],
         moores: [moores.width, moores.height],
+        bakery: [bakery.width, bakery.height],
         partnerTop: kinder.top,
         partnerTops: imgs.map((r) => r.top),
         gaps,
@@ -1147,20 +1149,22 @@ test("the hero sponsor row matches the six-mark sizes", async ({ page }) => {
     expect(m.lead.borderColor).toBe("rgb(201, 166, 95)");
     expect(Math.abs(m.otter[0] - t.side[0]), `${t.w}px otter width`).toBeLessThanOrEqual(1);
     expect(Math.abs(m.otter[1] - t.side[1]), `${t.w}px otter height`).toBeLessThanOrEqual(1);
-    for (const [name, g] of [["kinderzimmer", m.kinder], ["glitter", m.glitter], ["w3", m.w3], ["moores", m.moores]] as const) {
+    for (const [name, g] of [["kinderzimmer", m.kinder], ["glitter", m.glitter], ["w3", m.w3], ["moores", m.moores], ["bakery", m.bakery]] as const) {
       expect(Math.abs(g[0] - t.tile), `${t.w}px ${name} tile width`).toBeLessThanOrEqual(1);
       expect(Math.abs(g[1] - t.tile), `${t.w}px ${name} tile height`).toBeLessThanOrEqual(1);
     }
     expect(Math.abs(m.galeta[0] - t.galeta[0]), `${t.w}px galeta tile width`).toBeLessThanOrEqual(1);
     expect(Math.abs(m.galeta[1] - t.galeta[1]), `${t.w}px galeta tile height`).toBeLessThanOrEqual(1);
-    for (const bg of m.tileBgs)
+    // The bakery's own logo is white and orange on black, so its tile is black.
+    for (const bg of m.tileBgs.slice(0, -1))
       expect(bg, `${t.w}px partner tiles are white`).toBe("rgb(255, 255, 255)");
+    expect(m.tileBgs.at(-1), `${t.w}px bakery tile is black`).toBe("rgb(0, 0, 0)");
     expect(m.creamBg, `${t.w}px galeta tile is warm cream`).toBe("rgb(255, 246, 235)");
     if (t.lines === 2) {
       expect(m.partnerTop, `${t.w}px: partner group wraps under Martin`).toBeGreaterThan(m.lead.bottom + 5);
       expect(Math.abs(m.lineGap - 8), `${t.w}px: 8px between the two lines`).toBeLessThanOrEqual(2);
     } else {
-      expect(m.gaps.length, `${t.w}px: partners share one line`).toBe(5);
+      expect(m.gaps.length, `${t.w}px: partners share one line`).toBe(6);
       for (const g of m.gaps)
         expect(Math.abs(g - t.gap), `${t.w}px partner gap`).toBeLessThanOrEqual(1);
       const leadMid = (m.lead.top + m.lead.bottom) / 2;
@@ -1256,19 +1260,19 @@ test("the hero marks never overflow and stay inside the hero", async ({
         expect(p.right, `${label}: mark ${i} inside hero (right)`).toBeLessThanOrEqual(m.heroR + 1);
         expect(p.bottom, `${label}: mark ${i} inside hero (bottom)`).toBeLessThanOrEqual(m.heroB + 1);
       }
-      if ((width === 320 || width === 390) && scale === 2) {
+      if (width === 320 || width === 390) {
         expect(m.partnerTop, `${label}: partner group drops under Martin`).toBeGreaterThan(m.leadBottom + 5);
         expect(Math.abs(m.lineGap - 8), `${label}: 8px between the lines`).toBeLessThanOrEqual(2);
         // Design agent final review (19 Nov 2026): enlarged text wraps the
-        // group an intentional 3+3 (Kinderzimmer, 25 Nov 2026) - Kinderzimmer/Ottershaw/Glitter,
-        // then Galeta/W3/Moore's - never a 4+1 orphan line.
+        // group an intentional 4+3 (bakery, 30 Nov 2026) - Kinderzimmer/Ottershaw/Glitter/Galeta,
+        // then W3/Moore's/bakery - never a 4+1 orphan line.
         const lines = new Map<number, number>();
         for (const p of m.parts) {
           const key = [...lines.keys()].find((k) => Math.abs(k - p.top) < 2);
           lines.set(key ?? p.top, (lines.get(key ?? p.top) ?? 0) + 1);
         }
         const counts = [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
-        expect(counts, `${label}: intentional 3+3 wrap, no orphan`).toEqual([3, 3]);
+        expect(counts, `${label}: intentional 4+3 wrap, no orphan`).toEqual([4, 3]);
       }
     }
   }

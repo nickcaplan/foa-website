@@ -64,7 +64,7 @@ test("supporter tiles and cards never paint as empty boxes", async () => {
   const hero = html.match(/narnia-landscape__supporters"[\s\S]*?<\/span>\s*<\/div>/)?.[0];
   assert.ok(hero, "hero supporters strip found");
   const heroImgs = [...hero.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-  assert.equal(heroImgs.length, 7, "seven hero logos (Martin Flashman plus six partners)");
+  assert.equal(heroImgs.length, 8, "eight hero logos (Martin Flashman plus seven partners)");
   for (const tag of heroImgs) {
     assert.match(tag, /class="[^"]*reveal-on-load/, `hero logo fades in: ${tag.slice(0, 80)}`);
   }
@@ -75,8 +75,8 @@ test("supporter tiles and cards never paint as empty boxes", async () => {
     "/brand/foa-logo-christmas-ivory.svg",
     "/brand/glitter-tree.webp",
     "/sponsors/galeta.svg",
-    "/sponsors/ginger-bread-man-monogram.svg",
     "/sponsors/giardina-monogram.svg",
+    "/sponsors/ginger-bread-man-bakery.png",
     "/sponsors/kinderzimmer-mark.svg",
     "/sponsors/martin-flashman.png",
     "/sponsors/moores-tree-company.jpg",
