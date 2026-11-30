@@ -1340,14 +1340,16 @@ test("partner CTAs share one width in the desktop row", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(route);
   const w = await page.evaluate(() =>
-    [...document.querySelectorAll(".supporter-card a.fayre-supporters__button")].map(
-      (b) => b.getBoundingClientRect().width,
-    ),
+    [...document.querySelectorAll(".supporter-card a.fayre-supporters__button")]
+      // The Glitter link shares a row with Copy code at this width (Nick, 30 Nov
+      // 2026), so it hugs its label; the other seven span their card.
+      .filter((b) => !b.parentElement!.querySelector("[data-copy-code]"))
+      .map((b) => b.getBoundingClientRect().width),
   );
-  expect(w.length).toBe(8);
-  // Three columns (3+3+2): every CTA spans its card's full internal
-  // width, so all eight share one width.
-  for (let i = 1; i < 8; i++)
+  expect(w.length).toBe(7);
+  // Three columns (3+3+2): every other CTA spans its card's full internal
+  // width, so all seven share one width.
+  for (let i = 1; i < 7; i++)
     expect(Math.abs(w[0] - w[i]), `card 0/${i} CTA width`).toBeLessThanOrEqual(2);
 });
 
@@ -1380,4 +1382,33 @@ test("partner CTAs share one height across the whole three-column range", async 
     ),
   );
   expect(new Set(tops).size, "partner cards stack below 1152px").toBe(8);
+});
+
+// Nick (30 Nov 2026): on desktop the Glitter Tree card was the tallest in its
+// row because Copy code and Visit The Glitter Tree stacked. At 1280px and up
+// (three-column row) they share one row inside the card; phones, tablets and
+// the narrower two-row desktop widths keep the stacked full-width buttons.
+test("Copy code and Visit The Glitter Tree share one row on wide desktop only", async ({ page }) => {
+  for (const [width, sameRow] of [[1280, true], [1440, true], [1920, true], [1152, false], [768, false], [390, false]] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(route);
+    const m = await page.evaluate(() => {
+      const card = document.querySelector("#supporter-glitter")!.closest(".supporter-card")!;
+      const copy = card.querySelector("[data-copy-code]")!.getBoundingClientRect();
+      const visit = card.querySelector("a.fayre-supporters__button")!.getBoundingClientRect();
+      const box = card.querySelector(".supporter-card__actions")!.getBoundingClientRect();
+      return { copy: { l: copy.left, r: copy.right, t: copy.top, h: copy.height }, visit: { l: visit.left, r: visit.right, t: visit.top, h: visit.height }, box: { l: box.left, r: box.right }, scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth };
+    });
+    expect(m.scrollW, `${width}px no horizontal overflow`).toBeLessThanOrEqual(m.clientW);
+    if (sameRow) {
+      expect(Math.abs(m.copy.t - m.visit.t), `${width}px same row`).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.copy.h - m.visit.h), `${width}px same height`).toBeLessThanOrEqual(1);
+      expect(m.copy.l, `${width}px inside card (left)`).toBeGreaterThanOrEqual(m.box.l - 1);
+      expect(m.visit.r, `${width}px inside card (right)`).toBeLessThanOrEqual(m.box.r + 1);
+      expect(m.visit.l - m.copy.r, `${width}px 6px gap`).toBeGreaterThanOrEqual(5);
+    } else {
+      expect(m.visit.t, `${width}px stacked`).toBeGreaterThan(m.copy.t + m.copy.h);
+      expect(Math.abs(m.copy.r - m.copy.l - (m.box.r - m.box.l)), `${width}px full width`).toBeLessThanOrEqual(2);
+    }
+  }
 });
