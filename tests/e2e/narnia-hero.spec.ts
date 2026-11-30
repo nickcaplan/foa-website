@@ -79,30 +79,7 @@ for (const [width, height] of [[390, 844], [412, 915]]) {
 }
 
 // Phone centres the stack; desktop left-aligns the copy column beside the framed picture.
-for (const width of [360, 390, 412, 1280, 1366, 1440]) {
-  test(`art competition theme and title align at ${width}px`, async ({page}) => {
-    await page.setViewportSize({width, height:900});
-    await page.goto('/christmas-fayre-art-competition/');
-    await page.evaluate(() => document.fonts.ready);
-    const layout = await page.locator('.fayre-art-hero').evaluate(panel => {
-      const theme = panel.querySelector('.fayre-art-hero__theme')!;
-      const title = panel.querySelector('h1')!;
-      const t = theme.getBoundingClientRect(); const h = title.getBoundingClientRect(); const r = panel.getBoundingClientRect();
-      return {
-        themeCentre: t.x + t.width / 2, titleCentre: h.x + h.width / 2, panelCentre: r.x + r.width / 2,
-        themeLeft: t.x, titleLeft: h.x,
-      };
-    });
-    if (width < 768) {
-      expect(Math.abs(layout.themeCentre - layout.titleCentre)).toBeLessThan(1);
-      expect(Math.abs(layout.themeCentre - layout.panelCentre)).toBeLessThan(1);
-    } else {
-      expect(Math.abs(layout.themeLeft - layout.titleLeft)).toBeLessThan(1);
-    }
-  });
-}
-
-for (const route of ['/christmas-fayre-art-competition/', '/events/christmas-fayre-2026/', '/christmas-fayre-volunteering/']) {
+for (const route of ['/events/christmas-fayre-2026/', '/christmas-fayre-volunteering/']) {
   for (const width of [1024, 1280, 1440]) {
     test(`${route}: full hero outline clears the desktop header at ${width}px`, async ({page}) => {
       await page.setViewportSize({width, height:900});

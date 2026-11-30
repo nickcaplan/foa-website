@@ -1,5 +1,5 @@
 import {expect,test} from '@playwright/test';
-const routes=['/','/about/','/christmas-fayre-art-competition/','/christmas-fayre-volunteering/','/committee/','/contact/','/fundraising/','/get-involved/','/meeting-minutes/','/newsletter/','/privacy/','/reps/','/uniform/','/whats-on/','/events/christmas-fayre-2026/'];
+const routes=['/','/about/','/christmas-fayre-volunteering/','/committee/','/contact/','/fundraising/','/get-involved/','/meeting-minutes/','/newsletter/','/privacy/','/reps/','/uniform/','/whats-on/','/events/christmas-fayre-2026/'];
 for(const width of [1024,1280,1440])for(const route of routes){
  test(`${route}: header matches opening panel at ${width}px`,async({page})=>{
   await page.setViewportSize({width,height:1000});await page.goto(route);

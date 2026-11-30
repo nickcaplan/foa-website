@@ -8,6 +8,7 @@ export default defineConfig({
   redirects: {
     "/events/fireworks-2026/": { destination: process.env.BASE_PATH || "/", status: 301 },
     "/fireworks-volunteering/": { destination: process.env.BASE_PATH || "/", status: 301 },
+    "/christmas-fayre-art-competition/": { destination: `${(process.env.BASE_PATH || "/").replace(/\/?$/, "/")}events/christmas-fayre-2026/`, status: 301 },
   },
   site: process.env.SITE_URL || "https://www.thefriendsofashley.org",
   base: process.env.BASE_PATH || "/",
@@ -16,5 +17,5 @@ export default defineConfig({
   vite: { build: { assetsInlineLimit: (filePath, content) =>
     filePath.endsWith('.css') ? content.byteLength <= SMALL_CSS_INLINE_LIMIT : undefined } },
   publicDir: "./assets",
-  integrations: [sitemap({ filter: (page) => !page.includes("/preview/") && !/\/(events\/fireworks-2026|fireworks-volunteering)\/?$/.test(page) })],
+  integrations: [sitemap({ filter: (page) => !page.includes("/preview/") && !/\/(events\/fireworks-2026|fireworks-volunteering|christmas-fayre-art-competition)\/?$/.test(page) })],
 });
