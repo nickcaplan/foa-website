@@ -1130,10 +1130,10 @@ test("the hero sponsor row matches the seven-mark sizes", async ({ page }) => {
         w3: [w3.width, w3.height],
         moores: [moores.width, moores.height],
         bakery: [bakery.width, bakery.height],
-        partnerTop: kinder.top,
+        partnerTop: Math.min(...imgs.map((r) => r.top)),
         partnerTops: imgs.map((r) => r.top),
         gaps,
-        lineGap: kinder.top - lead.bottom,
+        lineGap: Math.min(...imgs.map((r) => r.top)) - lead.bottom,
         tileBgs: [
           ...row.querySelectorAll(".narnia-landscape__supporters-tile"),
         ].map((i) => getComputedStyle(i).backgroundColor),
@@ -1246,8 +1246,8 @@ test("the hero marks never overflow and stay inside the hero", async ({
           heroR: hero.right,
           heroB: hero.bottom,
           leadBottom: lead.bottom,
-          partnerTop: parts[0].top,
-          lineGap: parts[0].top - lead.bottom,
+          partnerTop: Math.min(...parts.map((r) => r.top)),
+          lineGap: Math.min(...parts.map((r) => r.top)) - lead.bottom,
           parts: parts.map((r) => ({
             top: r.top, left: r.left, right: r.right, bottom: r.bottom,
           })),
@@ -1264,15 +1264,15 @@ test("the hero marks never overflow and stay inside the hero", async ({
         expect(m.partnerTop, `${label}: partner group drops under Martin`).toBeGreaterThan(m.leadBottom + 5);
         expect(Math.abs(m.lineGap - 8), `${label}: 8px between the lines`).toBeLessThanOrEqual(2);
         // Design agent final review (19 Nov 2026): enlarged text wraps the
-        // group an intentional 4+3 (bakery, 30 Nov 2026) - Kinderzimmer/Ottershaw/Glitter/Galeta,
-        // then W3/Moore's/bakery - never a 4+1 orphan line.
+        // group an intentional 3+4 (Nick, 30 Nov 2026) - Ottershaw/Glitter/Galeta,
+        // then Kinderzimmer/W3/Moore's/bakery - never an orphan line.
         const lines = new Map<number, number>();
         for (const p of m.parts) {
           const key = [...lines.keys()].find((k) => Math.abs(k - p.top) < 2);
           lines.set(key ?? p.top, (lines.get(key ?? p.top) ?? 0) + 1);
         }
         const counts = [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
-        expect(counts, `${label}: intentional 4+3 wrap, no orphan`).toEqual([4, 3]);
+        expect(counts, `${label}: intentional 3+4 wrap, no orphan`).toEqual([3, 4]);
       }
     }
   }
