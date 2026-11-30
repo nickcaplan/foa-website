@@ -33,7 +33,9 @@ test("Martin Flashman and Co leads the page, before Ottershaw and The Glitter Tr
   await expect(page.locator(".narnia-landscape h1")).toHaveText("Fayre Supporters");
   const headings = await page
     .locator(".fayre-lead__name, .supporter-card h3")
-    .allTextContents();
+    .evaluateAll((els) =>
+      els.map((el) => el.textContent?.trim() || el.querySelector("img")?.alt || ""),
+    );
   expect(headings).toEqual([
     "Martin Flashman and Co",
     "Kinderzimmer",
