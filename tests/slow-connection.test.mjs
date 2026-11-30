@@ -69,12 +69,13 @@ test("supporter tiles and cards never paint as empty boxes", async () => {
     assert.match(tag, /class="[^"]*reveal-on-load/, `hero logo fades in: ${tag.slice(0, 80)}`);
   }
   const cards = [...html.matchAll(/<img\b[^>]*loading="lazy"[^>]*>/g)].map((m) => m[0]);
-  // Lead well, seven card logos, the site footer logo and the lazy mobile menu logo.
+  // Lead well, eight card logos, the site footer logo and the lazy mobile menu logo.
   assert.deepEqual(cards.map((tag) => tag.match(/src="([^"]*)"/)?.[1]).sort(), [
     "/brand/foa-logo-christmas-ivory.svg",
     "/brand/foa-logo-christmas-ivory.svg",
     "/brand/glitter-tree.webp",
     "/sponsors/galeta.svg",
+    "/sponsors/ginger-bread-man-monogram.svg",
     "/sponsors/giardina-monogram.svg",
     "/sponsors/kinderzimmer-mark.svg",
     "/sponsors/martin-flashman.png",

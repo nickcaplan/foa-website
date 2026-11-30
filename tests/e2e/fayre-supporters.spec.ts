@@ -43,6 +43,7 @@ test("Martin Flashman and Co leads the page, before Ottershaw and The Glitter Tr
     "W3 Colour",
     "Moore's Tree Company",
     "Giardina Family Butchers",
+    "The Ginger Bread Man Bakery",
   ]);
   const lead = page.locator(".fayre-lead");
   await expect(lead.locator(".fayre-lead__label")).toHaveText(
@@ -739,8 +740,8 @@ test("desktop partner rows keep the compact structure with aligned CTAs", async 
       };
     }),
   );
-  expect(m.length).toBe(7);
-  for (const [rowIdx, row] of [m.slice(0, 3), m.slice(3, 6), m.slice(6, 7)].entries()) {
+  expect(m.length).toBe(8);
+  for (const [rowIdx, row] of [m.slice(0, 3), m.slice(3, 6), m.slice(6, 8)].entries()) {
     for (const [i, c] of row.entries()) {
       const label = `1440px row ${rowIdx} card ${i}`;
       expect(Math.abs(c.titleTop), `${label}: title at the top padding`).toBeLessThanOrEqual(2);
@@ -764,8 +765,8 @@ test("desktop partner rows keep the compact structure with aligned CTAs", async 
       return { top: c.top, widthRatio: c.width / row.width };
     });
   });
-  expect(rows.length).toBe(7);
-  for (let i = 0; i < 7; i++) {
+  expect(rows.length).toBe(8);
+  for (let i = 0; i < 8; i++) {
     expect(rows[i].widthRatio, `768px card ${i}: full-width row`).toBeGreaterThan(0.98);
     if (i > 0)
       expect(rows[i].top, `768px card ${i}: own row`).toBeGreaterThan(rows[i - 1].top + 5);
@@ -787,7 +788,7 @@ test("the Giardina card carries an ornate G monogram tile", async ({
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(route);
-  const tile = page.locator(".supporter-card--monogram img");
+  const tile = page.locator(".supporter-card--monogram img").first();
   await tile.scrollIntoViewIfNeeded();
   await tile.evaluate((i: HTMLImageElement) =>
     i.complete && i.naturalWidth > 0
@@ -863,8 +864,9 @@ test("the Giardina card carries an ornate G monogram tile", async ({
   expect(t.titleSize, "card keeps the desktop title size").toBe("24px");
   expect(Math.abs(t.h3TopVsPad), "heading at the top padding").toBeLessThanOrEqual(2);
   expect(Math.abs(t.copyGap - 9.6), "normal copy gap").toBeLessThanOrEqual(2);
-  // Giardina now sits alone on the third row (Kinderzimmer, 25 Nov 2026).
-  expect(t.mateH.length, "no row-mates on the last row").toBe(0);
+  // Giardina shares the third row with the bakery card (30 Nov 2026), which is
+  // also a monogram card and so is not counted here: no other row-mates.
+  expect(t.mateH.length, "no other row-mates on the last row").toBe(0);
 });
 
 // Nick (19 Nov 2026, 18:52, design agent 4-card spec): below 1100px each
@@ -974,7 +976,7 @@ test("the three-column switch sits exactly at 1152px", async ({ page }) => {
       return new Set(tops).size;
     });
   };
-  expect(await cols(1151), "1151px: single column").toBe(7);
+  expect(await cols(1151), "1151px: single column").toBe(8);
   expect(await cols(1152), "1152px: three rows, three columns across").toBe(3);
 });
 
@@ -994,18 +996,18 @@ test("card titles are bigger only in the desktop three-column row", async ({
       ),
     );
   await page.setViewportSize({ width: 1440, height: 900 });
-  expect(await sizes(), "1440px desktop row").toEqual(Array(7).fill(24));
+  expect(await sizes(), "1440px desktop row").toEqual(Array(8).fill(24));
   await page.setViewportSize({ width: 1152, height: 900 });
-  expect(await sizes(), "1152px switch: already the desktop row").toEqual(Array(7).fill(24));
+  expect(await sizes(), "1152px switch: already the desktop row").toEqual(Array(8).fill(24));
   await page.setViewportSize({ width: 1151, height: 900 });
-  expect(await sizes(), "1151px single column").toEqual(Array(7).fill(20));
+  expect(await sizes(), "1151px single column").toEqual(Array(8).fill(20));
   await page.setViewportSize({ width: 390, height: 900 });
-  expect(await sizes(), "390px phone").toEqual(Array(7).fill(20));
+  expect(await sizes(), "390px phone").toEqual(Array(8).fill(20));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(
     () => (document.documentElement.style.fontSize = "32px"),
   );
-  expect(await sizes(), "1440px at 200% text stays compact-spec").toEqual(Array(7).fill(40));
+  expect(await sizes(), "1440px at 200% text stays compact-spec").toEqual(Array(8).fill(40));
 });
 
 // Design re-review of 96024ee (19 Nov 2026, round 7): the page shared the
@@ -1309,8 +1311,8 @@ test("enlarged text stacks the partner cards full-width with full-width CTAs", a
       };
     });
   });
-  expect(m.length).toBe(7);
-  for (let i = 0; i < 7; i++) {
+  expect(m.length).toBe(8);
+  for (let i = 0; i < 8; i++) {
     expect(m[i].widthRatio, `${m[i].name}: full-width row`).toBeGreaterThan(0.98);
     if (i > 0)
       expect(m[i].top, `${m[i].name}: own row`).toBeGreaterThan(m[i - 1].top + 5);
@@ -1338,10 +1340,10 @@ test("partner CTAs share one width in the desktop row", async ({ page }) => {
       (b) => b.getBoundingClientRect().width,
     ),
   );
-  expect(w.length).toBe(7);
-  // Three columns (3+3+1): every CTA spans its card's full internal
-  // width, so all seven share one width.
-  for (let i = 1; i < 7; i++)
+  expect(w.length).toBe(8);
+  // Three columns (3+3+2): every CTA spans its card's full internal
+  // width, so all eight share one width.
+  for (let i = 1; i < 8; i++)
     expect(Math.abs(w[0] - w[i]), `card 0/${i} CTA width`).toBeLessThanOrEqual(2);
 });
 
@@ -1359,7 +1361,7 @@ test("partner CTAs share one height across the whole three-column range", async 
         (b) => b.getBoundingClientRect().height,
       ),
     );
-    expect(h.length, `CTA count at ${width}`).toBe(7);
+    expect(h.length, `CTA count at ${width}`).toBe(8);
     // Row-mates share one CTA height; rows are independent of each other.
     for (const row of [h.slice(0, 3), h.slice(3, 6)]) {
       expect(Math.abs(row[0] - row[1]), `CTA heights at ${width}`).toBeLessThanOrEqual(1);
@@ -1373,5 +1375,5 @@ test("partner CTAs share one height across the whole three-column range", async 
       (c) => Math.round(c.getBoundingClientRect().top),
     ),
   );
-  expect(new Set(tops).size, "partner cards stack below 1152px").toBe(7);
+  expect(new Set(tops).size, "partner cards stack below 1152px").toBe(8);
 });
