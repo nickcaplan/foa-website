@@ -11,6 +11,7 @@ const basePath = (process.env.BASE_PATH || "/").replace(/\/$/, "");
 const excluded = new Set([
   "/events/fireworks-2026/", // redirect checked separately
   "/fireworks-volunteering/", // redirect checked separately
+  "/christmas-fayre-art-competition/", // redirect checked separately
   "/playground.html", // hidden, noindex contact prototype; checked separately below
   "/404.html", // error page, not a sitemap entry; checked separately below
 ]);
@@ -187,13 +188,21 @@ test("every dedicated event page includes its UK date in sharing metadata", asyn
   assert.deepEqual(eventRoutes.sort(), publicRoutes.filter((route) => route.startsWith("/events/")), "every dedicated event route must have a canonical event record");
 });
 
+test("the retired Art Competition page redirects to the Christmas Fayre page and is excluded from indexing", async () => {
+  const html = await read(htmlFor("/christmas-fayre-art-competition/"));
+  assert.match(html, /http-equiv="refresh"/);
+  assert.ok(html.includes(`url=${basePath}/events/christmas-fayre-2026/`));
+  assert.doesNotMatch(html, /application\/ld\+json/);
+  assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-art-competition"));
+});
+
 test("non-event pages keep their configured metadata without a sale date", async () => {
   // The newsletter has a content-derived issue title, checked in newsletter-social.test.mjs.
   for (const route of publicRoutes.filter((route) => !route.startsWith("/events/") && route !== "/newsletter/")) {
     const html = await read(htmlFor(route));
-    const customTitles = {"/":"The Friends of Ashley | Ashley School PTA","/whats-on/":"What's On at Ashley | The Friends of Ashley","/christmas-fayre-volunteering/":"Volunteer at the Christmas Fayre | Ashley School","/christmas-fayre-art-competition/":"Art Competition | Narnia theme | Ashley School"};
+    const customTitles = {"/":"The Friends of Ashley | Ashley School PTA","/whats-on/":"What's On at Ashley | The Friends of Ashley","/christmas-fayre-volunteering/":"Volunteer at the Christmas Fayre | Ashley School"};
     const expectedTitle=customTitles[route] ?? titleOf(html);
-    const expectedDescription=route==="/christmas-fayre-art-competition/" ? "Show us your lions, witches and snow queens. Any medium welcome. Hand in your entry by Monday 30th November for the Ashley School Christmas Fayre Gallery." : metaContent(html, "name", "description");
+    const expectedDescription=metaContent(html, "name", "description");
     assert.equal(metaContent(html, "property", "og:title"), expectedTitle, route);
     assert.equal(metaContent(html, "property", "og:description"), expectedDescription, route);
     assert.equal(metaContent(html, "name", "twitter:title"), expectedTitle, route);

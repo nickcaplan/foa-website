@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 const excluded = new Set<string>([
   "/events/fireworks-2026/", // redirects checked by fireworks-retirement
   "/fireworks-volunteering/", // redirects checked by fireworks-retirement
+  "/christmas-fayre-art-competition/", // redirect checked in metadata.test.mjs
   "/playground.html", // hidden, noindex contact prototype, not a public route
 ]);
 
