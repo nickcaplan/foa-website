@@ -32,7 +32,7 @@ for(const route of routes)test(`CTA stack widths match on desktop ${route}`,asyn
       if(b.getBoundingClientRect().width===0)continue;
       const key=[...(b.parentElement?.classList??[])].sort().join(' ');
       if(!key)continue;
-      // Copy code and Visit The Glitter Tree share one row from 1280px (30 Nov 2026), so that row is not a stack there.
+      // Copy code and The Glitter Tree share one row from 1280px (30 Nov 2026), so that row is not a stack there.
       if(window.innerWidth>=1280&&b.parentElement?.querySelector('[data-copy-code]'))continue;
       if(!byKey.has(key))byKey.set(key,[]);
       byKey.get(key)!.push({w:Math.round(b.getBoundingClientRect().width),t:b.textContent!.trim().replace(/\s+/g,' ').slice(0,30)});

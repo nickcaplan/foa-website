@@ -179,17 +179,16 @@
        .button{border:1px solid transparent}, which lands after this sheet
        and wins the specificity tie. */
     /* 30 Nov 2026: on desktop the Glitter Tree card was the tallest in its
-       row because Copy code and Visit The Glitter Tree stacked. In the three-column
-       row (wide enough for both) they share one row; each hugs its label at 13.5px
+       row because Copy code and The Glitter Tree stacked. In the three-column
+       row (wide enough for both) they share one row; each takes half the row at 13.5px
        with a tighter icon lane (6px between label and icon). Below that width, and in the compact single-column
        layout, they keep the stacked full-width buttons. */
     @media(min-width:1280px){
       @container pageband (min-width:60rem){
         .supporter-card__actions:has([data-copy-code]){flex-wrap:nowrap;gap:6px}
         main .supporter-card__actions:has([data-copy-code]) :is(a,button).button.fayre-supporters__button{width:auto;flex:0 0 auto;font-size:13.5px;padding-inline:9px calc(1.05em + .9rem + 6px)!important}
-        main .supporter-card .supporter-card__actions a.button.fayre-supporters__button[href]:has(.cta-icon){flex:1 1 auto}
-        /* Fixed width (the widest label, Copy code) so Copied / Failed never move the Visit button. */
-        main .supporter-card .supporter-card__actions button[data-copy-code].button.fayre-supporters__button{width:9.5em}
+        /* Equal widths (flex-basis 0), so Copied / Failed never move the other button. */
+        main .supporter-card .supporter-card__actions :is(a[href],button[data-copy-code]).button.fayre-supporters__button{flex:1 1 0;min-width:0}
       }
     }
     .supporter-card .fayre-supporters__button--ghost{background:transparent;border:1px solid #c9a65f}

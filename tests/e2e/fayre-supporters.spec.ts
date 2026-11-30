@@ -1385,10 +1385,10 @@ test("partner CTAs share one height across the whole three-column range", async 
 });
 
 // 30 Nov 2026: on desktop the Glitter Tree card was the tallest in its
-// row because Copy code and Visit The Glitter Tree stacked. At 1280px and up
+// row because Copy code and The Glitter Tree stacked. At 1280px and up
 // (three-column row) they share one row inside the card; phones, tablets and
 // the narrower two-row desktop widths keep the stacked full-width buttons.
-test("Copy code and Visit The Glitter Tree share one row on wide desktop only", async ({ page }) => {
+test("Copy code and The Glitter Tree share one row on wide desktop only", async ({ page }) => {
   for (const [width, sameRow] of [[1280, true], [1440, true], [1920, true], [1152, false], [768, false], [390, false]] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(route);
@@ -1403,6 +1403,7 @@ test("Copy code and Visit The Glitter Tree share one row on wide desktop only", 
     if (sameRow) {
       expect(Math.abs(m.copy.t - m.visit.t), `${width}px same row`).toBeLessThanOrEqual(1);
       expect(Math.abs(m.copy.h - m.visit.h), `${width}px same height`).toBeLessThanOrEqual(1);
+      expect(Math.abs((m.copy.r - m.copy.l) - (m.visit.r - m.visit.l)), `${width}px equal widths`).toBeLessThanOrEqual(1);
       expect(m.copy.l, `${width}px inside card (left)`).toBeGreaterThanOrEqual(m.box.l - 1);
       expect(m.visit.r, `${width}px inside card (right)`).toBeLessThanOrEqual(m.box.r + 1);
       expect(m.visit.l - m.copy.r, `${width}px 6px gap`).toBeGreaterThanOrEqual(5);
