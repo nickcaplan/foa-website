@@ -99,6 +99,9 @@
        slot footprint as the other tiles, aria-hidden and non-interactive;
        the hero stays logo marks only (no Giardina mark). */
     .supporter-card__logo--monogram img{box-sizing:border-box}
+    /* The bakery's own logo is white and orange on black: it keeps its black
+       tile (same radius as the light tiles) with a thin gold edge like the dark tiles. */
+    .supporter-card__logo--bakery img{background:#000;border:1px solid #b99a5b55;box-sizing:border-box}
 
     .supporter-card h3{font:500 1.25rem/1.35 Georgia,serif;margin:0;text-align:left;padding:0;color:#fff3d5}
     /* Nick (19 Nov 2026, after the compact cards shipped): bigger card titles
@@ -245,7 +248,7 @@
    under Martin inside the 262px content column at 320px, so the base tier
    scales down (22x32, 32px tiles, 62x32 cream, 8px gaps) and steps back up
    at 390px (27x38, 38px tiles, 76x38 cream, 10px gaps). Keeps the supporters hero inside the 10% sibling-height band. */
-.fayre-supporters-hero .narnia-landscape__supporters-partners{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;row-gap:8px;max-width:min(100%,30rem)}
+.fayre-supporters-hero .narnia-landscape__supporters-partners{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;row-gap:8px;max-width:160px}
 .fayre-supporters-hero .narnia-landscape__supporters-partners img{display:block;width:22px;height:32px;object-fit:contain}
 .fayre-supporters-hero .narnia-landscape__supporters-partners img.narnia-landscape__supporters-tile{background:#fff;border-radius:4px;padding:3px;box-sizing:border-box;width:32px;height:32px}
 /* Galeta's own dark-ink wordmark (from the Home link on galeta.co.uk) sits on
@@ -253,9 +256,19 @@
    near-black ink would vanish on the dark hero. Phone tile 62x32, logo 48
    wide: 6px horizontal inset, vertical inset centres the 127:31 mark. */
 .fayre-supporters-hero .narnia-landscape__supporters-partners img.narnia-landscape__supporters-cream{background:#fff6eb;border-radius:4px;padding:9px 6px;box-sizing:border-box;width:62px;height:32px}
+.fayre-supporters-hero .narnia-landscape__supporters-partners img.narnia-landscape__supporters-black{background:#000;padding:2px}
+/* Nick (30 Nov 2026): on phones Kinderzimmer drops to the second line so the
+   two rows are closer in width (Ottershaw, Glitter Tree, Galeta over
+   Kinderzimmer, W3 Colour, Moore's, the bakery). Visual order only: the strip
+   is aria-hidden. The 160px/196px caps keep Kinderzimmer from rejoining line one. */
+@media(max-width:767px){
+  .fayre-supporters-hero .narnia-landscape__supporters-partners img:nth-child(2),
+  .fayre-supporters-hero .narnia-landscape__supporters-partners img:nth-child(3),
+  .fayre-supporters-hero .narnia-landscape__supporters-partners img:nth-child(4){order:-1}
+}
 @media(min-width:390px){
   .fayre-supporters-hero .narnia-landscape__supporters{column-gap:20px}
-  .fayre-supporters-hero .narnia-landscape__supporters-partners{column-gap:10px}
+  .fayre-supporters-hero .narnia-landscape__supporters-partners{column-gap:10px;max-width:196px}
   .fayre-supporters-hero .narnia-landscape__supporters-partners img{width:27px;height:38px}
   .fayre-supporters-hero .narnia-landscape__supporters-partners img.narnia-landscape__supporters-tile{width:38px;height:38px}
   .fayre-supporters-hero .narnia-landscape__supporters-partners img.narnia-landscape__supporters-cream{width:76px;height:38px;padding:11px 8px}
@@ -279,7 +292,7 @@
    the px-fixed marks wrapped 4+1, orphaning Moore's on a third hero line.
    rem thresholds in container queries scale with the root font, so
    (max-width:13rem) matches only enlarged text at phone widths; the cap then
-   wraps the group an intentional 3+3 (Kinderzimmer/Ottershaw/Glitter, then
+   wraps the group an intentional 4+3 (Kinderzimmer/Ottershaw/Glitter/Galeta, then
    Galeta/W3/Moore's; was 3+2 before Kinderzimmer joined), never one orphan, with Martin kept separate above. */
 .fayre-supporters-hero .narnia-landscape__copy{container-type:inline-size;container-name:herocopy}
 @container herocopy (max-width:13rem){
@@ -287,7 +300,7 @@
 }
 @media(min-width:390px){
   @container herocopy (max-width:13rem){
-    .fayre-supporters-hero .narnia-landscape__supporters-partners{max-width:202px}
+    .fayre-supporters-hero .narnia-landscape__supporters-partners{max-width:196px}
   }
 }
 /* Kinderzimmer (25 Nov 2026) made it six partner marks. On phones the marks
