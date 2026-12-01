@@ -8,5 +8,5 @@ test(`Fayre hero pills are equal and one line ${width}`,async({page})=>{
  const boxes=await page.locator('.narnia-landscape__actions .button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)}}));
  expect(boxes).toHaveLength(3);
  expect(new Set(boxes.map(b=>b.w)).size,JSON.stringify(boxes)).toBe(1);
- for(const b of boxes)expect(b.h,JSON.stringify(boxes)).toBe(56);
+ for(const b of boxes)expect(b.h,JSON.stringify(boxes)).toBe(width<768?42:56);
 });
