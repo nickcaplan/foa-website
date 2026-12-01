@@ -20,7 +20,7 @@ const email = event.contactEmail!;
 // Every time on the day comes from the newsletter; the opening and closing rows come from the event's own start and end.
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/London" });
 const timeline = [
-  { time: event.start, label: "Fayre opens", detail: "Entry £2, under 12s go free. Tickets on the door." },
+  { time: event.start, label: "Fayre opens", detail: "Entry £2 per adult, under 12s go free. Tickets on the door, card only." },
   ...(event.schedule ?? []),
   ...(event.end ? [{ time: event.end, label: "Fayre closes" }] : []),
 ];
@@ -67,9 +67,71 @@ const eventJsonLd = {
       </div>
     </section>
 
+    <section class="xmas-section fayre-day-info" aria-labelledby="xmas-attractions-title">
+      <div>
+        <h2 id="xmas-attractions-title">Magical attractions and activities</h2>
+        <ul class="fayre-day-info__list">
+          <li><strong>Aslan’s Play Glade:</strong> fun and festive games.</li>
+          <li><strong>The Beaver’s Lodge Craft Workshop.</strong></li>
+          <li><strong>The Ice &amp; Sparkle Glitter Studio.</strong></li>
+          <li><strong>The Narnia Trail:</strong> follow the clues around the magical winter trail and claim your reward.</li>
+          <li><strong>The Gift Room and Tombolas.</strong></li>
+          <li><strong>The Ashley Art Gallery.</strong></li>
+          <li><strong>Photo Booth:</strong> capture a Narnia memory to remember the day.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="xmas-section fayre-day-info" aria-labelledby="xmas-food-title">
+      <div>
+        <h2 id="xmas-food-title">Food and drink</h2>
+        <p class="xmas-section__lead">Burgers and hot dogs at The Winter Feast BBQ, mulled wine and fizz at Cair Paravel Bar, or tea, coffee, hot chocolate and cakes at Mr Tumnus’ Café.</p>
+        <p class="xmas-section__lead"><strong>50p off hot drinks when you bring your own reusable coffee cup.</strong></p>
+      </div>
+    </section>
+
+    <section class="xmas-section fayre-day-info" aria-labelledby="xmas-pay-title">
+      <div>
+        <h2 id="xmas-pay-title">How to pay</h2>
+        <p class="xmas-section__lead">Check each area before you queue. Tokens are available at The Royal Treasury on the day and at school pick-up on Thursday 3rd and Friday 4th December.</p>
+        <table class="fayre-pay">
+          <caption class="visually-hidden">How to pay at each area of the Fayre</caption>
+          <thead><tr><th scope="col">Where</th><th scope="col">How to pay</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Entrance</th><td>Card only</td></tr>
+            <tr><th scope="row">The Royal Treasury</th><td>Card and cash</td></tr>
+            <tr><th scope="row">Aslan’s Play Glade</th><td>Tokens only</td></tr>
+            <tr><th scope="row">The Beaver’s Lodge Workshop</th><td>Tokens only</td></tr>
+            <tr><th scope="row">The Ice &amp; Sparkle Studio</th><td>Tokens only</td></tr>
+            <tr><th scope="row">Photo Booth</th><td>Tokens only</td></tr>
+            <tr><th scope="row">Gift and Wrapping Room</th><td>Tokens only</td></tr>
+            <tr><th scope="row">Soft Toy Tombola</th><td>Tokens only</td></tr>
+            <tr><th scope="row">Bottle Tombola</th><td>Card only</td></tr>
+            <tr><th scope="row">Cair Paravel Bar</th><td>Card only</td></tr>
+            <tr><th scope="row">The Winter Feast BBQ</th><td>Card and cash</td></tr>
+            <tr><th scope="row">Mr Tumnus’ Café</th><td>Card and cash</td></tr>
+            <tr><th scope="row">The Ashley Christmas Raffle</th><td>Card, online</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="xmas-section fayre-day-info" aria-labelledby="xmas-map-title">
+      <div>
+        <h2 id="xmas-map-title">Fayre map</h2>
+        <p class="xmas-section__lead">Toilets and first aid (St John’s Ambulance) are marked on the map.</p>
+        <figure class="fayre-map">
+          <a href={withBase("/events/fayre-map-2026.webp")} target="_blank" rel="noopener noreferrer">
+            <img src={withBase("/events/fayre-map-2026.webp")} width="1407" height="1989" loading="lazy" decoding="async" alt="Map of the Ashley School Christmas Fayre. The entrance is on the right, next to The Royal Treasury (tokens). The Beaver’s Lodge Workshop, The Ice and Sparkle Studio and Aslan’s Play Glade are in the school building at the top right, with St John’s Ambulance above them. The Gift Room, Mr Tumnus’ Tunes and The Winter Feast BBQ are on the left. Cair Paravel Bar, The Winter Foragers Stall, Crazy Golf and the toilets are in the middle. Mr Tumnus’ Café and the Bottle Tombola are on the lower right. The Photo Booth, Art Gallery and Trail prizes and the Narnia Trail are on the field at the bottom left." />
+            <span class="visually-hidden"> (opens full size in a new tab)</span>
+          </a>
+        </figure>
+      </div>
+    </section>
+
     <section class="xmas-section" aria-labelledby="xmas-raffle-title">
       <div>
-        <h2 id="xmas-raffle-title">Christmas Raffle</h2>
+        <h2 id="xmas-raffle-title">The Ashley Christmas Raffle</h2>
         <p class="xmas-section__lead">Our online Christmas raffle is open now and closes on Saturday 5th December at 7pm.</p>
         <p class="xmas-section__lead">With over 40 prizes worth over £2,600, including family days out, dining vouchers, fitness passes, beauty treatments and kids’ gifts, there is something for everyone.</p>
         <p class="xmas-section__lead">Tickets are £2 each, 5 for £8, 10 for £15 or 20 for £25. All of the money from every ticket goes to The Friends of Ashley.</p>
@@ -128,6 +190,19 @@ const eventJsonLd = {
 .narnia-event .xmas-timeline .schedule li>span{padding-left:.45rem}
 .narnia-event .xmas-timeline .schedule strong{display:block;color:var(--xm-cream);font-size:1.05rem;line-height:1.35}
 .narnia-event .xmas-timeline .schedule p{margin:.15rem 0 0;color:var(--xm-cream);opacity:.85;line-height:1.5}
+/* Day-of information: attractions, food, how to pay, map. */
+.narnia-event .fayre-day-info__list{margin:.8rem 0 0;padding-left:1.2rem;max-width:44rem;line-height:1.6}
+.narnia-event .fayre-day-info__list li{margin:0 0 .5rem}
+.narnia-event .fayre-day-info__list strong{color:var(--xm-gold-light)}
+.narnia-event .fayre-pay{width:100%;max-width:44rem;margin:1rem 0 0;border-collapse:collapse;line-height:1.4}
+.narnia-event .fayre-pay th,.narnia-event .fayre-pay td{padding:.6rem .5rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--xm-gold-dim)}
+.narnia-event .fayre-pay thead th{color:var(--xm-gold-light);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.narnia-event .fayre-pay tbody th{font-weight:600;color:var(--xm-cream)}
+.narnia-event .fayre-pay td{white-space:nowrap;color:var(--xm-cream)}
+@media(max-width:23rem){.narnia-event .fayre-pay td{white-space:normal}}
+.narnia-event .fayre-map{margin:1rem 0 0;max-width:34rem}
+.narnia-event .fayre-map a{display:block;border:1px solid var(--xm-gold-dim);border-radius:.5rem;overflow:hidden;line-height:0}
+.narnia-event .fayre-map img{display:block;width:100%;height:auto}
 /* Narrow rows: the line moves to the left edge and the time sits above the label. */
 @container(max-width:30em){.narnia-event .xmas-timeline .schedule li{--tl-x:7px;grid-template-columns:minmax(0,1fr);padding-left:22px}.narnia-event .xmas-timeline .schedule time{text-align:left;white-space:normal;padding-right:0}.narnia-event .xmas-timeline .schedule li>span{padding-left:0}.narnia-event .xmas-timeline .schedule strong{font-size:1rem}}
 </style>
