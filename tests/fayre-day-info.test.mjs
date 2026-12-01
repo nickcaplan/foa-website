@@ -18,7 +18,7 @@ test("the how-to-pay table has 13 rows and the food copy spells fizz correctly",
   const html = await load();
   const table = html.match(/<table[^>]*fayre-pay[\s\S]*?<\/table>/)?.[0];
   assert.ok(table);
-  assert.equal([...table.matchAll(/<tr><th scope="row">/g)].length, 13);
+  assert.equal([...table.matchAll(/<tr[^>]*><th scope="row"[^>]*>/g)].length, 13);
   assert.match(html, /mulled wine and fizz/);
   assert.doesNotMatch(html, /andfizz/);
   assert.match(html, /Tickets on the door, card only/);
