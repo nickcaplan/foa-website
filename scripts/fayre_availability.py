@@ -66,6 +66,8 @@ class Tree(HTMLParser):
         self.current.children.append(text)
 
 PILL = re.compile(r'^(\d+) of (\d+) open$')
+# The provider has shown a full slot as both of these.
+FULL_PILLS = ('Full', 'Full · waitlist')
 TIME = re.compile(r'^' + DATE_LABEL.replace(' ', r'\s') + r'\s*·\s*(\d{1,2}):(\d{2})\s*([AP]M)\s*[–-]\s*(\d{1,2}):(\d{2})\s*([AP]M)$')
 
 def hour(hour_text, marker):
@@ -78,14 +80,14 @@ def slot_rows(item):
     """Extract only validated end times and open counts from one slot."""
     texts = [el.own_text().strip() for el in item.all() if el.tag == 'div']
     times = [t for t in texts if TIME.match(t)]
-    pills = [t for t in texts if PILL.match(t) or t == 'Full · waitlist']
+    pills = [t for t in texts if PILL.match(t) or t in FULL_PILLS]
     if len(times) != 1 or len(pills) != 1: raise ValueError('Missing or conflicting slot cells')
     start_h, start_m, start_ap, end_h, end_m, end_ap = TIME.match(times[0]).groups()
     startAt = datetime(2026, 12, 5, hour(start_h, start_ap), int(start_m), tzinfo=timezone.utc)
     endAt = datetime(2026, 12, 5, hour(end_h, end_ap), int(end_m), tzinfo=timezone.utc)
     if startAt >= endAt or endAt > END: raise ValueError('Unexpected slot boundary')
     pill = pills[0]
-    if pill == 'Full · waitlist':
+    if pill in FULL_PILLS:
         # The full pill carries no numbers; capacity stays unknown unless the
         # provider payload or an earlier snapshot supplies it (see parse/fetch).
         opened, capacity = 0, None
