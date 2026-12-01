@@ -33,6 +33,8 @@ test("homepage has the guide as a link row (replacing Get involved), not a hero 
   assert.ok(link, "guide row present");
   assert.match(link, /class="quick-row"/);
   assert.match(link, /Fayre guide/);
-  assert.doesNotMatch(html.slice(html.indexOf('hero-links'), html.indexOf('</section>', html.indexOf('hero-links'))), /Get <span/, "Get involved row is replaced by the guide");
+  assert.doesNotMatch(html.slice(html.indexOf('class="quick-list hero-links"'), html.indexOf('</section>', html.indexOf('class="quick-list hero-links"'))), /Get <span/, "Get involved row is replaced by the guide");
   assert.match(link, /data-expires-on="2026-12-06"/);
+  const links = html.slice(html.indexOf('class="quick-list hero-links"'));
+  assert.ok(links.indexOf("data-event-guide") < links.indexOf('href="/newsletter/"'), "guide row comes before the newsletter row");
 });
