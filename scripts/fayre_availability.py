@@ -199,15 +199,15 @@ def parse(html, anchor, payload=None):
                 raise ValueError('Provider payload disagrees with pill')
     return rows
 
-def fetch(now=None, previous=None, seed=None):
+def fetch(now=None, previous=None, seed=None, force=False):
     """Read the public page once, fail closed, and never start a post-cutoff request."""
     now = now or datetime.now(timezone.utc)
     data = {'schema':1,'checkedAt':now.isoformat(),'eventEndsAt':END.isoformat(),'activities':{}}
     if now >= END:
         data['ended'] = True
         return data  # Stop provider reads after the latest clear-up end.
-    if not in_window(now):
-        # Overnight: keep the last published counts rather than reading the provider.
+    if not force and not in_window(now):
+        # Overnight (a manual run with --force still reads, never past the end): keep the last published counts rather than reading the provider.
         return previous or data
     try:
         if datetime.now(timezone.utc) >= END: raise ValueError('Past cutoff')
@@ -317,5 +317,5 @@ if __name__=='__main__':
         with open(output) as f: seed = json.load(f)
     except (OSError, ValueError): pass
     previous = preserve('https://www.thefriendsofashley.org/fayre-availability.json', seed=seed)
-    data = previous if '--preserve' in sys.argv else fetch(previous=previous, seed=seed)
+    data = previous if '--preserve' in sys.argv else fetch(previous=previous, seed=seed, force='--force' in sys.argv)
     with open(output,'w') as f: json.dump(data,f,separators=(',',':'))
