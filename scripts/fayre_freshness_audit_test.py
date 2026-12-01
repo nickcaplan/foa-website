@@ -28,5 +28,18 @@ class NewestTests(unittest.TestCase):
     def test_top_level_only(self):
         """Verify the top-level stamp is used when there are no activities."""
         self.assertEqual(m.newest_checked_at(snap('2026-11-18T09:00:00+00:00')),datetime(2026,11,18,9,0,tzinfo=timezone.utc))
+class OldestTests(unittest.TestCase):
+    def test_oldest_activity_beats_fresh_top_level_stamp(self):
+        """Verify stale activities are seen even when the snapshot-level stamp is fresh."""
+        s=snap('2026-12-01T20:45:00+00:00','2026-12-01T09:15:00+00:00','2026-12-01T09:15:00+00:00')
+        self.assertEqual(m.oldest_checked_at(s),datetime(2026,12,1,9,15,tzinfo=timezone.utc))
+    def test_activity_without_stamp_counts_as_stale(self):
+        """Verify an activity with no counts is treated as the oldest possible."""
+        s=snap('2026-12-01T20:45:00+00:00','2026-12-01T20:45:00+00:00')
+        s['activities']['x']={'name':'x','unavailable':True}
+        self.assertLess(m.oldest_checked_at(s),datetime(2000,1,1,tzinfo=timezone.utc))
+    def test_top_level_only_when_no_activities(self):
+        """Verify the top-level stamp is used when there are no activities."""
+        self.assertEqual(m.oldest_checked_at(snap('2026-11-18T09:00:00+00:00')),datetime(2026,11,18,9,0,tzinfo=timezone.utc))
 if __name__=='__main__':
     unittest.main()

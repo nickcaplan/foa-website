@@ -5,7 +5,7 @@ The quarter-hour schedule refreshes assets/fayre-availability.json inside the
 reader/publish window (07:00-21:00 Europe/London, until the fayre ends). When
 scheduled runs go missing, the workflow still shows green while the published
 counts age. This audit fetches the LIVE snapshot after each deploy and fails
-when the newest checkedAt is older than the freshness budget inside the
+when the OLDEST per-activity checkedAt is older than the freshness budget inside the
 window, so silent staleness surfaces as a red run. Outside the window the
 snapshot is expected to be frozen and the audit passes.
 """
@@ -36,6 +36,16 @@ def newest_checked_at(snapshot):
     return max(datetime.fromisoformat(s) for s in stamps)
 
 
+def oldest_checked_at(snapshot):
+    """Oldest per-activity checkedAt. The snapshot-level stamp moves on every run even when
+    every activity read failed and kept old rows, so it cannot show staleness. An activity with
+    no checkedAt has no counts at all and counts as the oldest possible."""
+    activities = snapshot.get('activities') or {}
+    if not activities:
+        return datetime.fromisoformat(snapshot['checkedAt'])
+    return min(datetime.fromisoformat(a['checkedAt']) if a.get('checkedAt') else datetime.min.replace(tzinfo=timezone.utc) for a in activities.values())
+
+
 def fetch_live():
     req = urllib.request.Request(f'{LIVE_URL}?audit={int(time.time())}', headers={'User-Agent': 'foa-freshness-audit'})
     with urllib.request.urlopen(req, timeout=30) as res:
@@ -50,7 +60,7 @@ def main():
     age_s = None
     for attempt in range(1, ATTEMPTS + 1):
         try:
-            newest = newest_checked_at(fetch_live())
+            newest = oldest_checked_at(fetch_live())
             age_s = (datetime.now(timezone.utc) - newest).total_seconds()
             if age_s <= FRESHNESS_BUDGET_MIN * 60:
                 print(f'Live snapshot is fresh: newest checkedAt {newest.isoformat()} ({int(age_s // 60)} min old, budget {FRESHNESS_BUDGET_MIN} min).')

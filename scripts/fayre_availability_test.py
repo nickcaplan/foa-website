@@ -15,6 +15,26 @@ class ParserTests(unittest.TestCase):
     def test_full_waitlist_is_zero(self):
         """Verify full waitlist is zero."""
         row=m.parse(page([slot('Full · waitlist')]),ANCHOR)[0];self.assertEqual(row['open'],0);self.assertIsNone(row['capacity'])
+    def test_force_reads_outside_the_window(self):
+        """Verify a forced run reads overnight, and an unforced one keeps the previous snapshot."""
+        previous={'schema':1,'activities':{}}
+        night=datetime(2026,12,1,21,30,tzinfo=timezone.utc)
+        with patch.object(m,'urlopen',return_value=Response(page([slot('Full')]).encode())) as opened:
+            self.assertIs(m.fetch(night,previous),previous);self.assertEqual(opened.call_count,0)
+            data=m.fetch(night,previous,force=True)
+        self.assertEqual(opened.call_count,1);self.assertEqual(data['activities'][ANCHOR]['rows'][0]['open'],0)
+    def test_force_never_reads_after_the_event(self):
+        """Verify force cannot read the provider after the event ends."""
+        with patch.object(m,'urlopen') as opened:
+            data=m.fetch(datetime(2026,12,5,16,0,tzinfo=timezone.utc),None,force=True)
+        self.assertEqual(opened.call_count,0);self.assertTrue(data.get('ended'))
+    def test_plain_full_label_is_zero(self):
+        """Verify the provider's plain Full label is read as a full slot, not a parse failure."""
+        row=m.parse(page([slot('Full')]),ANCHOR)[0];self.assertEqual(row['open'],0);self.assertIsNone(row['capacity'])
+    def test_plain_full_label_capacity_from_provider(self):
+        """Verify a plain Full slot takes its capacity from the provider payload."""
+        html=page([slot('Full')])+payload_script()
+        self.assertEqual(m.parse(html,ANCHOR,m.payload_quantities(html)[ANCHOR[2:]])[0]['capacity'],6)
     def test_full_slot_capacity_carried_forward(self):
         """Verify a newly full slot keeps its last published capacity."""
         previous={'activities':{ANCHOR:{'name':NAME,'checkedAt':'2026-12-01T08:00:00+00:00','rows':[{'endsAt':'2026-12-05T14:30:00+00:00','open':2,'capacity':6}]}}}
@@ -83,7 +103,7 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(m.parse(html,ANCHOR,quantities[ANCHOR[2:]])[0]['capacity'],6)
         self.assertEqual(list(quantities),[ANCHOR[2:]])
     def test_payload_crosschecks_open_and_full_pills(self):
-        for pill,counts in [('3 of 6 open',(6,3,3,False)),('Full · waitlist',(6,6,0,True))]:
+        for pill,counts in [('3 of 6 open',(6,3,3,False)),('Full · waitlist',(6,6,0,True)),('Full',(6,6,0,True))]:
             html=page([slot(pill)])
             good={'2026-12-05T14:30:00+00:00':counts}
             self.assertEqual(m.parse(html,ANCHOR,good)[0]['capacity'],6)
