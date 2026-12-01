@@ -25,13 +25,14 @@ test("Fayre page hero has a third Event guide button that links to the PDF and e
   assert.doesNotMatch(link, /target=/, "opens in place so iPhone Safari shows its PDF viewer");
 });
 
-test("homepage has the guide as a third link row, not a fourth hero button", async () => {
+test("homepage has the guide as a link row (replacing Get involved), not a hero button", async () => {
   const html = await readFile("dist/index.html", "utf8");
   const hero = html.slice(html.indexOf('<div class="narnia-landscape__actions"'));
   assert.ok(!hero.slice(0, hero.indexOf("</div>")).includes("data-event-guide"));
   const link = guideLink(html);
   assert.ok(link, "guide row present");
   assert.match(link, /class="quick-row"/);
-  assert.match(link, /Download the event/);
+  assert.match(link, /Fayre guide/);
+  assert.doesNotMatch(html.slice(html.indexOf('hero-links'), html.indexOf('</section>', html.indexOf('hero-links'))), /Get <span/, "Get involved row is replaced by the guide");
   assert.match(link, /data-expires-on="2026-12-06"/);
 });
