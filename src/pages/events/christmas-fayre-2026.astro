@@ -199,7 +199,13 @@ const eventJsonLd = {
 .narnia-event .fayre-pay thead th{color:var(--xm-gold-light);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
 .narnia-event .fayre-pay tbody th{font-weight:600;color:var(--xm-cream)}
 .narnia-event .fayre-pay td{white-space:nowrap;color:var(--xm-cream)}
-@media(max-width:23rem){.narnia-event .fayre-pay td{white-space:normal}}
+@media(max-width:30em){
+.narnia-event .fayre-pay,.narnia-event .fayre-pay tbody,.narnia-event .fayre-pay tr,.narnia-event .fayre-pay th,.narnia-event .fayre-pay td{display:block;width:100%;box-sizing:border-box}
+.narnia-event .fayre-pay thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.narnia-event .fayre-pay tr{padding:.6rem 0;border-bottom:1px solid var(--xm-gold-dim)}
+.narnia-event .fayre-pay th,.narnia-event .fayre-pay td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere}
+.narnia-event .fayre-pay td{margin-top:.15rem;color:var(--xm-gold-light)}
+}
 .narnia-event .fayre-map{margin:1rem 0 0;max-width:34rem}
 .narnia-event .fayre-map a{display:block;border:1px solid var(--xm-gold-dim);border-radius:.5rem;overflow:hidden;line-height:0}
 .narnia-event .fayre-map img{display:block;width:100%;height:auto}
