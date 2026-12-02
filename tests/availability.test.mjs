@@ -4,7 +4,7 @@ import test from 'node:test';
 import ts from 'typescript';
 const source = await readFile('src/lib/fireworks-availability.ts','utf8');
 const compiled = ts.transpileModule(source,{ compilerOptions:{module:ts.ModuleKind.ES2022}}).outputText;
-const {remaining,totals,compareRemaining,isSnapshot,retainValid} = await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+const {remaining,totals,compareRemaining,helpItems,isSnapshot,retainValid} = await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
 const now = Date.parse('2026-11-05T17:00:00Z');
 const activity={checkedAt:'2026-11-05T16:30:00Z',rows:[{endsAt:'2026-11-05T16:59:59Z',open:4},{endsAt:'2026-11-05T17:00:00Z',open:2},{endsAt:'2026-11-05T17:30:00Z',open:3}]};
 test('excludes ended at exact boundary, retains ongoing and upcoming places',()=>assert.equal(remaining(activity,now),3));
@@ -54,3 +54,11 @@ test('future response cannot poison valid history or prevent recovery',()=>{
  assert.deepEqual(totals({...activity,rows:[{endsAt:'2026-11-05T16:59:59Z',open:0,capacity:null},{endsAt:'2026-11-05T18:00:00Z',open:1,capacity:3},{endsAt:'2026-11-05T18:30:00Z',open:0,capacity:3}]},now),{open:1,capacity:6});
  assert.deepEqual(totals({...activity,rows:[{endsAt:'2026-11-05T18:00:00Z',open:1,capacity:3},{endsAt:'2026-11-05T18:30:00Z',open:0,capacity:null}]},now),{open:1,capacity:null});
  });
+
+test('help items list the two activities with most open places, ties by listed order',()=>{
+ const items=[{name:'A',count:4},{name:'B',count:14},{name:'C',count:8},{name:'D',count:8},{name:'E',count:null}];
+ assert.deepEqual(helpItems(items).map(r=>[r.name,r.count,r.label]),[['B',14,'places\u00A0left'],['C',8,'places\u00A0left']]);
+ assert.deepEqual(helpItems([{name:'A',count:1},{name:'B',count:0}]).map(r=>[r.name,r.count,r.label]),[['A',1,'place\u00A0left']]);
+ assert.deepEqual(helpItems([{name:'A',count:0},{name:'B',count:null}]),[{name:null,count:null,label:'Every activity is covered. Thank you.'}]);
+ assert.equal(helpItems([{name:'A',count:null}]),null);assert.equal(helpItems([]),null);
+});

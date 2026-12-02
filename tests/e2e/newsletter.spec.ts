@@ -167,7 +167,7 @@ test.describe("Newsletter expansion", () => {
       await expect(page.locator(`#${bodyId}`)).toBeHidden();
       const trigger = page.locator(`[aria-controls="${bodyId}"]`);
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
-      await expect(trigger).toContainText("Read the full newsletter");
+      await expect(trigger).toContainText("Read in full");
       const peek = page.locator(`#${bodyId}`).locator("xpath=preceding-sibling::div[@data-newsletter-peek]");
       await expect(peek).toBeVisible();
       await expect(peek).toHaveAttribute("aria-hidden", "true");
@@ -188,7 +188,7 @@ test.describe("Newsletter expansion", () => {
       await trigger.click();
       await expect(more).toBeHidden();
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
-      await expect(trigger).toContainText("Read the full newsletter");
+      await expect(trigger).toContainText("Read in full");
       await expect(peek).toBeVisible();
     });
   }
@@ -536,7 +536,7 @@ test.describe("Latest newsletter Glitter Tree code", () => {
   });
 });
 
-test.describe("Read the full newsletter button stays put", () => {
+test.describe("Read in full button stays put", () => {
   for (const [width, enlarged] of [[320, false], [390, true], [1024, false], [1440, false]] as const) {
     test(`keeps its size and left edge when it flips to Show less at ${width}px${enlarged ? ", 200% text" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -571,9 +571,9 @@ test.describe("Read the full newsletter button stays put", () => {
 
   test("only the current label is read out", async ({ page }) => {
     await page.goto("/newsletter/");
-    await expect(page.getByRole("button", { name: "Read the full newsletter" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Read in full" }).first()).toBeVisible();
     await page.locator(".newsletter-reading-board .newsletter-read-more").first().click();
     await expect(page.getByRole("button", { name: "Show less" }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /Read the full newsletter.*Show less|Show less.*Read the full newsletter/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Read in full.*Show less|Show less.*Read in full/ })).toHaveCount(0);
   });
 });

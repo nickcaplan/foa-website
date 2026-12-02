@@ -51,7 +51,7 @@
   --involved-skills-accent: #9a5400;
   --involved-heading-rule-size: 2px;
   --newsletter-index-width: 18rem;
-  --newsletter-page-max-width: 84rem;
+  --newsletter-page-max-width: 75rem;
   --newsletter-reader-gap: 1.5rem;
   --desktop-section-gap: 2.25rem;
   --whats-on-term-date-gap: 0.125rem;
@@ -955,12 +955,6 @@ svg.cta-icon {
      sponsor credit stack in the second column so no tall empty column opens
      up beside the heading. On phones the rail is plain flow, preserving the
      approved single-column order (copy, actions, sponsor). */
-}
-
-@media (max-width: 63.99rem) {
-  .homepage .hero .site-width.hero-grid {
-    width: min(calc(100% - min(2rem, 8vw)), var(--max-width));
-  }
 }
 
 @media (max-width: 47.99rem) {
@@ -1900,7 +1894,7 @@ svg.cta-icon {
 }
 
 /* Both labels share one grid cell, so the button keeps the same size and position
-   when it flips between Read the full newsletter and Show less. The inactive label is
+   when it flips between Read in full and Show less. The inactive label is
    hidden but still takes up its space. */
 .newsletter-read-more__labels {
   display: inline-grid;
@@ -2875,17 +2869,13 @@ body.menu-open .cookie-banner {
 
 .event-list-cta--button {
   display: inline-flex;
-  min-height: 2.75rem;
   margin-top: 0.75rem;
   padding: 0.6rem 1.15rem;
-  border-radius: 999px;
   align-items: center;
   gap: 0.4rem;
   color: #382107;
   background: #f3ad38;
   box-shadow: 0 10px 22px rgba(217, 119, 6, 0.22);
-  font-size: 0.95rem;
-  line-height: 1.2;
   transition: transform 160ms ease;
 }
 
@@ -4445,7 +4435,7 @@ body.menu-open .cookie-banner {
 .committee-note>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 
 /* A consistent, readable envelope size, proportional to the link text. */
-a[href^="mailto:"] .cta-icon svg,a[href^="mailto:"] svg.cta-icon{width:1.3em!important;height:1.3em!important}
+a[href^="mailto:"] .cta-icon svg,a[href^="mailto:"] svg.cta-icon{width:1.3rem!important;height:1.3rem!important}
 /* ...and centred on the line box, so the icon cannot dip into the line above
    or below when the label wraps at enlarged text. */
 main a.button.involved-action .cta-icon svg,main a.button.involved-action svg.cta-icon{vertical-align:middle!important}
@@ -4522,9 +4512,8 @@ a.button[href^="mailto:"]:not(.fayre-volunteer__email) .cta-icon{right:10px!impo
 .contact-page .split-layout .info-card .button{width:auto;max-width:100%;margin-inline:4px}
 .playground-page .split-layout.site-width{width:calc(100% - 24px)}
 }
-/* Widen the reading column itself, so feature copy stays inside its parent. */
+/* The reading column keeps the shared 16px gutters; the feature fills it. */
 @media(max-width:23rem){
-.content-section>.site-width:has(>.involved-feature){width:calc(100% - 24px)}
 .involved-feature,.involved-closing{width:100%;margin-inline:0}
 }
 @media(max-width:23rem){
@@ -4664,8 +4653,26 @@ html.img-reveal img.reveal-on-load.is-loaded{opacity:1}
 }
 
 /* Newsletter read-more button: the icon lane stays on the right, but the left
-   padding shrinks as text is enlarged so "Read the full" keeps one line at
+   padding shrinks as text is enlarged so "Read in full" keeps one line at
    200% text instead of stranding "full". Normal text keeps the symmetric lane. */
 main button.button.newsletter-read-more.newsletter-read-more.newsletter-read-more:has(svg) {
   padding-inline-start: max(0.5rem, calc(1.05em + 1.8rem - 6 * (1rem - 16px))) !important;
+}
+
+/* One button standard for the whole site: a 50px-minimum pill (25px radius: an oval on one line, a rounded box if a label wraps), 16px label on
+   desktop and 15px on phones. It sits last and uses :not(#_) so one rule beats
+   the older per-page size, radius and font overrides. Padding-inline is left to
+   the icon-lane rules; only size, radius and type live here. Cookie banner and
+   inline form messages keep their compact controls. */
+main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--button):not(.message-actions .button):not(#_) {
+  min-height: 50px !important;
+  padding-block: .5rem !important;
+  border-radius:25px!important;
+  font-size: min(1rem, calc(8px + .5rem)) !important;
+  line-height: 1.2 !important;
+}
+@media (max-width: 26rem) {
+  main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--button):not(.message-actions .button):not(#_) {
+    font-size: min(.9375rem, calc(7px + .5rem)) !important;
+  }
 }

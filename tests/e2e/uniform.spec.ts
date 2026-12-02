@@ -11,7 +11,7 @@ for (const width of [320, 390, 554, 768, 1023, 1024, 1200, 1440]) {
       await page.evaluate(() => document.fonts.ready);
 
       const buttons = [
-        page.getByRole("link", { name: "Email the Preloved team", exact: true }),
+        page.getByRole("link", { name: "Email us", exact: true }),
         page.getByRole("link", { name: "Reserve via Google Form (opens in a new tab)", exact: true }),
       ];
       await expect(buttons[0]).toHaveClass(/\bbutton--primary\b/);

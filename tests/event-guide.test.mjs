@@ -21,7 +21,7 @@ test("Fayre page hero has a third Event guide button that links to the PDF and e
   assert.match(link, /christmas-fayre-2026-event-guide\.pdf/);
   assert.match(link, /type="application\/pdf"/);
   assert.match(link, /data-expires-on="2026-12-06"/);
-  assert.match(link, /\(PDF, 1\.5 MB\)/);
+  assert.match(link, /\(PDF, 1\.9 MB\)/);
   assert.doesNotMatch(link, /target=/, "opens in place so iPhone Safari shows its PDF viewer");
 });
 
