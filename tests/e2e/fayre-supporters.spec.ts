@@ -34,7 +34,7 @@ test("Martin Flashman and Co leads the page, before Ottershaw and The Glitter Tr
   const headings = await page
     .locator(".fayre-lead__name, .supporter-card h3")
     .evaluateAll((els) =>
-      els.map((el) => el.textContent?.trim() || el.querySelector("img")?.alt || ""),
+      els.map((el) => (el.textContent?.trim() || el.querySelector("img")?.alt || "").replace(/\u00a0/g, " ")),
     );
   expect(headings).toEqual([
     "Martin Flashman and Co",
