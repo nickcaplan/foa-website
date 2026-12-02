@@ -163,7 +163,7 @@ for (const theme of ["day", "night"] as const) {
         expect(button.right).toBeLessThanOrEqual(panel);
         expect(button.fits).toBe(true);
       }
-      const fundraising = await page.getByRole("link", { name: /See Our Fundraising Plans/ }).evaluate((element) => {
+      const fundraising = await page.getByRole("link", { name: /Fundraising Plans/ }).evaluate((element) => {
         const range = document.createRange();
         range.selectNodeContents(element);
         return [...range.getClientRects()].every((rect) => rect.right <= element.getBoundingClientRect().right + 0.5);

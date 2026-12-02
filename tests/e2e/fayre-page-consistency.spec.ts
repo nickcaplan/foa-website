@@ -37,5 +37,5 @@ for(const width of [320,390,768,1024,1440]) for(const scale of [1,2]) for(const 
  // hero carries the snow bank's clearance padding (#172). Widths stay pixel-locked.
  // The supporters hero rejoins the band (Nick, 19 Nov 2026): a raised >=75rem floor
  // levels it with the volunteering hero at wide desktop.
- if(scale===1){const hs=sizes.map(s=>s.height);expect(Math.max(...hs)-Math.min(...hs)).toBeLessThanOrEqual(Math.min(...hs)*0.1);}
+ if(scale===1){const hs=sizes.map(s=>s.height);expect(Math.max(...hs)-Math.min(...hs),`hero heights ${heroRoutes.map((r,i)=>r+' '+hs[i]).join(', ')}`).toBeLessThanOrEqual(Math.min(...hs)*0.1);}
 });
