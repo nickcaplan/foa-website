@@ -957,12 +957,6 @@ svg.cta-icon {
      approved single-column order (copy, actions, sponsor). */
 }
 
-@media (max-width: 63.99rem) {
-  .homepage .hero .site-width.hero-grid {
-    width: min(calc(100% - min(2rem, 8vw)), var(--max-width));
-  }
-}
-
 @media (max-width: 47.99rem) {
 
   /* Phones: tighten the panel head. */
@@ -4522,9 +4516,8 @@ a.button[href^="mailto:"]:not(.fayre-volunteer__email) .cta-icon{right:10px!impo
 .contact-page .split-layout .info-card .button{width:auto;max-width:100%;margin-inline:4px}
 .playground-page .split-layout.site-width{width:calc(100% - 24px)}
 }
-/* Widen the reading column itself, so feature copy stays inside its parent. */
+/* The reading column keeps the shared 16px gutters; the feature fills it. */
 @media(max-width:23rem){
-.content-section>.site-width:has(>.involved-feature){width:calc(100% - 24px)}
 .involved-feature,.involved-closing{width:100%;margin-inline:0}
 }
 @media(max-width:23rem){
