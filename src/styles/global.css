@@ -4439,7 +4439,7 @@ body.menu-open .cookie-banner {
 .committee-note>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 
 /* A consistent, readable envelope size, proportional to the link text. */
-a[href^="mailto:"] .cta-icon svg,a[href^="mailto:"] svg.cta-icon{width:max(20.8px,1.3em)!important;height:max(20.8px,1.3em)!important}
+a[href^="mailto:"] .cta-icon svg,a[href^="mailto:"] svg.cta-icon{width:1.3rem!important;height:1.3rem!important}
 /* ...and centred on the line box, so the icon cannot dip into the line above
    or below when the label wraps at enlarged text. */
 main a.button.involved-action .cta-icon svg,main a.button.involved-action svg.cta-icon{vertical-align:middle!important}
