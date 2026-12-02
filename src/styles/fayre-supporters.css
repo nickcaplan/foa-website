@@ -163,7 +163,7 @@
        pins every main .button icon there (cta-icon-lane.spec, Nick 15 Nov),
        so the gap comes from padding, not from unpinning the icon. The [href]
        selector outranks main's !important pill rule (specificity, not order). */
-    @media(max-width:26rem){main a.button.fayre-supporters__button[href]:has(.cta-icon){font-size:min(.9375rem,calc(8px + .4375rem));padding-inline-start:max(.6rem,calc(20px - .5rem))!important;padding-inline-end:max(.6rem,calc(43.52px + .0775rem))!important}}
+    @media(max-width:26rem){main :is(a[href],button[data-copy-code]).button.fayre-supporters__button:has(.cta-icon){font-size:min(.9375rem,calc(8px + .4375rem));padding-inline-start:max(.6rem,calc(20px - .5rem))!important;padding-inline-end:max(.6rem,calc(43.52px + .0775rem))!important}}
     @media(min-width:48rem){
       main a.button.fayre-supporters__button[href]:has(.cta-icon){padding-inline-end:calc(1.05em + 1.8rem)!important}
       /* The ghost copy button carries the same icon lane: the doubled class
@@ -179,19 +179,7 @@
        border needs the .supporter-card prefix to outrank global.css's
        .button{border:1px solid transparent}, which lands after this sheet
        and wins the specificity tie. */
-    /* 30 Nov 2026: on desktop the Glitter Tree card was the tallest in its
-       row because Copy code and The Glitter Tree stacked. In the three-column
-       row (wide enough for both) they share one row; each takes half the row at 13.5px
-       with a tighter icon lane (6px between label and icon). Below that width, and in the compact single-column
-       layout, they keep the stacked full-width buttons. */
-    @media(min-width:1280px){
-      @container pageband (min-width:60rem){
-        .supporter-card__actions:has([data-copy-code]){flex-wrap:nowrap;gap:6px}
-        main .supporter-card__actions:has([data-copy-code]) :is(a,button).button.fayre-supporters__button{width:auto;flex:0 0 auto;font-size:13.5px;padding-inline:9px calc(1.05em + .9rem + 6px)!important}
-        /* Equal widths (flex-basis 0), so Copied / Failed never move the other button. */
-        main .supporter-card .supporter-card__actions :is(a[href],button[data-copy-code]).button.fayre-supporters__button{flex:1 1 0;min-width:0}
-      }
-    }
+    /* Copy code and The Glitter Tree stack full width at every width, the same size as every other supporter button (Nick, 2 Dec 2026: no size inconsistencies). */
     .supporter-card .fayre-supporters__button--ghost{background:transparent;border:1px solid #c9a65f}
     .supporter-card .fayre-supporters__button--ghost:hover{background:rgba(201,166,95,.18)}
     /* No visible feedback line (design review, 22 Nov 2026): it grew the

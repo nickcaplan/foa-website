@@ -46,12 +46,18 @@ for (const width of [320, 390, 768, 1152, 1440]) {
     await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
     await page.goto(route);
     const m = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>(".supporter-card a.fayre-supporters__button")].map((a) => {
-        const rg = document.createRange();
-        rg.selectNodeContents(a.querySelector(".cta-label")!);
+      [...document.querySelectorAll<HTMLElement>(".supporter-card a.fayre-supporters__button, .supporter-card button.fayre-supporters__button")].map((a) => {
+        const tops = new Set<number>();
+        const walker = document.createTreeWalker(a.querySelector(".cta-label")!, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+          if (!(n.textContent || "").trim()) continue;
+          const rg = document.createRange();
+          rg.selectNodeContents(n);
+          for (const r of rg.getClientRects()) tops.add(Math.round(r.top));
+        }
         return {
           name: (a.textContent || "").trim().slice(0, 30),
-          lines: new Set([...rg.getClientRects()].map((r) => Math.round(r.top))).size,
+          lines: tops.size,
           h: a.getBoundingClientRect().height,
           w: Math.round(a.getBoundingClientRect().width),
         };
