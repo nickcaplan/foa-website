@@ -225,6 +225,7 @@
    content-richer siblings at wide desktop; raise the floor to level it with
    the volunteering hero (measured 436px at 1440). Only >=75rem: at 1024 the
    four heroes already sit inside the 10% parity band on the shared floor. */
+@media(max-width:47.99rem){body.xmas-theme.narnia-volunteering .fayre-supporters-hero .narnia-landscape{min-height:max(23.5rem,480px)}}
 @media(min-width:75rem){
   /* Fixed px, not rem: the floor compensates for a viewport-width gap, so it
      must not grow with root text - at 200% the heroes are content-driven and
