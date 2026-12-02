@@ -250,17 +250,21 @@ const updatedText=buildEnded()||oldest===null?"":`Last updated ${new Intl.DateTi
 /* Availability counts are created client-side, so they carry no scoped-style attribute. */
 .fayre-volunteer__priority strong,.fayre-volunteer__priority [data-help-reserve] b{display:block;color:#edcb83;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin:0 0 .1rem}
 .fayre-volunteer__priority span{display:block;color:#f4ead1;font-size:.95rem;line-height:1.5;font-weight:600;margin:0}
-/* The line is a size container so the layout follows the room it has, at any text size. Wide enough: names, counts and labels sit in three aligned columns. Narrow: each activity stacks as a name line over its count. */
-.fayre-volunteer__priority{container-type:inline-size;width:min(100%,24em);margin-inline:auto}
-.fayre-volunteer__priority [data-help-item]{display:block;margin:0 0 .15em;text-align:center}
-.fayre-volunteer__priority [data-help-item]:last-child{margin-bottom:0}
-.fayre-volunteer__priority [data-help-item] > span{display:inline}
-.fayre-volunteer__priority [data-help-item] > [data-help-name]{display:block}
+/* The line is a size container so the layout follows the room it has, at any text size. Narrow: each activity stacks as a name line over its count. 19em and up: names, counts and labels in three aligned columns. From 48rem: the two activities side by side on one row, which keeps the hero as tall as the other Fayre heroes. */
+[data-most-help]{container-type:inline-size;width:min(100%,24em);margin-inline:auto}
+[data-most-help] [data-help-item]{display:block;margin:0 0 .15em;text-align:center}
+[data-most-help] [data-help-item] > span{display:inline}
+[data-most-help] [data-help-item] > [data-help-name]{display:block}
 @container (min-width:19em){
- .fayre-volunteer__priority [data-help-list]{display:grid;grid-template-columns:auto auto auto;justify-content:center;column-gap:.4em;text-align:left}
- .fayre-volunteer__priority [data-help-item]{display:contents;text-align:left}
- .fayre-volunteer__priority [data-help-item] > span{display:block}
- .fayre-volunteer__priority [data-help-num]{text-align:right;font-variant-numeric:tabular-nums}
+ [data-most-help] [data-help-list]{display:grid;grid-template-columns:auto auto auto;justify-content:center;column-gap:.4em}
+ [data-most-help] [data-help-item]{display:contents;text-align:left}
+ [data-most-help] [data-help-item] > span{display:block}
+ [data-most-help] [data-help-num]{text-align:right}
+ @media(min-width:48rem){
+  [data-most-help]{width:min(100%,48em)}
+  [data-most-help] [data-help-list]{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2rem}
+  [data-most-help] [data-help-item]{display:flex;gap:.4em}
+ }
 }
 /* Reserve the fallback's natural wrapping without exposing duplicate text.
    All layers share a grid cell; the active content keeps its original look.
