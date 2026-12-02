@@ -28,6 +28,16 @@ test('all-full shows the covered message without the eyebrow, one row when only 
  open=3;await page.clock.fastForward(16*60000);
  await expect(page.locator('[data-help-content] [data-help-item]')).toHaveText(['Tokens + Maps 3 places left']);
 });
+test('phones at 320px show only the top activity, wider phones show two',async({page})=>{
+ await page.clock.install({time:new Date('2026-11-23T19:00:00Z')});
+ await page.route('**/christmas-fayre-volunteering/',async r=>{const response=await r.fetch();await r.fulfill({response,body:(await response.text()).replace(/data-availability-snapshot="[^"]*"/,'data-availability-snapshot="{}"')})});
+ await page.route('**/fayre-availability.json',r=>r.fulfill({json:{schema:1,activities:Object.fromEntries([[code,'Tokens + Maps',9],['s-58jrhbakre1cok8d8g46','Fun Zone',5]].map(([k,name,open])=>[k,{name,checkedAt:'2026-11-23T19:00:00Z',rows:[{endsAt:'2026-12-05T15:30:00Z',open}]}]))}}));
+ for(const [width,shown] of [[320,1],[390,2]] as const){
+  await page.setViewportSize({width,height:900});await page.goto(route);
+  await expect(page.locator('[data-help-content] [data-help-item]').first()).toContainText('Tokens + Maps');
+  await expect(page.locator('[data-help-content] [data-help-item]:visible')).toHaveCount(shown);
+ }
+});
 test('missing data without a usable seed shows a check fallback',async({page})=>{
  await page.route('**/christmas-fayre-volunteering/',async r=>{
   const response=await r.fetch();
