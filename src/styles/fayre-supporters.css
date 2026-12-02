@@ -180,6 +180,7 @@
        .button{border:1px solid transparent}, which lands after this sheet
        and wins the specificity tie. */
     /* Copy code and The Glitter Tree stack full width at every width, the same size as every other supporter button (Nick, 2 Dec 2026: no size inconsistencies). */
+    .supporter-card__wrap-pretty{text-wrap:pretty;overflow-wrap:normal}
     .supporter-card .fayre-supporters__button--ghost{background:transparent;border:1px solid #c9a65f}
     .supporter-card .fayre-supporters__button--ghost:hover{background:rgba(201,166,95,.18)}
     /* No visible feedback line (design review, 22 Nov 2026): it grew the
