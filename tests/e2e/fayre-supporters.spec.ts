@@ -45,7 +45,7 @@ test("Martin Flashman and Co leads the page, before Ottershaw and The Glitter Tr
     "W3 Colour",
     "Moore's Tree Company",
     "Giardina Family Butchers",
-    "Gingerbread Man Bakery",
+    "The Ginger Bread Man Bakery",
   ]);
   const lead = page.locator(".fayre-lead");
   await expect(lead.locator(".fayre-lead__label")).toHaveText(
@@ -1033,7 +1033,7 @@ test("supporters has its own social card with accurate alt text", async ({
   expect(alt).toContain("Ottershaw Christmas Tree Farm");
   expect(alt).toContain("The Glitter Tree");
   expect(alt).toContain("Galeta");
-  expect(alt).toContain("Gingerbread Man Bakery");
+  expect(alt).toContain("The Ginger Bread Man Bakery");
   expect(alt).toContain("W3 Colour");
   expect(alt).toContain("Moore's Tree Company");
   expect(alt).toContain("Giardina Family Butchers");
