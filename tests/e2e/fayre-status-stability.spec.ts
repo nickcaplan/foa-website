@@ -7,7 +7,7 @@ for(const width of [320,390,768,1440])for(const scale of [1,2])for(const theme o
  await page.goto('/christmas-fayre-volunteering/');await page.evaluate(s=>document.documentElement.style.fontSize=`${s*16}px`,scale);await page.evaluate(()=>document.fonts.ready);
  const measure=()=>page.locator('[data-most-help]').evaluate(el=>{const b=el.getBoundingClientRect(),hero=el.closest('.narnia-landscape')!.getBoundingClientRect();return {top:b.top+scrollY,height:b.height,heroHeight:hero.height}});
  const fallback=await measure();
- await page.locator('[data-help-content]').evaluate(el=>{const strong=document.createElement('strong');strong.textContent='Most help needed';const span=document.createElement('span');span.textContent='Tokens - 11\u00a0places\u00a0left';el.replaceChildren(strong,span)});
+ await page.locator('[data-help-content]').evaluate(el=>{const strong=document.createElement('strong');strong.textContent='Most help needed';const spans=['Photo booth + Trail -\u00a011\u00a0places\u00a0left','Photo booth + Trail -\u00a010\u00a0places\u00a0left'].map(t=>{const x=document.createElement('span');x.textContent=t;return x});el.replaceChildren(strong,...spans)});
  const counted=await measure();
  expect(counted).toEqual(fallback);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
