@@ -191,6 +191,7 @@
         main .supporter-card .supporter-card__actions :is(a[href],button[data-copy-code]).button.fayre-supporters__button{flex:1 1 0;min-width:0}
       }
     }
+    .supporter-card__wrap-pretty{text-wrap:pretty;overflow-wrap:normal}
     .supporter-card .fayre-supporters__button--ghost{background:transparent;border:1px solid #c9a65f}
     .supporter-card .fayre-supporters__button--ghost:hover{background:rgba(201,166,95,.18)}
     /* No visible feedback line (design review, 22 Nov 2026): it grew the
