@@ -40,13 +40,15 @@ export function compareRemaining(a: number | null, b: number | null): number {
   return b - a;
 }
 
-/** The Most help needed lines: the two activities with the most open places (ties keep listed order), or one when only one has places open. Null when no activity has a trusted count. */
-export function helpItems(items: { name: string; count: number | null }[]): string[] | null {
+export type HelpRow = { name: string | null; count: number | null; label: string };
+
+/** The Most help needed rows: the two activities with the most open places (ties keep listed order), or one when only one has places open. Null when no activity has a trusted count. */
+export function helpItems(items: { name: string; count: number | null }[]): HelpRow[] | null {
   const known = items.filter((item): item is { name: string; count: number } => item.count !== null);
   if (!known.length) return null;
   const ranked = known.map((item, index) => ({ ...item, index })).filter((item) => item.count > 0).sort((a, b) => b.count - a.count || a.index - b.index).slice(0, 2);
-  if (!ranked.length) return ["Every activity is covered. Thank you."];
-  return ranked.map((item) => `${item.name} -\u00A0${item.count}\u00A0${item.count === 1 ? "place" : "places"}\u00A0left`);
+  if (!ranked.length) return [{ name: null, count: null, label: "Every activity is covered. Thank you." }];
+  return ranked.map((item) => ({ name: item.name, count: item.count, label: item.count === 1 ? "place\u00A0left" : "places\u00A0left" }));
 }
 
 /** Validate nested published data before replacing the last usable snapshot. */

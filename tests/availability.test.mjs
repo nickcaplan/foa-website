@@ -57,8 +57,8 @@ test('future response cannot poison valid history or prevent recovery',()=>{
 
 test('help items list the two activities with most open places, ties by listed order',()=>{
  const items=[{name:'A',count:4},{name:'B',count:14},{name:'C',count:8},{name:'D',count:8},{name:'E',count:null}];
- assert.deepEqual(helpItems(items),['B -\u00A014\u00A0places\u00A0left','C -\u00A08\u00A0places\u00A0left']);
- assert.deepEqual(helpItems([{name:'A',count:1},{name:'B',count:0}]),['A -\u00A01\u00A0place\u00A0left']);
- assert.deepEqual(helpItems([{name:'A',count:0},{name:'B',count:null}]),['Every activity is covered. Thank you.']);
+ assert.deepEqual(helpItems(items).map(r=>[r.name,r.count,r.label]),[['B',14,'places\u00A0left'],['C',8,'places\u00A0left']]);
+ assert.deepEqual(helpItems([{name:'A',count:1},{name:'B',count:0}]).map(r=>[r.name,r.count,r.label]),[['A',1,'place\u00A0left']]);
+ assert.deepEqual(helpItems([{name:'A',count:0},{name:'B',count:null}]),[{name:null,count:null,label:'Every activity is covered. Thank you.'}]);
  assert.equal(helpItems([{name:'A',count:null}]),null);assert.equal(helpItems([]),null);
 });

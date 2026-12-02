@@ -27,7 +27,7 @@ const availability=event.signupActivities.map(activity=>{
 // The hero names the activity with the most open places, from the same counts as the cards.
 const helpLines=buildEnded()?null:helpItems(availability.map(a=>({name:a.name,count:a.count})));
 const heroSummary=buildEnded()?"Volunteering has finished. Thank you to everyone who helped."
-  :helpLines===null?"Check JustSignup for places.":null;
+  :helpLines===null?"Check JustSignup for places.":helpLines[0]!.name===null?helpLines[0]!.label:null;
 const reserveName=availability.reduce((longest,a)=>a.name.length>longest.length?a.name:longest,"");
 const updatedTimes=availability.map(a=>snapshot.activities?.[a.code]?.checkedAt).filter((t):t is string=>!!t).map(Date.parse).filter(Number.isFinite);
 const oldest=updatedTimes.length?Math.min(...updatedTimes):null;
@@ -37,7 +37,7 @@ const updatedText=buildEnded()||oldest===null?"":`Last updated ${new Intl.DateTi
  <HomepageMobileIdentity label="The Friends of Ashley" logo="/brand/foa-logo-christmas-ivory.svg" />
  <div class="site-width fayre-volunteer">
   <NarniaHero event={event} eventPage={true} volunteerPage={true} snowfall={true}>
-   <p slot="priority" class="fayre-volunteer__priority" data-most-help role="status" aria-live="polite" aria-atomic="true" data-availability-url={withBase("/fayre-availability.json")} data-availability-snapshot={JSON.stringify(snapshot)}><span data-help-content>{heroSummary===null?<><strong>Most help needed</strong>{helpLines!.map(line=><span data-help-item>{line}</span>)}</>:heroSummary}</span><span data-help-reserve aria-hidden="true"><b>Most help needed</b><i>{`${reserveName} - 160 places left`}</i><i>{`${reserveName} - 160 places left`}</i></span></p>
+   <p slot="priority" class="fayre-volunteer__priority" data-most-help role="status" aria-live="polite" aria-atomic="true" data-availability-url={withBase("/fayre-availability.json")} data-availability-snapshot={JSON.stringify(snapshot)}><span data-help-content>{heroSummary===null?<><strong>Most help needed</strong><span data-help-list>{helpLines!.map(row=><span data-help-item><span data-help-name>{row.name}</span> <span data-help-num>{row.count}</span> <span data-help-label>{row.label}</span></span>)}</span></>:heroSummary}</span><span data-help-reserve aria-hidden="true"><b>Most help needed</b><span data-help-list>{[0,1].map(()=><span data-help-item><span data-help-name>{reserveName}</span> <span data-help-num>160</span> <span data-help-label>places{'\u00a0'}left</span></span>)}</span></span></p>
   </NarniaHero>
   <FayreNavigation current="volunteer" />
   <section class="fayre-volunteer__intro" aria-label="Choose your volunteer activity">
@@ -138,11 +138,18 @@ const updatedText=buildEnded()||oldest===null?"":`Last updated ${new Intl.DateTi
   if(ended()){const text="Volunteering has finished. Thank you to everyone who helped.";if(summary.textContent!==text)summary.textContent=text;}
   else{
    const lines=helpItems(help);
-   if(lines===null){const text="Check JustSignup for places.";if(summary.textContent!==text)summary.textContent=text;}
+   if(lines===null||lines[0]!.name===null){const text=lines===null?"Check JustSignup for places.":lines[0]!.label;if(summary.textContent!==text)summary.textContent=text;}
    else{
     const title=document.createElement("strong");title.textContent="Most help needed";
-    const details=lines.map(line=>{const item=document.createElement("span");item.dataset.helpItem="";item.textContent=line;return item;});
-    if(summary.textContent!==title.textContent+details.map(d=>d.textContent).join(""))summary.replaceChildren(title,...details);
+    const list=document.createElement("span");list.dataset.helpList="";
+    for(const row of lines){
+     const item=document.createElement("span");item.dataset.helpItem="";
+     const name=document.createElement("span");name.dataset.helpName="";name.textContent=row.name;
+     const num=document.createElement("span");num.dataset.helpNum="";num.textContent=String(row.count);
+     const label=document.createElement("span");label.dataset.helpLabel="";label.textContent=row.label;
+     item.append(name," ",num," ",label);list.append(item);
+    }
+    if(summary.textContent!==title.textContent+list.textContent)summary.replaceChildren(title,list);
    }
   }
  }
@@ -243,6 +250,19 @@ const updatedText=buildEnded()||oldest===null?"":`Last updated ${new Intl.DateTi
 /* Availability counts are created client-side, so they carry no scoped-style attribute. */
 .fayre-volunteer__priority strong,.fayre-volunteer__priority [data-help-reserve] b{display:block;color:#edcb83;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;margin:0 0 .1rem}
 .fayre-volunteer__priority span,.fayre-volunteer__priority [data-help-reserve] i{display:block;color:#f4ead1;font-size:.95rem;line-height:1.5;font-weight:600;margin:0}
+/* The line is a size container so the layout follows the room it has, at any text size. Wide enough: names, counts and labels sit in three aligned columns. Narrow: each activity stacks as a name line over its count. */
+.fayre-volunteer__priority{container-type:inline-size;width:min(100%,24em);margin-inline:auto}
+.fayre-volunteer__priority [data-help-item]{display:block;margin:0 0 .35em;text-align:center}
+.fayre-volunteer__priority [data-help-item]:last-child{margin-bottom:0}
+.fayre-volunteer__priority [data-help-item] > span{display:inline}
+.fayre-volunteer__priority [data-help-name]{display:block !important}
+.fayre-volunteer__priority [data-help-num]{font-variant-numeric:tabular-nums}
+@container (min-width:19em){
+ .fayre-volunteer__priority [data-help-list]{display:grid;grid-template-columns:auto auto auto;justify-content:center;column-gap:.4em;text-align:left}
+ .fayre-volunteer__priority [data-help-item]{display:contents}
+ .fayre-volunteer__priority [data-help-item] > span{display:block}
+ .fayre-volunteer__priority [data-help-num]{text-align:right}
+}
 /* Reserve the fallback's natural wrapping without exposing duplicate text.
    All layers share a grid cell; the active content keeps its original look.
    160 reserves the validated upper bound (eight shifts, max 20 open
