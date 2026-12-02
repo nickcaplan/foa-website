@@ -2869,17 +2869,13 @@ body.menu-open .cookie-banner {
 
 .event-list-cta--button {
   display: inline-flex;
-  min-height: 2.75rem;
   margin-top: 0.75rem;
   padding: 0.6rem 1.15rem;
-  border-radius: 999px;
   align-items: center;
   gap: 0.4rem;
   color: #382107;
   background: #f3ad38;
   box-shadow: 0 10px 22px rgba(217, 119, 6, 0.22);
-  font-size: 0.95rem;
-  line-height: 1.2;
   transition: transform 160ms ease;
 }
 
@@ -4670,13 +4666,13 @@ main button.button.newsletter-read-more.newsletter-read-more.newsletter-read-mor
    inline form messages keep their compact controls. */
 main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--button):not(.message-actions .button):not(#_) {
   min-height: 50px !important;
-  padding-block: 0.5rem !important;
-  border-radius: 25px !important;
-  font-size: min(1rem, calc(8px + 0.5rem)) !important;
+  padding-block: .5rem !important;
+  border-radius:25px!important;
+  font-size: min(1rem, calc(8px + .5rem)) !important;
   line-height: 1.2 !important;
 }
 @media (max-width: 26rem) {
   main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--button):not(.message-actions .button):not(#_) {
-    font-size: min(0.9375rem, calc(7px + 0.5rem)) !important;
+    font-size: min(.9375rem, calc(7px + .5rem)) !important;
   }
 }
