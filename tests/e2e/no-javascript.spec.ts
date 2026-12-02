@@ -35,7 +35,9 @@ test.describe("without JavaScript", () => {
     await expect(main.getByRole("heading", { name: "Welcome Tea" })).toHaveCount(0);
     await expect(main.getByRole("link", { name: "Christmas Fayre details", exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Christmas Fayre details", exact: true })).toHaveAttribute("href", "/events/christmas-fayre-2026/");
-    await expect(main.getByRole("link", { name: "Get involved Roles, meetings" })).toBeVisible();
+    // The homepage link row for Get involved was replaced by the Fayre guide download; Get Involved stays in the header navigation.
+    await expect(main.getByRole("link", { name: /Fayre guide download/ })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Get Involved", exact: true })).toHaveAttribute("href", "/get-involved/");
   });
 
   test("the primary routes are reachable at a mobile width", async ({ page }) => {
