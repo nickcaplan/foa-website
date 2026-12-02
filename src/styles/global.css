@@ -4662,3 +4662,21 @@ html.img-reveal img.reveal-on-load.is-loaded{opacity:1}
 main button.button.newsletter-read-more.newsletter-read-more.newsletter-read-more:has(svg) {
   padding-inline-start: max(0.5rem, calc(1.05em + 1.8rem - 6 * (1rem - 16px))) !important;
 }
+
+/* One button standard for the whole site: a 50px-minimum pill (25px radius: an oval on one line, a rounded box if a label wraps), 16px label on
+   desktop and 15px on phones. It sits last and uses :not(#_) so one rule beats
+   the older per-page size, radius and font overrides. Padding-inline is left to
+   the icon-lane rules; only size, radius and type live here. Cookie banner and
+   inline form messages keep their compact controls. */
+main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--button):not(.message-actions .button):not(#_) {
+  min-height: 50px !important;
+  padding-block: 0.5rem !important;
+  border-radius: 25px !important;
+  font-size: min(1rem, calc(8px + 0.5rem)) !important;
+  line-height: 1.2 !important;
+}
+@media (max-width: 26rem) {
+  main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--button):not(.message-actions .button):not(#_) {
+    font-size: min(0.9375rem, calc(7px + 0.5rem)) !important;
+  }
+}

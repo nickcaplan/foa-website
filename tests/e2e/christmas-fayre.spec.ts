@@ -22,7 +22,7 @@ test('click-out matches Fireworks volunteering safety and loads no third-party b
  await expect(signup.locator('.external-link-icon')).toHaveAttribute('aria-hidden','true');
  await expect(page.locator('iframe')).toHaveCount(0);expect(requests).toEqual([]);
  await signup.focus();await expect(signup).toBeFocused();
- await expect(page.getByRole('link',{name:/Email (?:us \(the Fayre team\)|the Fayre team)/})).toHaveCount(1);
+ await expect(page.getByRole('link',{name:/Email (?:us \(the Fayre team\)|the team)/})).toHaveCount(1);
  await expect(page.locator('meta[name=robots][content*=noindex]')).toHaveCount(0);
  await expect(page.getByText('Design preview only')).toHaveCount(0);
 });
@@ -33,7 +33,7 @@ test('snow stays outside the reading area and honours reduced motion',async({pag
  expect(await page.locator('.xmas-snow i').evaluateAll(els=>els.filter(e=>getComputedStyle(e).animationName!=='none').length)).toBe(0);
 });
 test.describe('without JavaScript',()=>{test.use({javaScriptEnabled:false});test('sign-up link and contact remain available',async({page})=>{
- await page.goto(route);await expect(page.getByRole('link',{name:/Volunteer/}).first()).toBeVisible();await expect(page.getByRole('link',{name:/Email (?:us \(the Fayre team\)|the Fayre team)/})).toBeVisible();
+ await page.goto(route);await expect(page.getByRole('link',{name:/Volunteer/}).first()).toBeVisible();await expect(page.getByRole('link',{name:/Email (?:us \(the Fayre team\)|the team)/})).toBeVisible();
 });});
 
 test('What’s On Fayre item keeps details and links to volunteering',async({page})=>{await page.goto('/whats-on/');const row=page.locator('[data-event-title="Christmas Fayre"][data-past="false"]');await expect(row.getByRole('link',{name:'Christmas Fayre',exact:true})).toHaveAttribute('href',route);await expect(row.getByRole('link',{name:'Volunteer',exact:true})).toHaveAttribute('href','/christmas-fayre-volunteering/');await expect(row.locator('a a')).toHaveCount(0);});
