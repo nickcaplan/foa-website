@@ -64,7 +64,7 @@ export const GET: APIRoute = () => new Response(`<!doctype html>
           <div>
             <h2 class="editorial-heading">Get in touch</h2>
             <p class="section-copy">Use the shared address for The FOA so the right committee member can respond.</p>
-            <a class="button button--primary" href="mailto:thefriendsofashley@gmail.com"><span class="cta-label">Email The Friends of <span class="cta-tail">Ashley${MAIL_ICON_SVG}</span></span></a>
+            <a class="button button--primary" href="mailto:thefriendsofashley@gmail.com"><span class="cta-label">Email <span class="cta-tail">us${MAIL_ICON_SVG}</span></span></a>
           </div>
           <article class="info-card contact-form-card">
             <h2>Send us a message</h2>

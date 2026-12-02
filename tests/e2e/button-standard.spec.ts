@@ -31,15 +31,16 @@ for (const route of routes) {
   }
 }
 
-test("the Martin Flashman lead button fills its card on desktop", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
-  await page.goto("/christmas-fayre-supporters/");
-  const { button, card } = await page.evaluate(() => {
-    const b = document.querySelector<HTMLElement>(".fayre-lead__actions .button")!.getBoundingClientRect();
-    const c = document.querySelector<HTMLElement>(".fayre-lead")!;
-    const s = getComputedStyle(c);
-    return { button: b.width, card: c.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) };
+for (const width of [768, 1024, 1440]) {
+  test(`the Martin Flashman lead button is the same width as the card buttons at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+    await page.goto("/christmas-fayre-supporters/");
+    const { lead, card } = await page.evaluate(() => ({
+      lead: document.querySelector<HTMLElement>(".fayre-lead__actions .button")!.getBoundingClientRect().width,
+      card: document.querySelector<HTMLElement>(".supporter-card .fayre-supporters__button")!.getBoundingClientRect().width,
+    }));
+    if (width >= 1152) expect(Math.round(lead)).toBe(Math.round(card));
+    else expect(lead).toBeLessThanOrEqual(card + 1);
   });
-  expect(Math.abs(button - card)).toBeLessThanOrEqual(1);
-});
+}

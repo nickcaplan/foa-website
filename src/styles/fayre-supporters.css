@@ -202,8 +202,11 @@
   .fayre-lead__well{margin-inline:auto}
   .fayre-lead__name{text-align:center}
   .fayre-lead__thanks{margin-inline:auto}
-  /* The lead button fills its card, as every supporter card button does. */
+  /* The lead button matches the card buttons: one width, capped at 345px. */
   .fayre-lead__actions .fayre-supporters__button{width:100%}
+}
+@media(min-width:72rem){
+  .fayre-lead__actions .fayre-supporters__button{width:min(100%,345px)}
 }
 
 /* Design review (19 Nov 2026): the shared hero base caps its title by viewport
