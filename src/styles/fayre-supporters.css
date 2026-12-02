@@ -163,6 +163,9 @@
        pins every main .button icon there (cta-icon-lane.spec, Nick 15 Nov),
        so the gap comes from padding, not from unpinning the icon. The [href]
        selector outranks main's !important pill rule (specificity, not order). */
+    /* Three-column rows: two-line names (Ottershaw, Ginger Bread Man) must not make their CTA taller than the row-mates, so every card CTA holds the two-line height. */
+    @media(min-width:72rem){.supporter-card .fayre-supporters__button{min-height:4rem}}
+    @media(max-width:26rem){main a.button.fayre-supporters__button[href]:has(.cta-icon){font-size:min(1rem,calc(9px + .4375rem));padding-inline-start:max(.6rem,calc(28px - .5rem))!important;padding-inline-end:max(.6rem,calc(43.52px + .0775rem))!important}}
     @media(min-width:48rem){
       main a.button.fayre-supporters__button[href]:has(.cta-icon){padding-inline-end:calc(1.05em + 1.8rem)!important}
       /* The ghost copy button carries the same icon lane: the doubled class
