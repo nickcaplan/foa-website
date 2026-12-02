@@ -11,7 +11,7 @@ test("supporter buttons name the business, not a generic website label", async (
   );
   expect(labels.length).toBe(9);
   for (const l of labels) expect(l, l).not.toMatch(/their website|the farm's website/i);
-  for (const name of ["Kinderzimmer", "Ottershaw Christmas Tree Farm", "The Ginger Bread Man Bakery"])
+  for (const name of ["Kinderzimmer", "Ottershaw Farm", "Ginger Bread Man"])
     expect(labels.some((l) => l.includes(name)), name).toBe(true);
 });
 
@@ -36,5 +36,29 @@ for (const [width, scale] of [[320, 1], [320, 2], [390, 1], [390, 2]] as const) 
       }),
     );
     expect(bad).toEqual([]);
+  });
+}
+
+// Card buttons are one line and one size at normal text (320, 390, 768, 1152, 1440).
+for (const width of [320, 390, 768, 1152, 1440]) {
+  test(`supporter card buttons are one line and the same height at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+    await page.goto(route);
+    const m = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".supporter-card a.fayre-supporters__button")].map((a) => {
+        const rg = document.createRange();
+        rg.selectNodeContents(a.querySelector(".cta-label")!);
+        return {
+          name: (a.textContent || "").trim().slice(0, 30),
+          lines: new Set([...rg.getClientRects()].map((r) => Math.round(r.top))).size,
+          h: a.getBoundingClientRect().height,
+          w: Math.round(a.getBoundingClientRect().width),
+        };
+      }),
+    );
+    for (const b of m) expect(b.lines, b.name).toBe(1);
+    const hs = m.map((b) => b.h);
+    expect(Math.max(...hs) - Math.min(...hs)).toBeLessThanOrEqual(1);
   });
 }
