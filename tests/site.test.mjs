@@ -107,12 +107,13 @@ test("Reps Hub shareable messages follow build-time expiry and preserve active l
   const fayre = JSON.parse(await readFile("src/content/events/christmas-fayre-2026.json", "utf8"));
   const cards = [...html.matchAll(/<article class="message-card"[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]).filter(card => !card.includes("<h2>Christmas Fayre Donations Day</h2>"));
   const events = [fireworks, fireworks, uniform, fayre];
+  const expiry = (event) => Date.parse(event.archiveFrom || event.end || event.start);
   const routes = ["/events/fireworks-2026/", "/fireworks-volunteering/", "/uniform/", fayre.volunteeringPath];
-  assert.equal(cards.length, events.filter(event => builtAt < Date.parse(event.end || event.start)).length);
+  assert.equal(cards.length, events.filter(event => builtAt < expiry(event)).length);
   for (const [index, event] of events.entries()) {
     const url = `https://www.thefriendsofashley.org${basePath}${routes[index]}`;
     const card = cards.find(card => card.includes(`>${url}</a>`));
-    if (builtAt >= Date.parse(event.end || event.start)) { assert.equal(card, undefined); continue; }
+    if (builtAt >= expiry(event)) { assert.equal(card, undefined); continue; }
     assert.ok(card, `Active message missing for ${routes[index]}`);
     assert.ok(card.match(/data-copy-text="([^"]*)"/)?.[1].includes(url));
     if (index === 0) {
