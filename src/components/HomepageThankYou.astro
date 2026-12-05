@@ -2,6 +2,9 @@
 import { withBase } from "../lib/urls";
 import { supporters } from "../lib/supporters";
 
+// The hero strip omits Giardina: the logo file is not their actual logo (removed at the project owner's word).
+const heroSupporters = supporters.filter((supporter) => supporter.id !== "giardina");
+
 const photos = [
   { file: "beavers-lodge", caption: "The Beavers Lodge", alt: "A hand-lettered Beavers Lodge Workshop sign propped against a bush hung with ribbons, outside a classroom window." },
   { file: "narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost." },
@@ -11,7 +14,7 @@ const photos = [
 ---
 <section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
   <div class="thanks-hero__body">
-    <h1 id="thanks-title">What a magical <span class="thanks-hero__nowrap">afternoon!</span></h1>
+    <h1 id="thanks-title">A magical <span class="thanks-hero__nowrap">afternoon</span></h1>
     <p class="thanks-hero__sub">at the Ashley Christmas Fayre</p>
     <ul class="thanks-hero__photos">
       {photos.map((photo) => (
@@ -34,7 +37,7 @@ const photos = [
       <p class="thanks-hero__sponsors-heading">With thanks to our supporters</p>
       <div class="thanks-hero__footer"><span class="sponsor-ribbon"><img src={withBase("/sponsors/martin-flashman.png")} alt="Martin Flashman and Co" width="1280" height="96" loading="lazy" decoding="async" /></span></div>
       <ul class="thanks-hero__sponsor-strip">
-        {supporters.map((supporter) => (
+        {heroSupporters.map((supporter) => (
           <li class={`thanks-hero__sponsor thanks-hero__sponsor--${supporter.tile}`}>
             <img src={withBase(supporter.logo.src)} alt={supporter.logo.alt} width={supporter.logo.width} height={supporter.logo.height} loading="lazy" decoding="async" />
           </li>
@@ -45,22 +48,22 @@ const photos = [
 </section>
 <style is:global>
 .thanks-hero{grid-column:1/-1;width:100%;max-width:72rem;margin:0 auto 1rem;border:1px solid #b99a5b;border-radius:10px;overflow:hidden;background:#102d38;color:#fff3d5;box-shadow:0 12px 30px #102d3825;text-align:center}
-.thanks-hero__body{padding:1.75rem 16px 1.25rem}
-.thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.7rem,7vw,3.25rem);line-height:1.12;overflow-wrap:normal}
+.thanks-hero__body{padding:1.1rem 16px 1rem}
+.thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.55rem,6.5vw,2.9rem);line-height:1.12;overflow-wrap:normal}
 .thanks-hero__nowrap{white-space:nowrap}
-.thanks-hero__sub{margin:.5rem 0 1.5rem;font-family:Georgia,serif;font-size:clamp(1.15rem,3.5vw,1.6rem);color:#fff3d5}
-.thanks-hero__photos{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem 12px;max-width:62rem}
+.thanks-hero__sub{margin:.35rem 0 .9rem;font-family:Georgia,serif;font-size:clamp(1.15rem,3.5vw,1.6rem);color:#fff3d5}
+.thanks-hero__photos{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 12px;max-width:62rem}
 .thanks-hero__photos figure{margin:0;padding:8px 6px 4px;background:#fff;color:#1c2a30;border-radius:3px;box-shadow:0 6px 16px #0006}
 .thanks-hero__photos li:nth-child(odd) figure{transform:rotate(-1.2deg)}
 .thanks-hero__photos li:nth-child(even) figure{transform:rotate(1deg)}
 .thanks-hero__photos img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:#dcd6c8}
 .thanks-hero__photos figure{display:flex;flex-direction:column}.thanks-hero__photos figcaption{display:flex;flex-direction:column;justify-content:center;height:calc(10em - 110px);/* hold 1 line at 100% text, up to 4 lines at 200% (320px); em grows with text zoom, px does not. Wider frames wrap less: height steps down at 21rem */padding:.45rem 0;font-family:Georgia,serif;font-style:italic;font-size:.9rem;line-height:1.25;text-align:center;overflow:hidden;overflow-wrap:break-word}
-.thanks-hero__thanks{margin:1.6rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
+.thanks-hero__thanks{margin:.9rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
 .thanks-hero__thanks strong{font-style:italic}
-.thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:1.25rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
+.thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:.9rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
 .thanks-hero a:focus-visible{outline:3px solid #fff3d5!important;outline-offset:3px}
 .thanks-hero ~ .hero-links{grid-column:1/-1}
-.thanks-hero__sponsors{margin:1.6rem auto 0;max-width:42rem}
+.thanks-hero__sponsors{margin:1rem auto 0;max-width:42rem}
 .thanks-hero__sponsors-heading{margin:0 0 .7rem;font-family:Georgia,serif;font-size:1.05rem;color:#e0bd78}
 .thanks-hero__sponsor-strip{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem}
 .thanks-hero__sponsor{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:3rem;padding:.35rem .55rem;border-radius:5px}
@@ -75,6 +78,6 @@ const photos = [
 @media (max-width:26rem){.thanks-hero .thanks-hero__actions{display:grid;grid-auto-rows:1fr}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:2rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.6rem}}
 @media (max-width:23rem){.thanks-hero__body{padding-inline:6px}.thanks-hero .thanks-hero__actions{display:grid;justify-items:stretch;grid-auto-rows:1fr;width:calc(100% + 12px);margin-inline:-6px}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:0 1.75rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.3rem;inset-inline-end:.3rem!important}}
 @media (min-width:21rem){.thanks-hero__photos figcaption{height:calc(7.75em - 76px)}}
-@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:2.25rem 32px 1.5rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
+@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
 @media (prefers-reduced-motion:reduce){.thanks-hero__photos figure{transform:none}}
 </style>

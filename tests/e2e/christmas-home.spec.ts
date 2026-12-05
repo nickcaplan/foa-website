@@ -6,7 +6,7 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await page.goto('/');
  if(large)await page.evaluate(()=>{const els=[...document.querySelectorAll<HTMLElement>('body *')],sizes=els.map(e=>parseFloat(getComputedStyle(e).fontSize));els.forEach((e,i)=>e.style.setProperty('font-size',`${sizes[i]*2}px`,'important'))});
  const hero=page.locator('[data-homepage-thanks]');
- await expect(page.getByRole('heading',{level:1,name:'What a magical afternoon!'})).toBeVisible();
+ await expect(page.getByRole('heading',{level:1,name:'A magical afternoon'})).toBeVisible();
  await expect(hero.getByText('at the Ashley Christmas Fayre')).toBeVisible();
  await expect(hero.getByText('Rachel and Sophie')).toBeVisible();
  await expect(page.locator('.sponsor-ribbon img')).toHaveAttribute('alt','Martin Flashman and Co');

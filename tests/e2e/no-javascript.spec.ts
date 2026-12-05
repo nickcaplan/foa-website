@@ -8,7 +8,7 @@ test.describe("without JavaScript", () => {
     await expect(page.locator('a[href*="fireworks"]')).toHaveCount(0);
     await page.goto("/events/fireworks-2026/");
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { level: 1, name: "What a magical afternoon!" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "A magical afternoon" })).toBeVisible();
   });
 
   test("the build-time archive starts open and toggles with the keyboard without JavaScript or stale appeals", async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe("without JavaScript", () => {
 
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(main.getByRole("heading", { level: 1 })).toHaveText("What a magical afternoon!");
+    await expect(main.getByRole("heading", { level: 1 })).toHaveText("A magical afternoon");
     await expect(main.getByRole("heading", { name: "Welcome Tea" })).toHaveCount(0);
     await expect(main.getByRole("link", { name: "Christmas Fayre supporters", exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Christmas Fayre supporters", exact: true })).toHaveAttribute("href", "/christmas-fayre-supporters/");
