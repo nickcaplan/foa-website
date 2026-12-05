@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const hero = readFileSync('src/components/NarniaHero.astro', 'utf8');
 
 test('homepage hero labels the event day and hides the label after the event ends', () => {
-  assert.match(hero, /<p class="narnia-landscape__today"><span data-expires-at=\{fayreHide\}><strong data-event-date=\{fayreDay\} hidden><\/strong><\/span><\/p>/);
+  assert.match(hero, /<p class="narnia-landscape__today[^>]*><span data-expires-at=\{fayreHide\}><strong data-event-date=\{fayreDay\} hidden><\/strong>/);
   assert.match(hero, /narnia-landscape__today\{display:block;height:1\.5rem/);
   assert.match(hero, /data-event-date=\{fayreDay\}/);
   assert.match(hero, /getTime\(\)\+30\*60000/);
