@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+// The sale frame is hidden from its archive time, so there is no layout to measure after that.
+const sale = JSON.parse(readFileSync(new URL('../../src/content/events/uniform-december-2026.json', import.meta.url), 'utf8'));
+const saleOver = () => Date.now() >= Date.parse(sale.archiveFrom);
 for (const width of [320, 390, 768, 1440]) {
   for (const scale of [1, 2]) {
     test(`sale heading and jumper at ${width}px text ${scale}`, async ({ page }) => {
+      test.skip(saleOver(), 'The sale frame is hidden after its archive time');
       await page.setViewportSize({ width, height: 1000 });
       await page.goto('/uniform/');
       await page.evaluate(scale => document.documentElement.style.fontSize = `${16 * scale}px`, scale);
