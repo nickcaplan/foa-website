@@ -52,6 +52,7 @@ export const syncRelativeDates = (now = Date.now()) => {
   document.querySelectorAll<HTMLElement>("[data-event-date]").forEach((label) => {
     const text = relativeDayLabel(label.dataset.eventDate!, now);
     label.textContent = text;
+    label.dataset.day = text.toLowerCase();
     label.hidden = !text;
   });
 };
