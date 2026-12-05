@@ -22,6 +22,7 @@ const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toIS
 ---
 <section class="narnia-landscape" aria-label={supportersPage ? "Fayre Supporters" : "Christmas Fayre"} id={eventPage ? "sign-up" : undefined} data-homepage-christmas={homepage ? "" : undefined} data-event-page={eventPage ? "" : undefined} data-hero-snow={snowfall ? "" : undefined} data-supporters-hero={supportersPage ? "" : undefined} style={homepage ? `--narnia-woodland:url(${withBase('/brand/narnia-woodland-continuation.avif')})` : undefined}>
 <img class="narnia-landscape__art" src={withBase('/brand/narnia-hero-landscape.avif')} width="1280" height="720" alt="" aria-hidden="true" loading="eager" fetchpriority="high" />
+{homepage && <div class="today-fx today-lantern" data-expires-at={fayreHide} aria-hidden="true"><i></i></div>}
 <div class="narnia-landscape__body">
 {snowfall && <div class="xmas-snow" aria-hidden="true">
   {flakes.map(f => <i style={`--side:${f.side};--lane:${f.lane};--size:${f.size}px;--dur:${f.duration}s;--delay:${f.delay}s;--y:${f.y}%;--alpha:${f.alpha}`} />)}
@@ -43,7 +44,6 @@ const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toIS
   </span>
 </div>}
 {homepage && <p class="narnia-landscape__today"><span data-expires-at={fayreHide}><strong data-event-date={fayreDay} hidden></strong></span></p>}
-<div class="today-fx today-lantern" data-expires-at={fayreHide} aria-hidden="true"><div class="today-lantern__box"><i></i></div></div>
 {!supportersPage && <p class="narnia-landscape__date">{date}<span class="narnia-landscape__date-divider"> · </span><span class="narnia-landscape__time">{formatEventTimeRange(event.start,event.end).replace(/(?<=\d)-(?=\d)/g,' - ')}</span></p>}
 {!volunteerPage && !supportersPage && <p class="narnia-landscape__venue">{event.location}<br />{event.entry}</p>}
 {!supportersPage && <div class="narnia-landscape__actions"><a class="button narnia-landscape__action" href={volunteerPage ? signupUrl : eventPage ? withBase(volunteerPath) : withBase(event.path)} target={volunteerPage ? '_blank' : undefined} rel={volunteerPage ? 'noopener noreferrer' : undefined}><span class="cta-label">{volunteerPage ? "" : eventPage ? "" : "Event "}<span class="cta-word">{volunteerPage ? "Sign u" : eventPage ? "Voluntee" : "detail"}<span class="cta-tail">{volunteerPage ? "p" : eventPage ? "r" : "s"}{volunteerPage ? <span class="external-link-icon cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span> : <span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>}</span></span>{volunteerPage && <span class="visually-hidden"> (opens JustSignup in a new tab)</span>}</span></a>
@@ -133,11 +133,10 @@ const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toIS
 .narnia-landscape__intro{font-size:1.05rem;line-height:1.7;margin:0;color:#f4ead1;max-width:34rem}
 </style>
 <style is:global>.narnia-landscape__today{display:block;height:1.5rem;line-height:1.5rem;margin:0;font-size:1rem;text-align:center}.narnia-landscape__today strong{color:#f6dfa2;font-weight:800;text-transform:uppercase;letter-spacing:.06em}</style>
-<style is:global>.today-lantern{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size;z-index:0}
+<style is:global>.today-lantern{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .narnia-landscape:has(strong[data-day=today]) .today-lantern:not([hidden]){display:block}
-.today-lantern__box{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%)}
-.today-lantern__box i{position:absolute;left:6.6%;top:40.2%;width:10%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffe2a0f2 0,#ffb64fa6 22%,#ff9a3040 48%,#ff9a3000 70%);mix-blend-mode:screen;animation:today-flicker 2.7s linear infinite}
+.today-lantern i{position:absolute;left:var(--lx,-99px);top:var(--ly,-99px);width:var(--lw,0px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffe2a0f2 0,#ffb64fa6 22%,#ff9a3040 48%,#ff9a3000 70%);mix-blend-mode:screen;animation:today-flicker 2.7s linear infinite}
 @keyframes today-flicker{0%{opacity:.95;transform:translate(-50%,-50%) scale(1)}6%{opacity:.62;transform:translate(-50%,-50%) scale(.9)}11%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}19%{opacity:.7;transform:translate(-50%,-50%) scale(.93)}27%{opacity:.98;transform:translate(-50%,-50%) scale(1.02)}34%{opacity:.55;transform:translate(-50%,-50%) scale(.88)}41%{opacity:.9;transform:translate(-50%,-50%) scale(1)}52%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}60%{opacity:.68;transform:translate(-50%,-50%) scale(.92)}73%{opacity:.96;transform:translate(-50%,-50%) scale(1.03)}84%{opacity:.6;transform:translate(-50%,-50%) scale(.9)}100%{opacity:.95;transform:translate(-50%,-50%) scale(1)}}
 .narnia-landscape__today strong[data-day=today]{color:#ffd98a;text-shadow:0 0 .5rem #ffb64fa0;animation:today-lit 2.7s linear infinite}
 @keyframes today-lit{0%,100%{text-shadow:0 0 .5rem #ffb64fa0}6%{text-shadow:0 0 .2rem #ffb64f60}11%{text-shadow:0 0 .8rem #ffb64fd0}34%{text-shadow:0 0 .2rem #ffb64f50}52%{text-shadow:0 0 .85rem #ffb64fd8}84%{text-shadow:0 0 .25rem #ffb64f60}}
-@media(prefers-reduced-motion:reduce){.today-lantern__box i{animation:none;opacity:.85}.narnia-landscape__today strong[data-day=today]{animation:none}}</style>
+@media(prefers-reduced-motion:reduce){.today-lantern i{animation:none;opacity:.85}.narnia-landscape__today strong[data-day=today]{animation:none}}</style>

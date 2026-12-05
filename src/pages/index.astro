@@ -57,3 +57,29 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
 <style is:global>
 @media(min-width:64rem){.homepage .narnia-landscape{max-width:none}}
 </style>
+
+<script>
+  // Put the lantern glow on the lamp in the picture. The picture is cropped differently at each width,
+  // so work out where the lamp lands from the image's own box, object-fit and object-position.
+  const glow = document.querySelector<HTMLElement>(".today-lantern i");
+  const art = document.querySelector<HTMLImageElement>(".narnia-landscape__art");
+  const hero = glow?.closest<HTMLElement>(".narnia-landscape");
+  if (glow && art && hero) {
+    const LAMP_X = 0.066, LAMP_Y = 0.418, LAMP_SIZE = 0.1;
+    const place = () => {
+      const nw = art.naturalWidth, nh = art.naturalHeight;
+      if (!nw || !nh) return;
+      const a = art.getBoundingClientRect(), h = hero.getBoundingClientRect();
+      const scale = Math.max(a.width / nw, a.height / nh);
+      const [px, py] = getComputedStyle(art).objectPosition.split(" ").map((v) => parseFloat(v) / 100);
+      const x = a.left - h.left + (a.width - nw * scale) * px + nw * scale * LAMP_X;
+      const y = a.top - h.top + (a.height - nh * scale) * py + nh * scale * LAMP_Y;
+      glow.style.setProperty("--lx", `${x}px`);
+      glow.style.setProperty("--ly", `${y}px`);
+      glow.style.setProperty("--lw", `${nw * scale * LAMP_SIZE}px`);
+    };
+    if (art.complete) place(); else art.addEventListener("load", place, { once: true });
+    new ResizeObserver(place).observe(hero);
+    window.addEventListener("resize", place);
+  }
+</script>
