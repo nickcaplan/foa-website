@@ -11,7 +11,7 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(hero.getByText('Rachel and Sophie')).toBeVisible();
  await expect(page.locator('.sponsor-ribbon img')).toHaveAttribute('alt','Martin Flashman and Co');
  const photos=hero.locator('.thanks-hero__photos img');
- await expect(photos).toHaveCount(6);
+ await expect(photos).toHaveCount(4);
  for(const img of await photos.all()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
  const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});

@@ -10,8 +10,6 @@ const photos = [
   { file: "narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost." },
   { file: "fayre-map", caption: "Map of the Fayre", alt: "A hand holding the folded Fayre guide, open at the map of the Fayre and the Narnia trail." },
   { file: "narnia-welcome", caption: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
-  { file: "craft", caption: "Craft Workshop", alt: "A child's arm reaching across the craft table, colouring a paper Christmas tree among pens, stickers and paper chains." },
-  { file: "smoothie", caption: "Smoothie bike", alt: "A child in a pink coat seen from behind, pedalling the yellow smoothie bike at the Fayre." },
 ];
 ---
 <section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
@@ -25,7 +23,7 @@ const photos = [
             <img
               src={withBase(`/events/thanks-${photo.file}-720.webp`)}
               srcset={`${withBase(`/events/thanks-${photo.file}-400.webp`)} 400w, ${withBase(`/events/thanks-${photo.file}-720.webp`)} 720w`}
-              sizes="(min-width: 48rem) 19rem, 45vw"
+              sizes="(min-width: 48rem) 15rem, 45vw"
               width="720" height="900" loading="lazy" decoding="async" alt={photo.alt}
             />
             <figcaption>{photo.caption}</figcaption>
@@ -60,8 +58,6 @@ const photos = [
 .thanks-hero__photos li:nth-child(2) figure{transform:rotate(.8deg)}
 .thanks-hero__photos li:nth-child(3) figure{transform:rotate(-.6deg)}
 .thanks-hero__photos li:nth-child(4) figure{transform:rotate(1.4deg)}
-.thanks-hero__photos li:nth-child(5) figure{transform:rotate(-1deg)}
-.thanks-hero__photos li:nth-child(6) figure{transform:rotate(1.1deg)}
 .thanks-hero__photos img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:#dcd6c8}
 .thanks-hero__photos figure{display:flex;flex-direction:column}.thanks-hero__photos figcaption{display:flex;flex-direction:column;justify-content:center;height:calc(10em - 110px);/* hold 1 line at 100% text, up to 4 lines at 200% (320px); em grows with text zoom, px does not. Wider frames wrap less: height steps down at 21rem */padding:.45rem 0;font-family:Georgia,serif;font-style:italic;font-size:.9rem;line-height:1.25;text-align:center;overflow:hidden;overflow-wrap:break-word}
 .thanks-hero__thanks{margin:.9rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
@@ -84,6 +80,6 @@ const photos = [
 @media (max-width:26rem){.thanks-hero .thanks-hero__actions{display:grid;grid-auto-rows:1fr}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:2rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.6rem}}
 @media (max-width:23rem){.thanks-hero__body{padding-inline:6px}.thanks-hero .thanks-hero__actions{display:grid;justify-items:stretch;grid-auto-rows:1fr;width:calc(100% + 12px);margin-inline:-6px}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:0 1.75rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.3rem;inset-inline-end:.3rem!important}}
 @media (min-width:21rem){.thanks-hero__photos figcaption{height:calc(7.75em - 76px)}}
-@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}.thanks-hero__photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}}
+@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
 @media (prefers-reduced-motion:reduce){.thanks-hero__photos figure{transform:none}}
 </style>

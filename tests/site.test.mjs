@@ -295,7 +295,7 @@ test("the homepage thanks the community after the Fayre without reviving the old
   }
   assert.ok(!hero.includes("giardina"), "the thanks hero omits Giardina");
   const photos = [...hero.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
-  assert.equal(photos.length, 6);
+  assert.equal(photos.length, 4);
   for (const tag of photos) {
     assert.match(tag, /\swidth="720"/);
     assert.match(tag, /\sheight="900"/);
