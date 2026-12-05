@@ -316,7 +316,7 @@ test("hero panel keeps visible focus outlines and heading accent in both modes",
     throw new Error(`could not tab to ${selector}`);
   };
   await page.clock.setFixedTime(new Date("2026-11-05T21:00:00Z"));
-  const heroLinks = [".thanks-hero__link a"];
+  const heroLinks = [".thanks-hero__actions .button:nth-of-type(1)", ".thanks-hero__actions .button:nth-of-type(2)"];
   for (const width of [390, 1280]) {
     for (const zoom of [false, true]) {
       await page.setViewportSize({ width, height: 844 });
