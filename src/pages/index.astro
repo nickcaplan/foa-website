@@ -48,6 +48,25 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
   window.addEventListener("pageshow", update);
 </script>
 
+<script>
+  // Live line under the date: counts down while the Fayre is open, then says "Last chance!" in the final hour.
+  const line = document.querySelector<HTMLElement>("[data-fayre-countdown]");
+  if (line) {
+    const start = Date.parse(line.dataset.start!), end = Date.parse(line.dataset.end!);
+    const tick = () => {
+      const now = Date.now();
+      if (now < start || now >= end) { line.textContent = ""; delete line.dataset.phase; return; }
+      const mins = Math.ceil((end - now) / 60000);
+      if (mins <= 60) { line.dataset.phase = "last"; line.textContent = `Last chance! Doors close in ${mins}m`; return; }
+      delete line.dataset.phase;
+      line.textContent = `Doors open for another ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, "0")}m`;
+    };
+    tick();
+    window.setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+  }
+</script>
+
 <style is:global>@media(min-width:64rem){.homepage .hero-links{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2rem;max-width:none;width:100%;border-top:0}.homepage .hero-links .quick-row{border-top:1px solid var(--line)}}</style>
 
 <style is:global>

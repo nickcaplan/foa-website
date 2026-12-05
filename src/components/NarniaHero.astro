@@ -18,6 +18,8 @@ const date=homepage
   : ordinalDateFormatter({weekday:'long',timeZone:'Europe/London'})(event.start);
 // Homepage only: a "Today" label on the event day. It reads Today on the event day (Tomorrow the day before) and hides itself 30 minutes after the event ends. Its line keeps a fixed height so the buttons never move.
 const fayreDay=homepage ? new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/London'}).format(new Date(event.start)) : undefined;
+const fayreStart=homepage ? new Date(event.start).toISOString() : undefined;
+const fayreEnd=homepage ? new Date(event.end).toISOString() : undefined;
 const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toISOString() : undefined;
 ---
 <section class="narnia-landscape" aria-label={supportersPage ? "Fayre Supporters" : "Christmas Fayre"} id={eventPage ? "sign-up" : undefined} data-homepage-christmas={homepage ? "" : undefined} data-event-page={eventPage ? "" : undefined} data-hero-snow={snowfall ? "" : undefined} data-supporters-hero={supportersPage ? "" : undefined} style={homepage ? `--narnia-woodland:url(${withBase('/brand/narnia-woodland-continuation.avif')})` : undefined}>
@@ -44,6 +46,7 @@ const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toIS
 </div>}
 {homepage && <p class="narnia-landscape__today"><span data-expires-at={fayreHide}><strong data-event-date={fayreDay} hidden></strong></span></p>}
 {!supportersPage && <p class="narnia-landscape__date">{date}<span class="narnia-landscape__date-divider"> · </span><span class="narnia-landscape__time">{formatEventTimeRange(event.start,event.end).replace(/(?<=\d)-(?=\d)/g,' - ')}</span></p>}
+{homepage && <p class="today-countdown"><span class="today-countdown__ghost" aria-hidden="true">Last chance! Doors close in 59m</span><span data-fayre-countdown data-start={fayreStart} data-end={fayreEnd}></span></p>}
 {!volunteerPage && !supportersPage && <p class="narnia-landscape__venue">{event.location}<br />{event.entry}</p>}
 {!supportersPage && <div class="narnia-landscape__actions"><a class="button narnia-landscape__action" href={volunteerPage ? signupUrl : eventPage ? withBase(volunteerPath) : withBase(event.path)} target={volunteerPage ? '_blank' : undefined} rel={volunteerPage ? 'noopener noreferrer' : undefined}><span class="cta-label">{volunteerPage ? "" : eventPage ? "" : "Event "}<span class="cta-word">{volunteerPage ? "Sign u" : eventPage ? "Voluntee" : "detail"}<span class="cta-tail">{volunteerPage ? "p" : eventPage ? "r" : "s"}{volunteerPage ? <span class="external-link-icon cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span> : <span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>}</span></span>{volunteerPage && <span class="visually-hidden"> (opens JustSignup in a new tab)</span>}</span></a>
 {homepage && <a class="button narnia-landscape__secondary narnia-landscape__action" href={withBase(volunteerPath)}><span class="cta-label"><span class="cta-word">Voluntee<span class="cta-tail">r<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>}
@@ -132,3 +135,9 @@ const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toIS
 .narnia-landscape__intro{font-size:1.05rem;line-height:1.7;margin:0;color:#f4ead1;max-width:34rem}
 </style>
 <style is:global>.narnia-landscape__today{display:block;height:1.5rem;line-height:1.5rem;margin:0;font-size:1rem;text-align:center}.narnia-landscape__today strong{color:#f6dfa2;font-weight:800;text-transform:uppercase;letter-spacing:.06em}</style>
+<style is:global>.today-countdown{display:grid;min-height:1.5rem;line-height:1.5rem;margin:0 0 .25rem;text-align:center;font-size:.95rem;font-weight:700;color:#f6dfa2;font-variant-numeric:tabular-nums}
+.today-countdown>span{grid-area:1/1}
+.today-countdown__ghost{visibility:hidden}
+.today-countdown [data-phase=last]{color:#ffd98a;animation:today-urgent 2s ease-in-out infinite}
+@keyframes today-urgent{50%{opacity:.7}}
+@media(prefers-reduced-motion:reduce){.today-countdown [data-phase=last]{animation:none}}</style>
