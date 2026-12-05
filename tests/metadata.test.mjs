@@ -12,6 +12,7 @@ const excluded = new Set([
   "/events/fireworks-2026/", // redirect checked separately
   "/fireworks-volunteering/", // redirect checked separately
   "/christmas-fayre-art-competition/", // redirect checked separately
+  "/christmas-fayre-volunteering/", // redirect checked separately
   "/playground.html", // hidden, noindex contact prototype; checked separately below
   "/404.html", // error page, not a sitemap entry; checked separately below
 ]);
@@ -196,11 +197,19 @@ test("the retired Art Competition page redirects to the Christmas Fayre page and
   assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-art-competition"));
 });
 
+test("the retired Christmas volunteering page redirects to the Christmas Fayre page and is excluded from indexing", async () => {
+  const html = await read(htmlFor("/christmas-fayre-volunteering/"));
+  assert.match(html, /http-equiv="refresh"/);
+  assert.ok(html.includes(`url=${basePath}/events/christmas-fayre-2026/`));
+  assert.doesNotMatch(html, /application\/ld\+json/);
+  assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-volunteering"));
+});
+
 test("non-event pages keep their configured metadata without a sale date", async () => {
   // The newsletter has a content-derived issue title, checked in newsletter-social.test.mjs.
   for (const route of publicRoutes.filter((route) => !route.startsWith("/events/") && route !== "/newsletter/")) {
     const html = await read(htmlFor(route));
-    const customTitles = {"/":"The Friends of Ashley | Ashley School PTA","/whats-on/":"What's On at Ashley | The Friends of Ashley","/christmas-fayre-volunteering/":"Volunteer at the Christmas Fayre | Ashley School"};
+    const customTitles = {"/":"The Friends of Ashley | Ashley School PTA","/whats-on/":"What's On at Ashley | The Friends of Ashley"};
     const expectedTitle=customTitles[route] ?? titleOf(html);
     const expectedDescription=metaContent(html, "name", "description");
     assert.equal(metaContent(html, "property", "og:title"), expectedTitle, route);

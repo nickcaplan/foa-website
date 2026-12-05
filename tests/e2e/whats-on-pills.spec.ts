@@ -5,7 +5,7 @@ for(const width of [390,1440])for(const theme of ['day','night']){
   await page.setViewportSize({width,height:1000});
   await page.addInitScript(theme=>localStorage.setItem('foa-theme',theme),theme);
   await page.goto('/whats-on/');
-  for(const route of ['/whats-on/','/christmas-fayre-volunteering/']){
+  for(const route of ['/whats-on/']){
    await page.goto(route);
    const shapes=await page.locator('main .button:visible, main .event-list-cta:visible').evaluateAll(es=>es.map(e=>({text:e.textContent,radius:parseFloat(getComputedStyle(e).borderTopLeftRadius),height:e.getBoundingClientRect().height})));
    expect(shapes.length).toBeGreaterThan(0);
@@ -20,8 +20,6 @@ for(const width of [390,1440])for(const theme of ['day','night']){
   }
   await expect(page.getByRole('link',{name:'See Fayre details'})).toHaveCount(0);
   await expect(page.locator('.fayre-donations-notice')).toHaveCount(0);
-  await expect(page.locator('.fayre-volunteer__loan .button')).toBeVisible();
-  const contrast=await page.locator('.fayre-volunteer__loan .button').evaluate(e=>{const c=getComputedStyle(e);const lum=(s:string)=>{const rgb=s.match(/[\d.]+/g)!.slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const a=lum(c.color),b=lum(c.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)});expect(contrast).toBeGreaterThanOrEqual(4.5);
  });
 }
 test('every upcoming event has Google and iCal, with confirmed December calendar-only duration',async({page})=>{
@@ -52,7 +50,7 @@ for(const width of [320,390,1024,1440])for(const enlarged of [false,true])test(`
 
 for(const width of [320,390,1440])test(`What's On pill labels centre with arrows right at ${width}px`,async({page})=>{
  await page.clock.setFixedTime(new Date('2026-11-11T12:00:00Z'));await page.setViewportSize({width,height:1000});await page.goto('/whats-on/');
- const actions=page.locator('[data-pill-ctas] .event-list-cta--button:visible,[data-pill-ctas] .button:visible');expect(await actions.count()).toBeGreaterThanOrEqual(3);
+ const actions=page.locator('[data-pill-ctas] .event-list-cta--button:visible,[data-pill-ctas] .button:visible');expect(await actions.count()).toBeGreaterThanOrEqual(2);
  for(const action of await actions.all()){
   const positions=await action.evaluate(e=>{const rect=e.getBoundingClientRect(),label=e.querySelector('.cta-label')!,walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);let n;let left=Infinity,right=-Infinity;const range=document.createRange();while(n=walker.nextNode()){if(!n.textContent?.trim()||n.parentElement?.closest('[aria-hidden]'))continue;range.selectNodeContents(n);const r=range.getBoundingClientRect();left=Math.min(left,r.left);right=Math.max(right,r.right)}const arrow=e.querySelector('.cta-icon')!.getBoundingClientRect();return{left:left-rect.left,padding:parseFloat(getComputedStyle(e).paddingLeft),right:rect.right-arrow.right,overlap:arrow.left-right,centre:(left+right)/2,boxCentre:(rect.left+rect.right)/2}});
   expect(Math.abs(positions.centre-positions.boxCentre)).toBeLessThanOrEqual(2);expect(positions.right).toBeGreaterThanOrEqual(10);expect(positions.right).toBeLessThanOrEqual(20);expect(positions.overlap).toBeGreaterThanOrEqual(5);

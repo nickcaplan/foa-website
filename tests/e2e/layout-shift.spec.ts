@@ -5,7 +5,7 @@ import{expect,test}from'@playwright/test';
 // overrides inlined in the body applied after first paint. The fix bundles every
 // hero rule into the head stylesheet; this test guards it with cold contexts and a
 // buffered LayoutShift observer, exactly like QA's reproduction.
-const pages:[string,string][]=[['event','/events/christmas-fayre-2026/'],['volunteering','/christmas-fayre-volunteering/'],['homepage','/']];
+const pages:[string,string][]=[['event','/events/christmas-fayre-2026/'],['homepage','/']];
 for(const [name,route] of pages) for(const width of [390,1440]) test(`no load-time layout shift on ${name} at ${width}`,async({browser})=>{
  const context=await browser.newContext({viewport:{width,height:900}});
  const page=await context.newPage();

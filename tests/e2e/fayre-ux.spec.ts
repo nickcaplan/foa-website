@@ -13,12 +13,11 @@ for(const width of[320,390,768,1024,1280,1440,1920])for(const scale of[1,2])test
  const heroAlignment=await page.locator('.narnia-landscape h1,.narnia-landscape__copy').evaluateAll(es=>es.map(e=>getComputedStyle(e).textAlign));expect(new Set(heroAlignment)).toEqual(new Set(['center']));
  const copy=await page.locator('#xmas-raffle-title + p').boundingBox();const action=await page.locator('.xmas-art-cta').first().boundingBox();expect(action!.y).toBeGreaterThanOrEqual(copy!.y+copy!.height);expect(Math.abs(action!.x-copy!.x)).toBeLessThan(1);
  const heroButton=await page.locator('.narnia-landscape .button').first().boundingBox();const hero=await page.locator('.narnia-landscape').boundingBox();expect(heroButton!.x+heroButton!.width).toBeLessThan(hero!.x+hero!.width);
- const volunteer=page.locator('.xmas-stalls-cta .cta-label');expect(await volunteer.evaluate(e=>e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight))).toBeLessThan(1.1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test('reworked Fayre actions complete their public journeys and remain useful without JavaScript',async({page,browser})=>{
- await page.goto('/events/christmas-fayre-2026/');await expect(page.locator('.xmas-art-cta a').first()).toHaveAttribute('href','https://www.zeffy.com/en-GB/ticketing/the-friends-of-ashleys-christmas-raffle--2026');await expect(page.locator('.xmas-art-cta a').first()).toHaveAttribute('target','_blank');await page.locator('.xmas-stalls-cta a').click();await expect(page).toHaveURL(/christmas-fayre-volunteering/);await expect(page.getByRole('link',{name:'Sign up (opens JustSignup in a new tab)',exact:true})).toHaveAttribute('href',/justsignup/);
+ await page.goto('/events/christmas-fayre-2026/');await expect(page.locator('.xmas-art-cta a').first()).toHaveAttribute('href','https://www.zeffy.com/en-GB/ticketing/the-friends-of-ashleys-christmas-raffle--2026');await expect(page.locator('.xmas-art-cta a').first()).toHaveAttribute('target','_blank');
  const context=await browser.newContext({javaScriptEnabled:false});const nojs=await context.newPage();await nojs.goto('/events/christmas-fayre-2026/');await expect(nojs.locator('.xmas-art-cta a').first()).toHaveAttribute('href',/zeffy\.com/);await expect(nojs.locator('.xmas-contact a')).toHaveAttribute('href',/^mailto:/);await context.close();
 });
 
@@ -41,7 +40,5 @@ for(const width of [320,390,768,1440])test(`Fayre page hero has a Raffle CTA bes
  await expect(raffle).toHaveAttribute('href','https://www.zeffy.com/en-GB/ticketing/the-friends-of-ashleys-christmas-raffle--2026');
  await expect(raffle).toHaveAttribute('target','_blank');await expect(raffle).toHaveAttribute('rel',/noopener/);
  await expect(raffle).toContainText('(opens in a new tab)');
- const [v,r]=await Promise.all([hero.getByRole('link',{name:'Volunteer'}).boundingBox(),raffle.boundingBox()]);
- expect(Math.abs(v!.width-r!.width)).toBeLessThan(1);if(width<768)expect(r!.y).toBeGreaterThan(v!.y);else{expect(Math.abs(r!.y-v!.y)).toBeLessThan(1);expect(r!.x).toBeGreaterThan(v!.x+v!.width);}expect(r!.height).toBe(v!.height);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
 });

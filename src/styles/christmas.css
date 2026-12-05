@@ -67,8 +67,8 @@ body.art-comp .fayre-art-hero[data-hero-snow] { padding-bottom: max(0px, calc(94
   /* [data-hero-snow] doubled: fayre-pages.css sets min-height:23.5rem at the same
      (0,3,1) specificity and loads after this sheet, so a plain selector loses. */
   body:is(.narnia-event,.narnia-volunteering) .narnia-landscape[data-hero-snow][data-hero-snow] { min-height: calc(23.5rem + max(0px, calc(96px - 3rem))); }
-  /* Taller floor so the volunteering and supporters heroes stay within 10% of the event hero. */
-  body.narnia-volunteering [data-hero-snow][data-hero-snow] { min-height: max(23.5rem,480px); }
+  /* Taller floor so the event and supporters heroes stay within 10% of each other. */
+  body.narnia-event .narnia-landscape[data-hero-snow][data-hero-snow][data-hero-snow] { min-height: max(23.5rem,480px); }
 }
 /* Snow renders behind the hero copy on these two pages: their flake lanes can reach
    the copy/buttons/framed picture (unlike the event hero, whose gutters stay clear).

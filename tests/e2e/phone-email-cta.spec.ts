@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 for(const theme of ['day','night'])for(const width of [320,390,768,1440])for(const scale of [1,2])test(`email CTA ${theme} ${width} ${scale}`,async({page})=>{
  await page.setViewportSize({width,height:1000});await page.addInitScript(theme=>{localStorage.setItem('foa-theme',theme);localStorage.setItem('foa-cookie-preferences','essential')},theme);
- for(const [route,cardSelector]of [['/christmas-fayre-volunteering/','.fayre-volunteer__contact'],['/events/christmas-fayre-2026/','.xmas-contact']]){
+ for(const [route,cardSelector]of [['/events/christmas-fayre-2026/','.xmas-contact']]){
   await page.goto(route);if(scale===2)await page.addStyleTag({content:'html{font-size:200%!important}'});
   const card=page.locator(cardSelector),link=card.getByRole('link',{name:/Email/});await expect(link).toHaveAttribute('href',/^mailto:/);await link.scrollIntoViewIfNeeded();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);

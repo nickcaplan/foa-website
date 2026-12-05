@@ -5,7 +5,7 @@ import {expect,test} from '@playwright/test';
 // hero on the phone widths. The volunteering title rule was
 // overflow-wrap:anywhere, which split "Volunteering" mid-word here.
 const useLargeText=()=>{const elements=[...document.querySelectorAll('body *')]as HTMLElement[];const sizes=elements.map(e=>parseFloat(getComputedStyle(e).fontSize));elements.forEach((e,i)=>e.style.setProperty('font-size',sizes[i]*2+'px','important'));};
-for(const width of [320,390])for(const route of ['/','/christmas-fayre-supporters/','/christmas-fayre-volunteering/'])
+for(const width of [320,390])for(const route of ['/','/christmas-fayre-supporters/'])
 test(`hero title keeps whole words at 200% per-element text ${width} ${route}`,async({page})=>{
   await page.setViewportSize({width,height:1000});
   await page.goto(route);

@@ -20,7 +20,7 @@ for (const route of ['home','fayre']) {
         expect(measurements.centreOffset).toBeLessThan(2);
         expect(measurements.align).toBe('center');
         expect(measurements.overflow).toBeLessThanOrEqual(0);
-        await expect(hero.getByRole('link',{name:/Volunteer/})).toHaveAttribute('href','/christmas-fayre-volunteering/');
+        await expect(hero.getByRole('link',{name:/Volunteer/})).toHaveCount(0);
       });
     }
   }
@@ -47,10 +47,10 @@ for (const route of ['home','fayre'])for(const width of [320,390,768,1023]) {
   });
 }
 
-for (const route of ['fayre', 'volunteer']) for (const width of [320, 390, 768, 1440]) for (const scale of [1, 2]) {
+for (const route of ['fayre']) for (const width of [320, 390, 768, 1440]) for (const scale of [1, 2]) {
   test(`${route}: content edges align at ${width}px with ${scale * 100}% text`, async ({page}) => {
     await page.setViewportSize({width, height:1000});
-    await page.goto(route === 'fayre' ? '/events/christmas-fayre-2026/' : '/christmas-fayre-volunteering/');
+    await page.goto('/events/christmas-fayre-2026/');
     await page.evaluate(scale => {document.documentElement.style.fontSize = `${16 * scale}px`;}, scale);
     const selectors = route === 'fayre' ? ['.narnia-landscape', '.xmas-upcoming', '.xmas-followup'] : ['.narnia-landscape', '.fayre-volunteer__intro', '.fayre-volunteer__grid'];
     const edges = await page.evaluate(selectors => selectors.map(selector => {
@@ -79,7 +79,7 @@ for (const [width, height] of [[390, 844], [412, 915]]) {
 }
 
 // Phone centres the stack; desktop left-aligns the copy column beside the framed picture.
-for (const route of ['/events/christmas-fayre-2026/', '/christmas-fayre-volunteering/']) {
+for (const route of ['/events/christmas-fayre-2026/']) {
   for (const width of [1024, 1280, 1440]) {
     test(`${route}: full hero outline clears the desktop header at ${width}px`, async ({page}) => {
       await page.setViewportSize({width, height:900});

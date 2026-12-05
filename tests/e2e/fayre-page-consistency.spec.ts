@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 // Hero geometry is locked across the four hero-carrying Fayre pages; the
 // supporters page joined the shared Narnia hero family (Nick, 19 Nov 2026).
-const heroRoutes=['/events/christmas-fayre-2026/','/christmas-fayre-volunteering/','/christmas-fayre-supporters/'];
+const heroRoutes=['/events/christmas-fayre-2026/','/christmas-fayre-supporters/'];
 const navRoutes=heroRoutes;
 for(const width of [320,390,768,1024,1440]) for(const scale of [1,2]) for(const theme of ['day','night']) test(`Fayre shared frame ${width}/${scale}/${theme}`,async({page})=>{
  await page.setViewportSize({width,height:1000});
@@ -20,7 +20,7 @@ for(const width of [320,390,768,1024,1440]) for(const scale of [1,2]) for(const 
   await page.goto(route);
   await page.evaluate(({scale,theme})=>{document.documentElement.style.fontSize=`${16*scale}px`;document.documentElement.dataset.theme=theme;},{scale,theme});
   const nav=page.getByRole('navigation',{name:'Christmas Fayre pages'});
-  await expect(nav.getByRole('link')).toHaveCount(3);
+  await expect(nav.getByRole('link')).toHaveCount(2);
   await expect(nav.locator('[aria-current=page]')).toHaveCount(1);
   // The nav wraps to as many rows as it needs (no horizontal scrolling): every
   // label must be fully visible inside the nav's own box on every Fayre route.
