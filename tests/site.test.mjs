@@ -140,7 +140,10 @@ test("Reps Hub shareable messages follow build-time expiry and preserve active l
 test("Christmas Fayre organisers retain surnames; only the detail panel omits class names", async () => {
   const christmas = JSON.parse(await readFile(path.resolve("src/content/events/christmas-fayre-2026.json"), "utf8"));
   assert.equal(christmas.lead, "Rachel Briscoe (Squirrel and Otter) and Sophie Glass (Fox)");
+  // The Reps Hub drops the Fayre card once the event has finished.
+  const fayreEnd = Date.parse(christmas.archiveFrom || christmas.end || christmas.start);
   for (const route of ["newsletter", "events/christmas-fayre-2026", "get-involved", "reps"]) {
+    if (route === "reps" && Date.now() >= fayreEnd) continue;
     const html = await readFile(path.join(dist, route, "index.html"), "utf8");
     for (const lead of christmas.lead.split(/(?<=\)) and /)) {
       const expected = route === "events/christmas-fayre-2026" ? lead.replace(/\s*\([^)]*\)/g, "") : lead;
