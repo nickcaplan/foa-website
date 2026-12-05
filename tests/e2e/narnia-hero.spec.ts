@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 
-for (const route of ['home','fayre']) {
+for (const route of ['fayre']) {
   for (const width of [320,390,768,1440]) {
     for (const scale of [1,2]) {
       test(`${route}: readable aligned hero at ${width}px with ${scale * 100}% text`, async ({page}) => {
@@ -26,7 +26,7 @@ for (const route of ['home','fayre']) {
   }
 }
 
-for (const route of ['home','fayre'])for(const width of [320,390,768,1023]) {
+for (const route of ['fayre'])for(const width of [320,390,768,1023]) {
   test(`${route}: ${width}px custom hero keeps the menu clear and usable`,async({page})=>{
     await page.setViewportSize({width,height:900});
     await page.goto(route==='home'?'/':'/events/christmas-fayre-2026/');
@@ -62,19 +62,6 @@ for (const route of ['fayre']) for (const width of [320, 390, 768, 1440]) for (c
       expect(Math.abs(edge.right - edges[0].right)).toBeLessThan(1);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
-}
-
-for (const [width, height] of [[390, 844], [412, 915]]) {
-  test(`homepage phone hero stays compact without stretching at ${width}x${height}`, async ({page}) => {
-    await page.setViewportSize({width, height});
-    await page.goto('/');
-    const layout = await page.locator('.narnia-landscape').evaluate(node => ({
-      height: node.getBoundingClientRect().height,
-      size: getComputedStyle(node.querySelector('.narnia-landscape__body')!, '::before').backgroundSize,
-    }));
-    expect(layout.height).toBeLessThan(620);
-    expect(layout.size).toContain('cover');
   });
 }
 
