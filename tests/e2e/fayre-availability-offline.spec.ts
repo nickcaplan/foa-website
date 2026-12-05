@@ -17,7 +17,8 @@ test('failed availability fetch keeps the build snapshot on screen',async({page}
  await page.clock.fastForward(32*60000);
  const state=await page.evaluate(()=>{
   const summary=document.querySelector<HTMLElement>('[data-most-help]');
-  const count=document.querySelector<HTMLElement>('[data-availability-code] .fayre-volunteer__availability strong');
+  // Activities whose slots have all passed show a bare 0, so look for one that still has a count.
+  const count=[...document.querySelectorAll<HTMLElement>('[data-availability-code] .fayre-volunteer__availability strong')].find(n=>/\d+ \/ \d+/.test(n.textContent??''));
   const updated=document.querySelector<HTMLElement>('[data-availability-updated]');
   const cards=[...document.querySelectorAll<HTMLElement>('[data-availability-code]')];
   return {
