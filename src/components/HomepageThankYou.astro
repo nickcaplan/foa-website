@@ -1,8 +1,6 @@
 ---
 import { withBase } from "../lib/urls";
 
-interface Props { eventPath: string; }
-const { eventPath } = Astro.props;
 const photos = [
   { file: "beavers-lodge", caption: "The Beavers Lodge", alt: "A hand-lettered Beavers Lodge Workshop sign propped against a bush hung with ribbons, outside a classroom window." },
   { file: "narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost." },
@@ -30,7 +28,7 @@ const photos = [
       ))}
     </ul>
     <p class="thanks-hero__thanks">A massive thank you from the Ashley community to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
-    <p class="thanks-hero__link"><a href={withBase(eventPath)}>Christmas Fayre details</a></p>
+    <p class="thanks-hero__link"><a href={withBase("/christmas-fayre-supporters/")}>Christmas Fayre supporters</a></p>
   </div>
   <div class="thanks-hero__footer"><span class="sponsor-ribbon"><img src={withBase("/sponsors/martin-flashman.png")} alt="Martin Flashman and Co" width="1280" height="96" loading="lazy" decoding="async" /></span></div>
 </section>
