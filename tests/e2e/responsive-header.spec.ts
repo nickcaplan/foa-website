@@ -9,7 +9,7 @@ for (const width of [320, 390, 768, 1023]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const title = page.locator(".narnia-landscape h1");
+    const title = page.locator(".thanks-hero h1");
     await expect(title).toBeVisible();
     // The title is pure CSS (clamp with viewport-capped chrome), so it always scales with the visitor's text size.
     expect(await title.evaluate((heading) => heading.style.fontSize)).toBe("");
@@ -19,7 +19,7 @@ for (const width of [320, 390, 768, 1023]) {
     });
     expect(leading).toBeCloseTo(1.12, 2);
     const fits = await title.evaluate((heading) => {
-      const bounds = heading.closest(".narnia-landscape")!.getBoundingClientRect();
+      const bounds = heading.closest(".thanks-hero")!.getBoundingClientRect();
       const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         for (const word of walker.currentNode.textContent!.matchAll(/\S+/g)) {
@@ -41,13 +41,13 @@ test("homepage heading supports doubled rendered text and stays whole", async ({
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  const title = page.locator(".narnia-landscape h1");
+  const title = page.locator(".thanks-hero h1");
   const normal = await title.evaluate((heading) => parseFloat(getComputedStyle(heading).fontSize));
   await title.evaluate((heading) => { heading.style.setProperty("font-size", `${parseFloat(getComputedStyle(heading).fontSize) * 2}px`, "important"); });
   const enlarged = await title.evaluate((heading) => parseFloat(getComputedStyle(heading).fontSize));
   expect(enlarged / normal, "the title grows with the visitor's text size").toBeGreaterThan(1.8);
   const fits = await title.evaluate((heading) => {
-    const bounds = heading.closest(".narnia-landscape")!.getBoundingClientRect();
+    const bounds = heading.closest(".thanks-hero")!.getBoundingClientRect();
     const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       for (const word of walker.currentNode.textContent!.matchAll(/\S+/g)) {
@@ -69,7 +69,7 @@ test.describe("homepage heading without JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   test("retains its readable CSS size", async ({ page }) => {
     await page.goto("/");
-    const title = page.locator(".narnia-landscape h1");
+    const title = page.locator(".thanks-hero h1");
     await expect(title).toBeVisible();
     expect(await title.evaluate((heading) => parseFloat(getComputedStyle(heading).fontSize))).toBeGreaterThanOrEqual(24);
     expect(await title.evaluate((heading) => heading.style.fontSize)).toBe("");

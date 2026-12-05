@@ -1,5 +1,5 @@
 import {expect,test} from '@playwright/test';
-for(const route of ['/','/events/christmas-fayre-2026/'])for(const [when,visible] of [['2026-12-05T12:30:00Z',true],['2026-12-06T00:30:00Z',false]] as const)
+for(const route of ['/events/christmas-fayre-2026/'])for(const [when,visible] of [['2026-12-05T12:30:00Z',true],['2026-12-06T00:30:00Z',false]] as const)
 test(`event guide link ${visible?'shows on':'is gone after'} the Fayre day ${route} ${when}`,async({page})=>{
  await page.clock.install({time:new Date(when)});
  await page.goto(route);

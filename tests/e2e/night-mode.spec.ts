@@ -275,7 +275,7 @@ test("Christmas artwork keeps its own colours in both modes", async ({ page }) =
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   const snapshot = () => page.evaluate(() => {
-    const roots = document.querySelectorAll(".narnia-landscape, .xmas-frame");
+    const roots = document.querySelectorAll(".narnia-landscape, .thanks-hero, .xmas-frame");
     return [...roots].flatMap((root) => [root, ...root.querySelectorAll("*")]).filter((element) => !element.closest(".visually-hidden")).map((element, index) => {
       const style = getComputedStyle(element);
       const ownText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
@@ -316,7 +316,7 @@ test("hero panel keeps visible focus outlines and heading accent in both modes",
     throw new Error(`could not tab to ${selector}`);
   };
   await page.clock.setFixedTime(new Date("2026-11-05T21:00:00Z"));
-  const heroLinks = [".narnia-landscape__copy .button:not(.narnia-landscape__secondary)", ".narnia-landscape__secondary[href*='zeffy.com']"];
+  const heroLinks = [".thanks-hero__link a"];
   for (const width of [390, 1280]) {
     for (const zoom of [false, true]) {
       await page.setViewportSize({ width, height: 844 });
@@ -344,7 +344,7 @@ test("hero panel keeps visible focus outlines and heading accent in both modes",
         await expect(link).toHaveCSS("outline-style", "solid");
         await expect(link).toHaveCSS("outline-width", "3px");
       }
-      await expect(page.locator(".narnia-landscape h1 .hero-title-line")).toHaveCSS("color", "rgb(255, 243, 213)");
+      await expect(page.locator(".thanks-hero__sub")).toHaveCSS("color", "rgb(255, 243, 213)");
       toggle = await openThemeToggle(page);
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-pressed", "false");
