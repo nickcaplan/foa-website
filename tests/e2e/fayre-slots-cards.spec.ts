@@ -6,13 +6,15 @@ test.setTimeout(90000);
 
 const anchors: string[] = fayre.signupActivities.map((activity: { anchor: string }) => activity.anchor);
 
+// Row and event times are relative to the real clock so the fixtures never fall into the past.
+const inHours = (h: number) => new Date(Date.now() + h * 3600000).toISOString();
 const snapshot = (counts: Record<string, number>) => ({
   schema: 1,
   checkedAt: new Date().toISOString(),
-  eventEndsAt: "2026-12-05T15:30:00+00:00",
+  eventEndsAt: inHours(3),
   activities: Object.fromEntries(Object.entries(counts).map(([anchor, open]) => [
     anchor,
-    { checkedAt: new Date().toISOString(), rows: [{ endsAt: "2026-12-05T14:00:00+00:00", open, capacity: 5 }] },
+    { checkedAt: new Date().toISOString(), rows: [{ endsAt: inHours(1), open, capacity: 5 }] },
   ])),
 });
 
@@ -253,7 +255,7 @@ test(`no mid-word breaks in card titles or buttons at ${width}px with 200% text`
 
 test("partial capacity never produces a misleading denominator and singular count reads correctly", async ({ page }) => {
   const data = snapshot({ [anchors[0]]: 1 });
-  data.activities[anchors[0]].rows.push({ endsAt: "2026-12-05T15:00:00+00:00", open: 0, capacity: null as unknown as number });
+  data.activities[anchors[0]].rows.push({ endsAt: inHours(2), open: 0, capacity: null as unknown as number });
   await page.route("**/fayre-availability.json*", route => route.fulfill({ json: data }));
   await page.goto("/christmas-fayre-volunteering/");
   const line = page.locator(`[data-availability-code="${anchors[0]}"] .fayre-volunteer__slots--count`);
