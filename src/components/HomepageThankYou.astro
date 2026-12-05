@@ -30,6 +30,7 @@ const photos = [
     </ul>
     <p class="thanks-hero__thanks">A massive thank you from the Ashley community to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
     <div class="thanks-hero__actions"><a class="button thanks-hero__cta" href="https://www.instagram.com/thefriendsofashley/" target="_blank" rel="noopener noreferrer"><span class="cta-label"><span class="cta-word">Follow us on Instagra<span class="cta-tail">m<span class="external-link-icon cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></span></span></span><span class="visually-hidden"> (opens in a new tab)</span></a><a class="button thanks-hero__cta thanks-hero__secondary" href={withBase("/christmas-fayre-supporters/")}><span class="cta-label"><span class="cta-word">Christmas Fayre supporter<span class="cta-tail">s<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a></div>
+  <div class="thanks-hero__footer"><span class="sponsor-ribbon"><img src={withBase("/sponsors/martin-flashman.png")} alt="Martin Flashman and Co" width="1280" height="96" loading="lazy" decoding="async" /></span></div>
     <div class="thanks-hero__sponsors">
       <p class="thanks-hero__sponsors-heading">With thanks to our supporters</p>
       <ul class="thanks-hero__sponsor-strip">
@@ -41,7 +42,6 @@ const photos = [
       </ul>
     </div>
   </div>
-  <div class="thanks-hero__footer"><span class="sponsor-ribbon"><img src={withBase("/sponsors/martin-flashman.png")} alt="Martin Flashman and Co" width="1280" height="96" loading="lazy" decoding="async" /></span></div>
 </section>
 <style is:global>
 .thanks-hero{grid-column:1/-1;width:100%;max-width:72rem;margin:0 auto 1rem;border:1px solid #b99a5b;border-radius:10px;overflow:hidden;background:#102d38;color:#fff3d5;box-shadow:0 12px 30px #102d3825;text-align:center}
@@ -54,7 +54,7 @@ const photos = [
 .thanks-hero__photos li:nth-child(odd) figure{transform:rotate(-1.2deg)}
 .thanks-hero__photos li:nth-child(even) figure{transform:rotate(1deg)}
 .thanks-hero__photos img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#dcd6c8}
-.thanks-hero__photos figure{display:flex;flex-direction:column}.thanks-hero__photos figcaption{flex:1;display:flex;align-items:center;justify-content:center;min-height:2.9em;padding:.5rem .15rem .4rem;font-family:Georgia,serif;font-style:italic;font-size:1rem;line-height:1.25}
+.thanks-hero__photos figure{display:flex;flex-direction:column}.thanks-hero__photos figcaption{flex:1;display:flex;align-items:center;justify-content:center;height:calc(1.25em + .9rem);padding:.45rem .15rem;font-family:Georgia,serif;font-style:italic;font-size:.9rem;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thanks-hero__thanks{margin:1.6rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
 .thanks-hero__thanks strong{font-style:italic}
 .thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:1.25rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
@@ -73,7 +73,7 @@ const photos = [
 .thanks-hero .sponsor-ribbon{display:block;max-width:16.5rem;margin-inline:auto}
 .thanks-hero .sponsor-ribbon img{display:block;width:100%;height:auto}
 @media (max-width:26rem){.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:2rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.6rem}}
-@media (max-width:23rem){.thanks-hero__body{padding-inline:.5rem}.thanks-hero .thanks-hero__actions{display:grid;justify-items:stretch;width:calc(100% + 1rem);margin-inline:-.5rem}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:1.5rem!important;font-size:.875rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.3rem}}
+@media (max-width:23rem){.thanks-hero__body{padding-inline:.5rem}.thanks-hero .thanks-hero__actions{display:grid;justify-items:stretch;width:calc(100% + 1rem);margin-inline:-.5rem}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:.2rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{position:static!important;display:inline-flex!important;top:auto!important;right:auto!important;inset-inline-end:auto!important;translate:none!important;margin-inline-start:.65rem!important}}
 @media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:2.25rem 2rem 1.5rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
 @media (prefers-reduced-motion:reduce){.thanks-hero__photos figure{transform:none}}
 </style>
