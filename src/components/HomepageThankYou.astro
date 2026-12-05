@@ -1,0 +1,60 @@
+---
+import { withBase } from "../lib/urls";
+
+interface Props { eventPath: string; }
+const { eventPath } = Astro.props;
+const photos = [
+  { file: "beavers-lodge", caption: "The Beavers Lodge", alt: "A hand-lettered Beavers Lodge Workshop sign propped against a bush hung with ribbons, outside a classroom window." },
+  { file: "narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost." },
+  { file: "fayre-map", caption: "Map of the Fayre", alt: "A hand holding the folded Fayre guide, open at the map of the Fayre and the Narnia trail." },
+  { file: "narnia-welcome", caption: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
+];
+---
+<section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
+  <div class="thanks-hero__body">
+    <h1 id="thanks-title">What a magical <span class="thanks-hero__nowrap">afternoon!</span></h1>
+    <p class="thanks-hero__sub">at the Ashley Christmas Fayre</p>
+    <ul class="thanks-hero__photos">
+      {photos.map((photo) => (
+        <li>
+          <figure>
+            <img
+              src={withBase(`/events/thanks-${photo.file}-720.webp`)}
+              srcset={`${withBase(`/events/thanks-${photo.file}-400.webp`)} 400w, ${withBase(`/events/thanks-${photo.file}-720.webp`)} 720w`}
+              sizes="(min-width: 48rem) 15rem, 45vw"
+              width="720" height="900" loading="lazy" decoding="async" alt={photo.alt}
+            />
+            <figcaption>{photo.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+    <p class="thanks-hero__thanks">A massive thank you from the Ashley community to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
+    <p class="thanks-hero__link"><a href={withBase(eventPath)}>Christmas Fayre details</a></p>
+  </div>
+  <div class="thanks-hero__footer"><span class="sponsor-ribbon"><img src={withBase("/sponsors/martin-flashman.png")} alt="Martin Flashman and Co" width="1280" height="96" loading="lazy" decoding="async" /></span></div>
+</section>
+<style is:global>
+.thanks-hero{grid-column:1/-1;width:100%;max-width:72rem;margin:0 auto 1rem;border:1px solid #b99a5b;border-radius:10px;overflow:hidden;background:#102d38;color:#fff3d5;box-shadow:0 12px 30px #102d3825;text-align:center}
+.thanks-hero__body{padding:1.75rem 1rem 1.25rem}
+.thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.7rem,7vw,3.25rem);line-height:1.1;overflow-wrap:normal}
+.thanks-hero__nowrap{white-space:nowrap}
+.thanks-hero__sub{margin:.5rem 0 1.5rem;font-family:Georgia,serif;font-size:clamp(1.15rem,3.5vw,1.6rem);color:#fff3d5}
+.thanks-hero__photos{list-style:none;margin:0 auto;padding:0 .25rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem .9rem;max-width:62rem}
+.thanks-hero__photos figure{margin:0;padding:.5rem .5rem .25rem;background:#fff;color:#1c2a30;border-radius:3px;box-shadow:0 6px 16px #0006}
+.thanks-hero__photos li:nth-child(odd) figure{transform:rotate(-1.2deg)}
+.thanks-hero__photos li:nth-child(even) figure{transform:rotate(1deg)}
+.thanks-hero__photos img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#dcd6c8}
+.thanks-hero__photos figcaption{padding:.5rem .15rem .4rem;font-family:Georgia,serif;font-style:italic;font-size:1rem;line-height:1.25}
+.thanks-hero__thanks{margin:1.6rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
+.thanks-hero__thanks strong{font-style:italic}
+.thanks-hero__link{margin:.9rem 0 0}
+.thanks-hero__link a{color:#fff3d5;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.thanks-hero__link a:hover,.thanks-hero__link a:focus-visible{color:#fff}
+.thanks-hero ~ .hero-links{grid-column:1/-1}
+.thanks-hero__footer{padding:.5rem 1rem 1rem}
+.thanks-hero .sponsor-ribbon{display:block;max-width:20rem;margin-inline:auto}
+.thanks-hero .sponsor-ribbon img{display:block;width:100%;height:auto}
+@media (min-width:48rem){.thanks-hero__body{padding:2.25rem 2rem 1.5rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
+@media (prefers-reduced-motion:reduce){.thanks-hero__photos figure{transform:none}}
+</style>
