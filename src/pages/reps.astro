@@ -8,7 +8,7 @@ const events = await getCollection("events");
 const fireworks = events.find(({ id }) => id === "fireworks-2026")?.data;
 const uniform = events.find(({ id }) => id === "uniform-december-2026")?.data;
 const christmas = events.find(({ id }) => id === "christmas-fayre-2026")?.data;
-if (!fireworks?.schedule || !fireworks.volunteerRoles || !uniform || !christmas?.helpAreas || !christmas.volunteeringPath) {
+if (!fireworks?.schedule || !fireworks.volunteerRoles || !uniform || !christmas?.helpAreas) {
   throw new Error("Reps Hub event content is missing");
 }
 const dateFormatter = ordinalDateFormatter({ weekday: "long", timeZone: "Europe/London" });
@@ -76,11 +76,11 @@ const messageList: {
     reviewed: "2026-11-10",
     paragraphs: [
       `The ${christmas.title} is on ${dateFormatter(christmas.start)} ${timeRange(christmas)} at ${christmas.location}, led by ${christmas.lead}. They’re looking for helpers!`,
-      `This year, anyone across the school can help in any area, rather than stalls being assigned to year groups. Bring a friend and help with the ${list(christmas.helpAreas.map(({ name }) => name))}. No experience needed. Choose an activity on the Fayre volunteering page, then pick a slot on JustSignup.`,
+      `This year, anyone across the school can help in any area, rather than stalls being assigned to year groups. Bring a friend and help with the ${list(christmas.helpAreas.map(({ name }) => name))}. No experience needed. Details are on the Christmas Fayre page.`,
     ],
     timing: christmas,
-    href: christmas.volunteeringPath,
-    linkLabel: "Choose a Christmas Fayre volunteer activity",
+    href: christmas.path!,
+    linkLabel: "Christmas Fayre details",
   },
 ];
 const builtAt = Date.now();

@@ -201,7 +201,7 @@ test.describe("Wrapping stays inside the neighbouring content column", () => {
 
 for (const width of [390,1440]) test(`paired CTA consistency and short labels at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:1000});
- for(const route of ['/','/whats-on/','/events/christmas-fayre-2026/','/christmas-fayre-volunteering/']){
+ for(const route of ['/','/whats-on/','/events/christmas-fayre-2026/']){
   await page.goto(route);
   const bad=await page.locator('a.button:visible,.event-list-cta--button:visible').evaluateAll(es=>es.flatMap(e=>{const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;const rects: DOMRect[]=[];while(n=walker.nextNode()){if(!n.textContent?.trim()||n.parentElement?.closest('.visually-hidden,[aria-hidden="true"]'))continue;const r=document.createRange();r.selectNodeContents(n);rects.push(...r.getClientRects());}const text=e.textContent?.trim()??'';return /^(Volunteer|Event details|Sign up on JustSignup|Choose a slot)/.test(text)&&rects.some(r=>Math.abs(r.top-rects[0].top)>3)?[text]:[]}));
   expect(bad,route).toEqual([]);

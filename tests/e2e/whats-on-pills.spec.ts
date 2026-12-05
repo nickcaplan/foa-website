@@ -5,7 +5,7 @@ for(const width of [390,1440])for(const theme of ['day','night']){
   await page.setViewportSize({width,height:1000});
   await page.addInitScript(theme=>localStorage.setItem('foa-theme',theme),theme);
   await page.goto('/whats-on/');
-  for(const route of ['/whats-on/','/christmas-fayre-volunteering/']){
+  for(const route of ['/whats-on/']){
    await page.goto(route);
    const shapes=await page.locator('main .button:visible, main .event-list-cta:visible').evaluateAll(es=>es.map(e=>({text:e.textContent,radius:parseFloat(getComputedStyle(e).borderTopLeftRadius),height:e.getBoundingClientRect().height})));
    expect(shapes.length).toBeGreaterThan(0);

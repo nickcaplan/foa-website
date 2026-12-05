@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // One button standard: every visible button in the page body is a pill (25px radius) at
 // least 50px high with a 16px label (15px on phones). Controls that share a
 // page must not differ in size, shape or type.
-const routes = ["/", "/events/christmas-fayre-2026/", "/christmas-fayre-volunteering/", "/christmas-fayre-supporters/"];
+const routes = ["/", "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/"];
 
 for (const route of routes) {
   for (const width of [320, 390, 1440]) {

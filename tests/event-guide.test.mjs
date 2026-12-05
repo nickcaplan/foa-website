@@ -11,11 +11,11 @@ test("Event guide PDF is published and light enough for a phone", async () => {
   assert.ok((await stat(pdf)).size < 2 * 1024 * 1024, "guide stays under 2 MB");
 });
 
-test("Fayre page hero has a third Event guide button that links to the PDF and expires after the event", async () => {
+test("Fayre page hero has a Event guide button that links to the PDF and expires after the event", async () => {
   const html = await readFile("dist/events/christmas-fayre-2026/index.html", "utf8");
   const hero = html.slice(html.indexOf('<div class="narnia-landscape__actions"'));
   const actions = hero.slice(0, hero.indexOf("</div>"));
-  assert.equal((actions.match(/<a /g) ?? []).length, 3);
+  assert.equal((actions.match(/<a /g) ?? []).length, 2);
   const link = guideLink(actions);
   assert.ok(link, "guide button present");
   assert.match(link, /christmas-fayre-2026-event-guide\.pdf/);

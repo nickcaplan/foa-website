@@ -104,7 +104,7 @@ for(const width of [320,390]) test(`snow adds no hero height at 200% text @${wid
 });
 
 // Snow on the volunteering and art heroes: same hero-confined behaviour as the event page.
-const snowRoutes:[string,string][]=[['/christmas-fayre-volunteering/','.narnia-landscape']];
+const snowRoutes:[string,string][]=[['.narnia-landscape']];
 for(const [snowRoute,heroSel] of snowRoutes){
  test(`hero snow present and confined on ${snowRoute}`,async({page})=>{
   await page.setViewportSize({width:390,height:1000});await page.emulateMedia({reducedMotion:'reduce'});await page.goto(snowRoute);
@@ -136,7 +136,7 @@ for(const [snowRoute,heroSel] of snowRoutes){
 
 // Snow must render behind hero content: flake lanes on these pages can reach the
 // copy, CTA or framed picture (QA animation sampling found intersections).
-for(const [snowRoute2,heroSel2,copySel] of [['/christmas-fayre-volunteering/','.narnia-landscape','.narnia-landscape__copy']] as [string,string,string][]){
+for(const [snowRoute2,heroSel2,copySel] of [['.narnia-landscape','.narnia-landscape__copy']] as [string,string,string][]){
  test(`snow layer stacks behind hero content on ${snowRoute2}`,async({page})=>{
   await page.setViewportSize({width:390,height:1000});await page.goto(snowRoute2);
   const r=await page.evaluate(([h,c])=>{

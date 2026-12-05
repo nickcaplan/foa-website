@@ -79,7 +79,7 @@ for (const [width, height] of [[390, 844], [412, 915]]) {
 }
 
 // Phone centres the stack; desktop left-aligns the copy column beside the framed picture.
-for (const route of ['/events/christmas-fayre-2026/', '/christmas-fayre-volunteering/']) {
+for (const route of ['/events/christmas-fayre-2026/']) {
   for (const width of [1024, 1280, 1440]) {
     test(`${route}: full hero outline clears the desktop header at ${width}px`, async ({page}) => {
       await page.setViewportSize({width, height:900});
