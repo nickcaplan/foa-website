@@ -131,4 +131,11 @@ const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toIS
    copy block keeps the shared 34rem floor but needs no actions/footer room. */
 .narnia-landscape__intro{font-size:1.05rem;line-height:1.7;margin:0;color:#f4ead1;max-width:34rem}
 </style>
-<style is:global>.narnia-landscape__today{display:block;height:1.5rem;line-height:1.5rem;margin:0;font-size:1rem;text-align:center}.narnia-landscape__today strong{color:#f6dfa2;font-weight:800;text-transform:uppercase;letter-spacing:.06em}</style>
+<style is:global>.narnia-landscape__today{display:block;height:1.5rem;line-height:1.5rem;margin:0;font-size:1rem;text-align:center}.narnia-landscape__today strong{color:#f6dfa2;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+/* Today only: a pulsing gold dot (A) and a slow shimmer across the label (B). Both are paint-only, so nothing moves. */
+.narnia-landscape__today strong[data-day=today]{background:linear-gradient(100deg,#f6dfa2 0 38%,#fffbe8 50%,#f6dfa2 62% 100%) 100% 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:today-shimmer 4s linear infinite}
+.narnia-landscape__today strong[data-day=today]::before{content:'';display:inline-block;width:.5em;height:.5em;margin-right:.55em;border-radius:50%;background:#f6dfa2;vertical-align:.05em;animation:today-pulse 1.8s ease-in-out infinite}
+@keyframes today-shimmer{to{background-position:-150% 0}}
+@keyframes today-pulse{0%,100%{transform:scale(.75);opacity:.55;box-shadow:0 0 0 0 #f6dfa2aa}50%{transform:scale(1);opacity:1;box-shadow:0 0 0 .4em #f6dfa200}}
+@media(prefers-reduced-motion:reduce){.narnia-landscape__today strong[data-day=today]{animation:none;background:none;color:#f6dfa2}.narnia-landscape__today strong[data-day=today]::before{animation:none}}
+</style>

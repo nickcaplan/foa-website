@@ -10,3 +10,11 @@ test('homepage hero labels the event day and hides the label after the event end
   assert.match(hero, /data-event-date=\{fayreDay\}/);
   assert.match(hero, /getTime\(\)\+30\*60000/);
 });
+
+test('the Today label animates only on the day and respects reduced motion', () => {
+  assert.match(hero, /strong\[data-day=today\]\{[^}]*animation:today-shimmer/);
+  assert.match(hero, /strong\[data-day=today\]::before\{[^}]*animation:today-pulse/);
+  assert.match(hero, /prefers-reduced-motion:reduce\)\{\.narnia-landscape__today strong\[data-day=today\]\{animation:none/);
+  assert.match(readFileSync('src/lib/event-visibility.ts', 'utf8'), /label\.dataset\.day = text\.toLowerCase\(\)/);
+});
+
