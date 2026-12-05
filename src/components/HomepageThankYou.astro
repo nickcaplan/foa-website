@@ -37,7 +37,7 @@ const photos = [
 <style is:global>
 .thanks-hero{grid-column:1/-1;width:100%;max-width:72rem;margin:0 auto 1rem;border:1px solid #b99a5b;border-radius:10px;overflow:hidden;background:#102d38;color:#fff3d5;box-shadow:0 12px 30px #102d3825;text-align:center}
 .thanks-hero__body{padding:1.75rem 1rem 1.25rem}
-.thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.7rem,7vw,3.25rem);line-height:1.1;overflow-wrap:normal}
+.thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.7rem,7vw,3.25rem);line-height:1.12;overflow-wrap:normal}
 .thanks-hero__nowrap{white-space:nowrap}
 .thanks-hero__sub{margin:.5rem 0 1.5rem;font-family:Georgia,serif;font-size:clamp(1.15rem,3.5vw,1.6rem);color:#fff3d5}
 .thanks-hero__photos{list-style:none;margin:0 auto;padding:0 .25rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem .9rem;max-width:62rem}
@@ -51,9 +51,10 @@ const photos = [
 .thanks-hero__link{margin:.9rem 0 0}
 .thanks-hero__link a{color:#fff3d5;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
 .thanks-hero__link a:hover,.thanks-hero__link a:focus-visible{color:#fff}
+.thanks-hero a:focus-visible{outline:3px solid #fff3d5!important;outline-offset:3px}
 .thanks-hero ~ .hero-links{grid-column:1/-1}
 .thanks-hero__footer{padding:.5rem 1rem 1rem}
-.thanks-hero .sponsor-ribbon{display:block;max-width:20rem;margin-inline:auto}
+.thanks-hero .sponsor-ribbon{display:block;max-width:16.5rem;margin-inline:auto}
 .thanks-hero .sponsor-ribbon img{display:block;width:100%;height:auto}
 @media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:2.25rem 2rem 1.5rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
 @media (prefers-reduced-motion:reduce){.thanks-hero__photos figure{transform:none}}
