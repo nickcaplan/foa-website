@@ -21,7 +21,7 @@ for (const width of [320, 390, 768, 1023]) {
       expect(before!.x + before!.width).toBeLessThanOrEqual(width);
       if(["/", "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/"].includes(route)) {
         // Approved: these pages open with the homepage identity bar on mobile.
-        await expect(page.locator(route === '/' ? '.thanks-hero h1' : '.narnia-landscape h1')).toHaveText(route === '/' ? 'What a magical afternoon!' : route === '/christmas-fayre-supporters/' ? 'Fayre Supporters' : 'Christmas Fayre');
+        await expect(page.locator(route === '/' ? '.thanks-hero h1' : '.narnia-landscape h1')).toHaveText(route === '/' ? 'A magical afternoon' : route === '/christmas-fayre-supporters/' ? 'Fayre Supporters' : 'Christmas Fayre');
         await expect(page.locator('.homepage-mobile-identity')).toBeVisible();
       } else if(route === "/404.html") {
         // Approved: the 404 page shows the large crying logo instead of the small heading logo.

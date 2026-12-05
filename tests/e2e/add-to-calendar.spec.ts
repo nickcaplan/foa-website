@@ -15,7 +15,7 @@ test.describe("Add to calendar", () => {
     await page.goto("/events/fireworks-2026/");
     const canonical = new URL("/events/fireworks-2026/", (await page.locator('link[rel="canonical"]').getAttribute("href"))!).href;
     await expect(googleLink(page)).toHaveCount(0);await expect(fileLink(page)).toHaveCount(0);
-    await expect(page.getByRole("heading",{level:1,name:"What a magical afternoon!"})).toBeVisible();
+    await expect(page.getByRole("heading",{level:1,name:"A magical afternoon"})).toBeVisible();
     const ics = await fetchIcs(page, "/calendar/fireworks-2026.ics");
     for(const value of ["SUMMARY:Fireworks on the Field","DTSTART:20261105T163000Z","DTEND:20261105T183000Z","STATUS:CONFIRMED"])expect(ics).toContain(value);
     expect(ics.replace(/\r\n[ \t]/g, "")).toContain(`URL:${canonical}`);

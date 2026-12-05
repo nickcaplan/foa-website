@@ -277,7 +277,7 @@ test("the footer and mobile menu share social links without adding them to prima
 test("the homepage thanks the community after the Fayre without reviving the old introduction", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
   assert.match(homepage, /<section class="thanks-hero"[^>]*data-homepage-thanks/);
-  assert.match(homepage, /<h1[^>]*>What a magical <span class="thanks-hero__nowrap">afternoon!<\/span><\/h1>/);
+  assert.match(homepage, /<h1[^>]*>A magical <span class="thanks-hero__nowrap">afternoon<\/span><\/h1>/);
   assert.match(homepage, /Rachel and Sophie/);
   assert.doesNotMatch(homepage, /christmas-fayre-volunteering|class="narnia-landscape"|data-homepage-christmas/);
   assert.match(homepage, new RegExp(`href="${basePath}/events/christmas-fayre-2026/"`));
@@ -289,9 +289,11 @@ test("the homepage thanks the community after the Fayre without reviving the old
   assert.ok(hero);
   assert.match(hero, /alt="Martin Flashman and Co"/);
   for (const supporter of supporters) {
+    if (supporter.id === "giardina") continue; // hero omits Giardina: logo not genuine
     assert.ok(hero.includes(supporter.logo.src), `the thanks hero shows ${supporter.id}`);
     assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
   }
+  assert.ok(!hero.includes("giardina"), "the thanks hero omits Giardina");
   const photos = [...hero.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
   assert.equal(photos.length, 4);
   for (const tag of photos) {
@@ -306,7 +308,7 @@ test("the homepage thanks hero and the Supporters page thank the same supporters
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
   const supportersPage = await readFile(path.join(dist, "christmas-fayre-supporters", "index.html"), "utf8");
   for (const supporter of supporters) {
-    assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
+    if (supporter.id !== "giardina") assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
     assert.ok(supportersPage.includes(supporter.logo.src), `Supporters page shows ${supporter.id}`);
   }
 });
