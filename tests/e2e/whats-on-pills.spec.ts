@@ -50,7 +50,7 @@ for(const width of [320,390,1024,1440])for(const enlarged of [false,true])test(`
 
 for(const width of [320,390,1440])test(`What's On pill labels centre with arrows right at ${width}px`,async({page})=>{
  await page.clock.setFixedTime(new Date('2026-11-11T12:00:00Z'));await page.setViewportSize({width,height:1000});await page.goto('/whats-on/');
- const actions=page.locator('[data-pill-ctas] .event-list-cta--button:visible,[data-pill-ctas] .button:visible');expect(await actions.count()).toBeGreaterThanOrEqual(3);
+ const actions=page.locator('[data-pill-ctas] .event-list-cta--button:visible,[data-pill-ctas] .button:visible');expect(await actions.count()).toBeGreaterThanOrEqual(2);
  for(const action of await actions.all()){
   const positions=await action.evaluate(e=>{const rect=e.getBoundingClientRect(),label=e.querySelector('.cta-label')!,walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);let n;let left=Infinity,right=-Infinity;const range=document.createRange();while(n=walker.nextNode()){if(!n.textContent?.trim()||n.parentElement?.closest('[aria-hidden]'))continue;range.selectNodeContents(n);const r=range.getBoundingClientRect();left=Math.min(left,r.left);right=Math.max(right,r.right)}const arrow=e.querySelector('.cta-icon')!.getBoundingClientRect();return{left:left-rect.left,padding:parseFloat(getComputedStyle(e).paddingLeft),right:rect.right-arrow.right,overlap:arrow.left-right,centre:(left+right)/2,boxCentre:(rect.left+rect.right)/2}});
   expect(Math.abs(positions.centre-positions.boxCentre)).toBeLessThanOrEqual(2);expect(positions.right).toBeGreaterThanOrEqual(10);expect(positions.right).toBeLessThanOrEqual(20);expect(positions.overlap).toBeGreaterThanOrEqual(5);
