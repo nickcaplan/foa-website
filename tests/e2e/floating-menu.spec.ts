@@ -21,7 +21,7 @@ for (const width of [320, 390, 768, 1023]) {
       expect(before!.x + before!.width).toBeLessThanOrEqual(width);
       if(["/", "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/"].includes(route)) {
         // Approved: these pages open with the homepage identity bar on mobile.
-        await expect(page.locator('.narnia-landscape h1')).toHaveText(route === '/christmas-fayre-volunteering/' ? 'Christmas Fayre Volunteering' : route === '/christmas-fayre-supporters/' ? 'Fayre Supporters' : 'Christmas Fayre');
+        await expect(page.locator('.narnia-landscape h1')).toHaveText(route === '/christmas-fayre-supporters/' ? 'Fayre Supporters' : 'Christmas Fayre');
         await expect(page.locator('.homepage-mobile-identity')).toBeVisible();
       } else if(route === "/404.html") {
         // Approved: the 404 page shows the large crying logo instead of the small heading logo.
@@ -174,7 +174,7 @@ for (const width of [1280, 1440]) {
 for (const width of [320, 390]) {
   test(`${width}px at 200% text: the burger keeps its 48px size`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/christmas-fayre-volunteering/");
+    await page.goto("/christmas-fayre-supporters/");
     await page.evaluate(() => document.documentElement.style.fontSize = "32px");
     const trigger = page.getByRole("button", { name: "Open menu" });
     await expect(trigger).toBeVisible();

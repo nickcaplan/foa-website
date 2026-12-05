@@ -104,46 +104,6 @@ test.describe("CTA trailing icons stay with the label", () => {
   });
 });
 
-// Design (20 Nov): at 390px with per-element doubled text the card "Choose a
-// slot" buttons put the external-link icon 0.53px from the last word - no
-// visible gap. The icon must always sit clear of the label text on its own
-// rendered line (the lane at 100%, an inline gap at 200%).
-for (const width of [320, 390]) {
-  test(`icon-to-text gap on volunteering CTAs at ${width}px with 200% per-element text`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/christmas-fayre-volunteering/");
-    await useLargeText(page);
-    await page.waitForFunction(() => document.querySelectorAll(".fayre-volunteer__count").length > 0);
-    const tight = await page.evaluate(() => {
-      const bad: string[] = [];
-      for (const btn of document.querySelectorAll<HTMLElement>(".narnia-landscape__action, .fayre-volunteer__grid .fayre-volunteer__action")) {
-        if (getComputedStyle(btn).visibility === "hidden") continue;
-        const icon = btn.querySelector(".cta-icon");
-        const label = btn.querySelector(".cta-label");
-        if (!icon || !label) continue;
-        const ir = icon.getBoundingClientRect();
-        const range = document.createRange();
-        const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
-        let n: Node | null;
-        let sameLineRight = 0;
-        while ((n = walker.nextNode())) {
-          if (n.parentElement?.closest(".cta-icon,.visually-hidden") || !n.textContent?.trim()) continue;
-          range.selectNodeContents(n);
-          for (const r of range.getClientRects()) {
-            if (r.width < 0.5) continue;
-            if (r.top < ir.bottom && r.bottom > ir.top) sameLineRight = Math.max(sameLineRight, r.right);
-          }
-        }
-        if (!sameLineRight) continue;
-        const name = btn.closest("[data-activity-name]")?.getAttribute("data-activity-name") ?? btn.textContent!.trim().replace(/\s+/g, " ").slice(0, 30);
-        if (ir.left - sameLineRight < 4) bad.push(`${name}: icon-to-text gap ${(ir.left - sameLineRight).toFixed(2)}px`);
-      }
-      return bad;
-    });
-    expect(tight).toEqual([]);
-  });
-}
-
 test.describe("Wrapping stays inside the neighbouring content column", () => {
   for (const width of [320, 768, 1280, 1366, 1440]) {
     for (const night of [false, true]) {
@@ -205,11 +165,8 @@ for (const width of [390,1440]) test(`paired CTA consistency and short labels at
   await page.goto(route);
   const bad=await page.locator('a.button:visible,.event-list-cta--button:visible').evaluateAll(es=>es.flatMap(e=>{const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;const rects: DOMRect[]=[];while(n=walker.nextNode()){if(!n.textContent?.trim()||n.parentElement?.closest('.visually-hidden,[aria-hidden="true"]'))continue;const r=document.createRange();r.selectNodeContents(n);rects.push(...r.getClientRects());}const text=e.textContent?.trim()??'';return /^(Volunteer|Event details|Sign up on JustSignup|Choose a slot)/.test(text)&&rects.some(r=>Math.abs(r.top-rects[0].top)>3)?[text]:[]}));
   expect(bad,route).toEqual([]);
-  if(route==='/whats-on/'){
-   const sizes=await page.locator('[data-volunteer-actions] .event-list-cta--button,[data-volunteer-actions] .event-volunteer-link .button').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect();return{width:r.width,height:r.height}}));expect(sizes).toHaveLength(2);expect(Math.abs(sizes[0].width-sizes[1].width)).toBeLessThan(1);expect(Math.abs(sizes[0].height-sizes[1].height)).toBeLessThan(1);
-  }
  }
- if(width===390){await page.getByRole('button',{name:'Open menu'}).click();expect(await strandedIcons(page)).toEqual([]);await expect(page.getByRole('link',{name:'Fayre Volunteering',exact:true})).toBeVisible();}
+ if(width===390){await page.getByRole('button',{name:'Open menu'}).click();expect(await strandedIcons(page)).toEqual([]);await expect(page.getByRole('link',{name:'Fayre Supporters',exact:true})).toBeVisible();}
 });
 
 for (const width of [320,390]) test(`open menu shares arrow geometry at ${width}`,async({page})=>{
@@ -224,8 +181,6 @@ for(const width of [390,1440]) test(`grouped arrow columns at ${width}`,async({p
  await page.goto('/');await aligned('.narnia-landscape .button .cta-icon');
  const rows=await page.locator('.quick-row').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('.cta-icon')!.getBoundingClientRect();return{right:r.right,inset:r.right-i.right}}));expect(rows).toHaveLength(2);expect(Math.abs(rows[0].inset-rows[1].inset)).toBeLessThan(1);if(width===390)await aligned('.quick-row .cta-icon');
  if(width===390){await page.getByRole('button',{name:'Open menu'}).click();await aligned('.mobile-menu-arrow');}
- await page.goto('/whats-on/');await aligned('[data-volunteer-actions] [data-cta-arrow="forward"]');
- await page.goto('/christmas-fayre-volunteering/');const insets=await page.locator('.fayre-volunteer__action').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().right-e.querySelector('.cta-icon')!.getBoundingClientRect().right));expect(Math.max(...insets)-Math.min(...insets)).toBeLessThan(1);
 });
 
 // Every button CTA on Get involved carries a trailing icon (arrow for page

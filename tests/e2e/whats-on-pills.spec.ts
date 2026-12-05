@@ -20,8 +20,6 @@ for(const width of [390,1440])for(const theme of ['day','night']){
   }
   await expect(page.getByRole('link',{name:'See Fayre details'})).toHaveCount(0);
   await expect(page.locator('.fayre-donations-notice')).toHaveCount(0);
-  await expect(page.locator('.fayre-volunteer__loan .button')).toBeVisible();
-  const contrast=await page.locator('.fayre-volunteer__loan .button').evaluate(e=>{const c=getComputedStyle(e);const lum=(s:string)=>{const rgb=s.match(/[\d.]+/g)!.slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const a=lum(c.color),b=lum(c.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)});expect(contrast).toBeGreaterThanOrEqual(4.5);
  });
 }
 test('every upcoming event has Google and iCal, with confirmed December calendar-only duration',async({page})=>{
