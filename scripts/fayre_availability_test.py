@@ -140,6 +140,25 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(data['activities'][ANCHOR]['rows'][0]['open'],2)
         others=[a for c,a in data['activities'].items() if c!=ANCHOR]
         self.assertTrue(all(a.get('unavailable') for a in others))
+    def test_finished_activity_missing_from_provider_is_stamped_checked(self):
+        """The provider drops a section once its slots are over; the final counts are kept and stamped."""
+        codes=list(m.SHEETS)
+        html='<main>'+''.join(page(anchor=a,name=n).replace('<main>','').replace('</main>','') for a,n in list(m.SHEETS.items())[1:])+'</main>'
+        done=m.SHEETS[codes[0]]
+        previous={'activities':{codes[0]:{'name':done,'checkedAt':'2026-12-05T08:00:00+00:00','rows':[{'endsAt':'2026-12-05T10:30:00+00:00','open':0,'capacity':4}]}}}
+        now=datetime(2026,12,5,11,15,tzinfo=timezone.utc)
+        with patch.object(m,'urlopen',return_value=Response(html.encode())):
+            data=m.fetch(now,previous)
+        self.assertEqual(data['activities'][codes[0]]['checkedAt'],now.isoformat())
+        self.assertEqual(data['activities'][codes[0]]['rows'],previous['activities'][codes[0]]['rows'])
+    def test_missing_section_with_upcoming_slots_stays_stale(self):
+        """A missing section is only final when every kept slot has finished."""
+        codes=list(m.SHEETS)
+        html='<main>'+''.join(page(anchor=a,name=n).replace('<main>','').replace('</main>','') for a,n in list(m.SHEETS.items())[1:])+'</main>'
+        previous={'activities':{codes[0]:{'name':m.SHEETS[codes[0]],'checkedAt':'2026-12-05T08:00:00+00:00','rows':[{'endsAt':'2026-12-05T14:30:00+00:00','open':1,'capacity':4}]}}}
+        with patch.object(m,'urlopen',return_value=Response(html.encode())):
+            data=m.fetch(datetime(2026,12,5,11,15,tzinfo=timezone.utc),previous)
+        self.assertEqual(data['activities'][codes[0]]['checkedAt'],'2026-12-05T08:00:00+00:00')
 class PreservationTests(unittest.TestCase):
     def test_preserve_failure_never_substitutes_seed(self):
         """A preserve failure must not replace published history with the committed seed.
