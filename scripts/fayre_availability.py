@@ -225,8 +225,16 @@ def fetch(now=None, previous=None, seed=None, force=False):
             if html is None: raise ValueError('Source unavailable')
             rows = carry_capacity(parse(html, code, capacities.get(code[2:])), [seed, previous], code)
             data['activities'][code] = {'name':name,'rows':rows,'checkedAt':now.isoformat()}
-        except Exception:
+        except Exception as error:
             old = (previous or {}).get('activities', {}).get(code)
+            # The provider drops an activity's section once all its slots are over. When the page loaded
+            # but the section is gone and every kept slot has finished, the kept counts are final, so
+            # stamp them as checked now. Otherwise one finished activity keeps the whole snapshot "stale".
+            finished = (html is not None and str(error) == 'Expected one activity section' and old and not old.get('unavailable')
+                        and old.get('rows') and all(datetime.fromisoformat(row['endsAt']) <= now for row in old['rows']))
+            if finished:
+                data['activities'][code] = {**old, 'checkedAt': now.isoformat()}
+                continue
             data['activities'][code] = old if old and not old.get('unavailable') else {'name':name,'unavailable':True}
             print('Availability unavailable for '+code, file=sys.stderr)
     return data
