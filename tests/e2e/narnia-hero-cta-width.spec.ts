@@ -6,7 +6,7 @@ import {expect,test} from '@playwright/test';
 // full content width on phone (332px at 390px). The 320px threshold below
 // fails on that rule at both widths and passes for any label that sits on one
 // line at normal text ("Art Competition" is the longest, ~230px).
-for(const width of [390,1440])for(const route of ['/','/events/christmas-fayre-2026/'])
+for(const width of [390,1440])for(const route of ['/events/christmas-fayre-2026/'])
 test(`hero CTA sizes to its label ${width} ${route}`,async({page})=>{
   await page.setViewportSize({width,height:1000});
   await page.goto(route);
@@ -21,7 +21,7 @@ test(`hero CTA sizes to its label ${width} ${route}`,async({page})=>{
 // Same, at 200% browser text: labels double, so the 320px bound no longer applies -
 // guard what still must hold: CTAs stay inside the viewport, the page never scrolls
 // sideways, and the homepage pills keep one shared width.
-for(const width of [390,1440])for(const route of ['/','/events/christmas-fayre-2026/'])
+for(const width of [390,1440])for(const route of ['/events/christmas-fayre-2026/'])
 test(`hero CTA stays on screen at 200% text ${width} ${route}`,async({page})=>{
   await page.setViewportSize({width,height:1000});
   await page.goto(route);

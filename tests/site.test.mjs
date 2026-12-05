@@ -273,28 +273,27 @@ test("the footer and mobile menu share social links without adding them to prima
   assert.match(html, /Contact Us<\/a>\s*<\/nav>\s*<div class="social-links mobile-menu-follow"/);
 });
 
-test("the homepage features the chosen Christmas Fayre design without reviving the old introduction", async () => {
+test("the homepage thanks the community after the Fayre without reviving the old introduction", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
-  assert.match(homepage, /<section class="narnia-landscape"[^>]*data-homepage-christmas/);
-  assert.match(homepage, /<h1[^>]*>Christmas <span class="hero-title-line">Fayre<\/span><\/h1>/);
-  const fayre = JSON.parse(await readFile("src/content/events/christmas-fayre-2026.json", "utf8"));
-  assert.ok(homepage.includes(new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" }).format(new Date(fayre.start)).replace(",", "")));
-  assert.ok(homepage.includes(fayre.location));
-  assert.ok(homepage.includes(formatEventTimeRange(new Date(fayre.start), new Date(fayre.end)).replace(/(?<=\d)-(?=\d)/g, ' - ')));
-  assert.ok(homepage.includes(fayre.entry));
-  assert.doesNotMatch(homepage, /Featured event|hero-next-event/);
-  assert.match(homepage, /class="narnia-landscape__art"/);
-  assert.match(homepage, new RegExp(`src="${basePath}/brand/narnia-hero-landscape\\.avif"`));
-  assert.doesNotMatch(homepage, /christmas-fayre-volunteering/);
+  assert.match(homepage, /<section class="thanks-hero"[^>]*data-homepage-thanks/);
+  assert.match(homepage, /<h1[^>]*>What a magical <span class="thanks-hero__nowrap">afternoon!<\/span><\/h1>/);
+  assert.match(homepage, /Rachel and Sophie/);
+  assert.doesNotMatch(homepage, /christmas-fayre-volunteering|class="narnia-landscape"|data-homepage-christmas/);
   assert.match(homepage, new RegExp(`href="${basePath}/events/christmas-fayre-2026/"`));
   assert.doesNotMatch(homepage, /hero-tagline|class="site-width home-intro"|Helping Ashley children/);
   const homeMarkup = homepage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "");
   assert.doesNotMatch(homeMarkup, /data-homepage-fireworks|data-show-before|data-show-from|ticketsource\.co\.uk|fireworks-volunteering/);
-  assert.equal((homepage.match(/<h1\b/g) || []).length, 1, "one active Christmas heading, no hidden Fireworks panel");
-  const hero = homepage.match(/<section class="narnia-landscape"[^>]*data-homepage-christmas([\s\S]*?)<div class="quick-list/)?.[1];
+  assert.equal((homepage.match(/<h1\b/g) || []).length, 1, "one heading");
+  const hero = homepage.match(/<section class="thanks-hero"([\s\S]*?)<div class="quick-list/)?.[1];
   assert.ok(hero);
-  assert.doesNotMatch(hero, /With thanks to/);
   assert.match(hero, /alt="Martin Flashman and Co"/);
+  const photos = [...hero.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
+  assert.equal(photos.length, 4);
+  for (const tag of photos) {
+    assert.match(tag, /\swidth="720"/);
+    assert.match(tag, /\sheight="900"/);
+    assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
+  }
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });
 

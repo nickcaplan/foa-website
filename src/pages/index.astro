@@ -1,5 +1,5 @@
 ---
-import NarniaHero from "../components/NarniaHero.astro";
+import HomepageThankYou from "../components/HomepageThankYou.astro";
 import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
 import EventVisibilityInit from "../components/EventVisibilityInit.astro";
 import { getCollection } from "astro:content";
@@ -21,14 +21,12 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
   <HomepageMobileIdentity logo="/brand/foa-logo-christmas-ivory.svg" />
   <section class="hero">
     <div class="site-width hero-grid">
-      <NarniaHero event={event} homepage={true} />
+      <HomepageThankYou eventPath={event.path!} />
      <div class="quick-list hero-links">
-     {event.guide && <a class="quick-row" href={withBase(event.guide.path)} type="application/pdf" data-event-guide data-expires-on="2026-12-06"><span><h3 class="cta-label">Fayre guide <span class="cta-tail">download<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path></svg></span></span></h3><p>Timetable, map and tips (PDF,&nbsp;{(event.guide.size ?? '').replace(' ','\u00a0')})</p></span></a>}
      {latestNewsletter && <a class="quick-row" href={withBase("/newsletter/")}><span><h3 class="cta-label">Read the latest <span class="cta-tail">newsletter<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></h3><p>{latestNewsletter.title}</p></span></a>}
      </div>
     </div>
   </section>
-  <noscript><div class="site-width"><p>Homepage event shown as of the last site update. <a href={withBase(event.path!)}>Christmas Fayre details</a> are always available.</p></div></noscript>
   <section class="fundraising-update" aria-labelledby="fundraising-update-title">
     <div class="site-width">
       <FundraisingSummary appeal={appeal} />
@@ -48,12 +46,12 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
   window.addEventListener("pageshow", update);
 </script>
 
-<style is:global>@media(min-width:64rem){.homepage .hero-links{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2rem;max-width:none;width:100%;border-top:0}.homepage .hero-links .quick-row{border-top:1px solid var(--line)}}</style>
+<style is:global>@media(min-width:64rem){.homepage .hero-links{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:2rem;max-width:none;width:100%;border-top:0}.homepage .hero-links .quick-row{border-top:1px solid var(--line)}}</style>
 
 <style is:global>
 @media(min-width:64rem) and (max-width:79.99rem){.homepage .menu-toggle{top:calc(1rem + (var(--introduction-logo-size) - var(--menu-toggle-size))/2)}}
 </style>
 
 <style is:global>
-@media(min-width:64rem){.homepage .narnia-landscape{max-width:none}}
+@media(min-width:64rem){.homepage .narnia-landscape,.homepage .thanks-hero{max-width:none}}
 </style>
