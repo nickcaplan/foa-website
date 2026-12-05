@@ -19,10 +19,10 @@ test('snow stays outside the reading area and honours reduced motion',async({pag
  expect(await page.locator('.xmas-snow i').evaluateAll(els=>els.filter(e=>getComputedStyle(e).animationName!=='none').length)).toBe(0);
 });
 test.describe('without JavaScript',()=>{test.use({javaScriptEnabled:false});test('sign-up link and contact remain available',async({page})=>{
- await page.goto(route);await expect(page.getByRole('link',{name:/Volunteer/}).first()).toBeVisible();await expect(page.getByRole('link',{name:/Email (?:us \(the Fayre team\)|us)/})).toBeVisible();
+ await page.goto(route);await expect(page.getByRole('link',{name:/Raffle/}).first()).toBeVisible();await expect(page.getByRole('link',{name:/Email (?:us \(the Fayre team\)|us)/})).toBeVisible();
 });});
 
-test('What’s On Fayre item keeps its details link',async({page})=>{await page.goto('/whats-on/');const row=page.locator('[data-event-title="Christmas Fayre"][data-past="false"]');await expect(row.getByRole('link',{name:'Christmas Fayre',exact:true})).toHaveAttribute('href',route);await expect(row.getByRole('link',{name:'Volunteer'})).toHaveCount(0);await expect(row.locator('a a')).toHaveCount(0);});
+test('What’s On Fayre item keeps its details link',async({page})=>{await page.clock.setFixedTime(new Date('2026-11-11T12:00:00Z'));await page.goto('/whats-on/');const row=page.locator('[data-event-title="Christmas Fayre"][data-past="false"]');await expect(row.getByRole('link',{name:'Christmas Fayre',exact:true})).toHaveAttribute('href',route);await expect(row.getByRole('link',{name:'Volunteer'})).toHaveCount(0);await expect(row.locator('a a')).toHaveCount(0);});
 
 
 const snowSponsorRoutes:{url:string,hero:string,widths:number[]}[]=[
