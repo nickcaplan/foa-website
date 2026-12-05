@@ -16,6 +16,9 @@ if (!signupUrl) throw new Error("Christmas Fayre sign-up URL is missing");
 const date=homepage
   ? new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/London'}).format(new Date(event.start)).replace(',', '')
   : ordinalDateFormatter({weekday:'long',timeZone:'Europe/London'})(event.start);
+// Homepage only: a "Today" label on the event day. It reads Today on the event day (Tomorrow the day before) and hides itself 30 minutes after the event ends. Its line keeps a fixed height so the buttons never move.
+const fayreDay=homepage ? new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/London'}).format(new Date(event.start)) : undefined;
+const fayreHide=homepage ? new Date(new Date(event.end).getTime()+30*60000).toISOString() : undefined;
 ---
 <section class="narnia-landscape" aria-label={supportersPage ? "Fayre Supporters" : "Christmas Fayre"} id={eventPage ? "sign-up" : undefined} data-homepage-christmas={homepage ? "" : undefined} data-event-page={eventPage ? "" : undefined} data-hero-snow={snowfall ? "" : undefined} data-supporters-hero={supportersPage ? "" : undefined} style={homepage ? `--narnia-woodland:url(${withBase('/brand/narnia-woodland-continuation.avif')})` : undefined}>
 <img class="narnia-landscape__art" src={withBase('/brand/narnia-hero-landscape.avif')} width="1280" height="720" alt="" aria-hidden="true" loading="eager" fetchpriority="high" />
@@ -39,6 +42,7 @@ const date=homepage
     <img class="narnia-landscape__supporters-tile narnia-landscape__supporters-black reveal-on-load" src={withBase('/sponsors/ginger-bread-man-mark.png')} alt="" width="256" height="256" decoding="async" />
   </span>
 </div>}
+{homepage && <p class="narnia-landscape__today"><span data-expires-at={fayreHide}><strong data-event-date={fayreDay} hidden></strong></span></p>}
 {!supportersPage && <p class="narnia-landscape__date">{date}<span class="narnia-landscape__date-divider"> · </span><span class="narnia-landscape__time">{formatEventTimeRange(event.start,event.end).replace(/(?<=\d)-(?=\d)/g,' - ')}</span></p>}
 {!volunteerPage && !supportersPage && <p class="narnia-landscape__venue">{event.location}<br />{event.entry}</p>}
 {!supportersPage && <div class="narnia-landscape__actions"><a class="button narnia-landscape__action" href={volunteerPage ? signupUrl : eventPage ? withBase(volunteerPath) : withBase(event.path)} target={volunteerPage ? '_blank' : undefined} rel={volunteerPage ? 'noopener noreferrer' : undefined}><span class="cta-label">{volunteerPage ? "" : eventPage ? "" : "Event "}<span class="cta-word">{volunteerPage ? "Sign u" : eventPage ? "Voluntee" : "detail"}<span class="cta-tail">{volunteerPage ? "p" : eventPage ? "r" : "s"}{volunteerPage ? <span class="external-link-icon cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span> : <span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>}</span></span>{volunteerPage && <span class="visually-hidden"> (opens JustSignup in a new tab)</span>}</span></a>
@@ -127,3 +131,4 @@ const date=homepage
    copy block keeps the shared 34rem floor but needs no actions/footer room. */
 .narnia-landscape__intro{font-size:1.05rem;line-height:1.7;margin:0;color:#f4ead1;max-width:34rem}
 </style>
+<style is:global>.narnia-landscape__today{display:block;height:1.5rem;line-height:1.5rem;margin:0;font-size:1rem;text-align:center}.narnia-landscape__today strong{color:#f6dfa2;font-weight:800;text-transform:uppercase;letter-spacing:.06em}</style>
