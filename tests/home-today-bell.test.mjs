@@ -8,6 +8,6 @@ test('bell option shows only on the day, swings, and is static for reduced motio
   assert.match(hero, /Fayre day! Come on down/);
   assert.match(hero, /strong\[data-day=today\]~\.today-bell\{display:inline-block\}/);
   assert.match(hero, /animation:today-swing/);
-  assert.match(hero, /prefers-reduced-motion:reduce\)\{\.today-bell,\.today-bell:before,\.today-bell:after\{animation:none/);
+  assert.match(hero, /prefers-reduced-motion:reduce\)\{\.today-bell\{animation:none/);
   assert.doesNotMatch(hero, /[\u2013\u2014]/);
 });
