@@ -11,7 +11,7 @@ test("the Fayre page carries attractions, food and the map between the timeline 
   const pos = ids.map(at);
   assert.ok(pos.every((p) => p > 0), "all sections are present");
   assert.deepEqual([...pos].sort((a, b) => a - b), pos, "sections are in order");
-  assert.ok(html.indexOf('id="xmas-raffle-title"') > pos[3], "raffle follows the map");
+  assert.ok(html.indexOf('id="xmas-areas-title"') > pos[3], "help areas follow the map");
 });
 
 test("the food copy spells fizz correctly, the opening line has entry details and there is no how-to-pay section", async () => {
