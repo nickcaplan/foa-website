@@ -1,5 +1,6 @@
 ---
 import FayreNavigation from "../components/FayreNavigation.astro";
+import SupporterLogoTile from "../components/SupporterLogoTile.astro";
 import NarniaHero from "../components/NarniaHero.astro";
 import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
 import { getEntry } from "astro:content";
@@ -37,9 +38,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
       <div class="fayre-supporters__row">
         <section class="supporter-card" aria-labelledby="supporter-kinderzimmer">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--light">
-              <img class="reveal-on-load" src={withBase("/sponsors/kinderzimmer-mark.svg")} alt="Kinderzimmer" width="28" height="35" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="kinderzimmer" />
             <div class="supporter-card__copy">
               <h3 id="supporter-kinderzimmer">Kinderzimmer</h3>
               <p>Sponsoring our Craft Zone. Day nursery and preschool in Walton-on-Thames.</p>
@@ -51,9 +50,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
           </section>
         <section class="supporter-card" aria-labelledby="supporter-ottershaw">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--dark">
-              <img class="reveal-on-load" src={withBase("/sponsors/ottershaw-christmas-tree-farm.png")} alt="Ottershaw Christmas Tree Farm" width="300" height="422" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="ottershaw" />
             <div class="supporter-card__copy">
               <h3 id="supporter-ottershaw">Ottershaw Christmas Tree Farm</h3>
               <p>Thank you for donating two trees to our Christmas Fayre.</p>
@@ -65,9 +62,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
           </section>
         <section class="supporter-card" aria-labelledby="supporter-glitter">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--light">
-              <img class="reveal-on-load" src={withBase("/brand/glitter-tree.webp")} alt="The Glitter Tree" width="96" height="96" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="glitter" />
             <div class="supporter-card__copy">
               <h3 id="supporter-glitter">The Glitter Tree</h3>
               <p>Buying Christmas gifts? Parents get 10% off at <a class="supporter-card__domain" href="https://theglittertree.com/pages/rewards" target="_blank" rel="noopener noreferrer">theglittertree.<span class="cta-tail">com<span class="external-link-icon" aria-hidden="true"><Fragment set:html={externalIcon} /></span></span><span class="visually-hidden"> (opens in a new tab)</span></a> with the code <strong class="supporter-card__code">THEFRIENDSOFASHLEY</strong>, and The Glitter Tree gives 10% back to the&nbsp;FOA.</p>
@@ -81,9 +76,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
           </section>
         <section class="supporter-card" aria-labelledby="supporter-galeta">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--cream">
-              <img class="reveal-on-load" src={withBase("/sponsors/galeta.svg")} alt="Galeta" width="127" height="31" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="galeta" />
             <div class="supporter-card__copy">
               <h3 id="supporter-galeta">Galeta</h3>
               <p>Thank you for donating our mince pies and cakes.</p>
@@ -95,9 +88,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
           </section>
         <section class="supporter-card" aria-labelledby="supporter-w3colour">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--light">
-              <img class="reveal-on-load" src={withBase("/sponsors/w3-colour.svg")} alt="W3 Colour" width="248" height="148" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="w3colour" />
             <div class="supporter-card__copy">
               <h3 id="supporter-w3colour">W3 Colour</h3>
               <p>Thank you for supporting our Christmas Fayre with discounted printing.</p>
@@ -109,9 +100,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
           </section>
         <section class="supporter-card" aria-labelledby="supporter-moores">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--light">
-              <img class="reveal-on-load" src={withBase("/sponsors/moores-tree-company.jpg")} alt="Moore's Tree Company" width="569" height="218" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="moores" />
             <div class="supporter-card__copy">
               <h3 id="supporter-moores">Moore's Tree Company</h3>
               <p>Thank you for donating large cedar branches to our Christmas Fayre.</p>
@@ -123,9 +112,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
           </section>
         <section class="supporter-card supporter-card--monogram" aria-labelledby="supporter-giardina">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--monogram" aria-hidden="true">
-              <img class="reveal-on-load" src={withBase("/sponsors/giardina-monogram.svg")} alt="" width="64" height="64" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="giardina" />
             <div class="supporter-card__copy">
               <h3 id="supporter-giardina">Giardina Family Butchers</h3>
               <p>Thank you for supporting our Christmas Fayre with discounted sausages and burgers.</p>
@@ -137,9 +124,7 @@ const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height=
           </section>
         <section class="supporter-card" aria-labelledby="supporter-gingerbread">
           <div class="compact-body">
-            <div class="supporter-card__logo supporter-card__logo--bakery">
-              <img class="reveal-on-load" src={withBase("/sponsors/ginger-bread-man-bakery.png")} alt="The Ginger Bread Man Bakery" width="640" height="432" loading="lazy" decoding="async" />
-            </div>
+            <SupporterLogoTile id="gingerbread" />
             <div class="supporter-card__copy">
               <h3 id="supporter-gingerbread">The Ginger Bread Man&nbsp;Bakery</h3>
               <p class="supporter-card__wrap-pretty">Thank you for supporting our BBQ and Cafe with discounted rolls and gingerbread men.</p>
