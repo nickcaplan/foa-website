@@ -5,6 +5,7 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { formatEventTimeRange, ordinalDateFormatter } from "../src/lib/dates.ts";
 import { isHidden } from "../src/lib/event-visibility.ts";
+import { supporters } from "../src/lib/supporters.ts";
 
 const dist = path.resolve("dist");
 const basePath = (process.env.BASE_PATH || "/").replace(/\/$/, "");
@@ -287,6 +288,10 @@ test("the homepage thanks the community after the Fayre without reviving the old
   const hero = homepage.match(/<section class="thanks-hero"([\s\S]*?)<div class="quick-list/)?.[1];
   assert.ok(hero);
   assert.match(hero, /alt="Martin Flashman and Co"/);
+  for (const supporter of supporters) {
+    assert.ok(hero.includes(supporter.logo.src), `the thanks hero shows ${supporter.id}`);
+    assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
+  }
   const photos = [...hero.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
   assert.equal(photos.length, 4);
   for (const tag of photos) {
@@ -295,6 +300,15 @@ test("the homepage thanks the community after the Fayre without reviving the old
     assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
   }
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
+});
+
+test("the homepage thanks hero and the Supporters page thank the same supporters", async () => {
+  const homepage = await readFile(path.join(dist, "index.html"), "utf8");
+  const supportersPage = await readFile(path.join(dist, "christmas-fayre-supporters", "index.html"), "utf8");
+  for (const supporter of supporters) {
+    assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
+    assert.ok(supportersPage.includes(supporter.logo.src), `Supporters page shows ${supporter.id}`);
+  }
 });
 
 test("What's On switches Welcome Tea from upcoming to past at the content archive time", async () => {
