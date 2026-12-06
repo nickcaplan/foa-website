@@ -166,12 +166,13 @@ for (const width of [390,1440]) test(`paired CTA consistency and short labels at
   const bad=await page.locator('a.button:visible,.event-list-cta--button:visible').evaluateAll(es=>es.flatMap(e=>{const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;const rects: DOMRect[]=[];while(n=walker.nextNode()){if(!n.textContent?.trim()||n.parentElement?.closest('.visually-hidden,[aria-hidden="true"]'))continue;const r=document.createRange();r.selectNodeContents(n);rects.push(...r.getClientRects());}const text=e.textContent?.trim()??'';return /^(Volunteer|Event details|Sign up on JustSignup|Choose a slot)/.test(text)&&rects.some(r=>Math.abs(r.top-rects[0].top)>3)?[text]:[]}));
   expect(bad,route).toEqual([]);
  }
- if(width===390){await page.getByRole('button',{name:'Open menu'}).click();expect(await strandedIcons(page)).toEqual([]);await expect(page.getByRole('link',{name:'Fayre Supporters',exact:true})).toBeVisible();}
+ if(width===390){await page.getByRole('button',{name:'Open menu'}).click();expect(await strandedIcons(page)).toEqual([]);await expect(page.getByRole('link',{name:'Christmas Fayre',exact:true})).toBeVisible();}
 });
 
 for (const width of [320,390]) test(`open menu shares arrow geometry at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.goto('/');await page.getByRole('button',{name:'Open menu'}).click();
- await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(7);
+ // Six arrows since the supporters page merged into the Fayre page (was 7).
+ await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(6);
  expect(await strandedIcons(page)).toEqual([]);
 });
 
