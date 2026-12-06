@@ -200,7 +200,7 @@ test("Glitter Tree domain links to the Rewards page from the copy", async ({
 test("copy code leads as the ghost CTA, visit link follows filled", async ({
   page,
 }) => {
-  await page.goto("/christmas-fayre-supporters/");
+  await page.goto(route);
   const actions = page.locator(".supporter-card__actions", {
     has: page.locator("[data-copy-code]"),
   });
