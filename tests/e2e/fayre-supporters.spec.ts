@@ -297,6 +297,9 @@ for (const state of ["success", "failure"] as const)
     // lane's padding reserve once squeezed "Copy failed" into a two-line
     // wrap, growing the button (measured, 22 Nov 2026).
     const copyButton = page.locator("[data-copy-code]");
+    // Settle fonts and measure both heights at scrollY 0: the click's
+    // fractional scroll offset otherwise rounds rect.height by ~1e-5px.
+    await page.evaluate(() => document.fonts.ready);
     const heightBefore = await copyButton.evaluate(
       (b) => b.getBoundingClientRect().height,
     );
@@ -305,6 +308,8 @@ for (const state of ["success", "failure"] as const)
       .click();
     const feedback = page.locator("[data-copy-feedback]");
     await expect(feedback).not.toBeEmpty();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => window.scrollY === 0);
     expect(
       await copyButton.evaluate((b) => b.getBoundingClientRect().height),
     ).toBe(heightBefore);
@@ -336,10 +341,15 @@ for (const state of ["success", "failure"] as const)
 // failure at 1280px, then back when it cleared. The button label flips in
 // place and the live region is visually hidden, so neither outcome may move
 // any card, CTA block or the button itself.
-const cardFootprint = (page: Page) =>
-  page.evaluate(() => {
-    // Document-relative: Playwright scrolls the button into view on click,
-    // which moves every viewport-relative rect without any layout change.
+const cardFootprint = async (page: Page) => {
+  // Stabilise measurement: webfont swap (after networkidle) and the
+  // fractional scrollY Playwright's click lands on both shift rect values by
+  // ~0.5-2px without any layout change. Settle fonts, then measure at an
+  // exact scroll position.
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => window.scrollY === 0);
+  return page.evaluate(() => {
     const y = window.scrollY;
     const button = document.querySelector("[data-copy-code]");
     return {
@@ -363,6 +373,8 @@ const cardFootprint = (page: Page) =>
         : null,
     };
   });
+};
+
 
 test("copy success does not move any card or CTA at 1280px", async ({
   page,
