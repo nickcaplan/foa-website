@@ -349,6 +349,13 @@ const cardFootprint = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForFunction(() => window.scrollY === 0);
+  // Let scroll anchoring and the compositor settle after the programmatic
+  // scroll: immediately afterwards rects can read ~2px off for a couple of
+  // frames (observed at 1280px once the floorless hero made every card top
+  // fractional) even though no element moves.
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 200)))),
+  );
   return page.evaluate(() => {
     const y = window.scrollY;
     const button = document.querySelector("[data-copy-code]");
