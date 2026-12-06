@@ -1,10 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// Guard for the Fayre Supporters page (Nick, 18 Nov 2026; design spec same day):
-// Martin Flashman and Co front and centre, then Ottershaw Christmas Tree Farm
-// and The Glitter Tree. Fails on main, where the page does not exist.
+// Guard for the Fayre supporters section on the Christmas Fayre event page
+// (merged from the standalone Supporters page, 6 Dec 2026): Martin Flashman
+// and Co front and centre, then Ottershaw Christmas Tree Farm and The Glitter
+// Tree. Fails if the section loses its cards or lead sponsor.
 
-const route = "/christmas-fayre-supporters/";
+const route = "/events/christmas-fayre-2026/";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -13,24 +14,25 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("supporters page loads with the Fayre navigation marking it current", async ({
+test("the event page loads with the supporters section at its anchor", async ({
   page,
 }) => {
   const response = await page.goto(route);
   expect(response!.status()).toBe(200);
-  const nav = page.getByRole("navigation", { name: "Christmas Fayre pages" });
-  await expect(nav.getByRole("link")).toHaveCount(2);
-  await expect(nav.getByRole("link", { name: "Supporters" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  const section = page.locator("#fayre-supporters");
+  await expect(section).toBeVisible();
+  await expect(
+    section.locator(".fayre-supporters__thanks-heading"),
+  ).toHaveText("With thanks to");
 });
 
 test("Martin Flashman and Co leads the page, before Ottershaw and The Glitter Tree", async ({
   page,
 }) => {
   await page.goto(route);
-  await expect(page.locator(".narnia-landscape h1")).toHaveText("Fayre Supporters");
+  await expect(
+    page.locator(".fayre-supporters__thanks-heading"),
+  ).toHaveText("With thanks to");
   const headings = await page
     .locator(".fayre-lead__name, .supporter-card h3")
     .evaluateAll((els) =>
@@ -84,6 +86,9 @@ test("each supporter links out to its own site, opening safely in a new tab", as
 
 test("every supporter logo renders with its alt text", async ({ page }) => {
   await page.goto(route);
+  // The section sits below the fold on the event page; its lazy logos only
+  // request once scrolled into view.
+  await page.locator("#fayre-supporters").scrollIntoViewIfNeeded();
   for (const alt of [
     "Martin Flashman and Co",
     "Ottershaw Christmas Tree Farm",
@@ -92,9 +97,9 @@ test("every supporter logo renders with its alt text", async ({ page }) => {
   ]) {
     const logo = page.locator(`img[alt="${alt}"]`).first();
     await expect(logo).toBeVisible();
-    expect(
-      await logo.evaluate((img: HTMLImageElement) => img.naturalWidth),
-    ).toBeGreaterThan(0);
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
   }
 });
 
@@ -198,7 +203,7 @@ test("Glitter Tree domain links to the Rewards page from the copy", async ({
 test("copy code leads as the ghost CTA, visit link follows filled", async ({
   page,
 }) => {
-  await page.goto("/christmas-fayre-supporters/");
+  await page.goto(route);
   const actions = page.locator(".supporter-card__actions", {
     has: page.locator("[data-copy-code]"),
   });
@@ -292,6 +297,9 @@ for (const state of ["success", "failure"] as const)
     // lane's padding reserve once squeezed "Copy failed" into a two-line
     // wrap, growing the button (measured, 22 Nov 2026).
     const copyButton = page.locator("[data-copy-code]");
+    // Settle fonts and measure both heights at scrollY 0: the click's
+    // fractional scroll offset otherwise rounds rect.height by ~1e-5px.
+    await page.evaluate(() => document.fonts.ready);
     const heightBefore = await copyButton.evaluate(
       (b) => b.getBoundingClientRect().height,
     );
@@ -300,6 +308,8 @@ for (const state of ["success", "failure"] as const)
       .click();
     const feedback = page.locator("[data-copy-feedback]");
     await expect(feedback).not.toBeEmpty();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => window.scrollY === 0);
     expect(
       await copyButton.evaluate((b) => b.getBoundingClientRect().height),
     ).toBe(heightBefore);
@@ -331,10 +341,15 @@ for (const state of ["success", "failure"] as const)
 // failure at 1280px, then back when it cleared. The button label flips in
 // place and the live region is visually hidden, so neither outcome may move
 // any card, CTA block or the button itself.
-const cardFootprint = (page: Page) =>
-  page.evaluate(() => {
-    // Document-relative: Playwright scrolls the button into view on click,
-    // which moves every viewport-relative rect without any layout change.
+const cardFootprint = async (page: Page) => {
+  // Stabilise measurement: webfont swap (after networkidle) and the
+  // fractional scrollY Playwright's click lands on both shift rect values by
+  // ~0.5-2px without any layout change. Settle fonts, then measure at an
+  // exact scroll position.
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => window.scrollY === 0);
+  return page.evaluate(() => {
     const y = window.scrollY;
     const button = document.querySelector("[data-copy-code]");
     return {
@@ -358,6 +373,8 @@ const cardFootprint = (page: Page) =>
         : null,
     };
   });
+};
+
 
 test("copy success does not move any card or CTA at 1280px", async ({
   page,
@@ -393,38 +410,6 @@ test("copy failure does not move any card or CTA at 1280px", async ({
   expect(await cardFootprint(page)).toEqual(before);
 });
 
-// Family-hero guard (Nick, 19 Nov 2026): the supporters hero is the shared
-// dark winter panel - gold keyline, snow edge, cream title - in BOTH themes,
-// replacing the pale view-hero panel (whose shared gold read 1.18:1 in day).
-// Fails if the page loses the Narnia hero or the panel lightens.
-test("hero is the shared dark winter panel in day and night", async ({
-  page,
-}) => {
-  for (const theme of ["day", "night"]) {
-    await page.addInitScript(
-      (t) => localStorage.setItem("foa-theme", t),
-      theme,
-    );
-    await page.goto(route);
-    const hero = page.locator(".narnia-landscape").first();
-    await expect(hero).toBeVisible();
-    const title = hero.locator("h1");
-    await expect(title).toHaveText("Fayre Supporters");
-    const colours = await hero.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return {
-        background: style.backgroundColor,
-        border: style.borderTopColor,
-        title: getComputedStyle(el.querySelector("h1")!).color,
-        snow: el.querySelector(".xmas-snow") !== null,
-      };
-    });
-    expect(colours.background, `${theme} panel`).toBe("rgb(16, 45, 56)");
-    expect(colours.border, `${theme} keyline`).toBe("rgb(185, 154, 91)");
-    expect(colours.title, `${theme} title`).toBe("rgb(255, 243, 213)");
-    expect(colours.snow, `${theme} snow edge`).toBe(true);
-  }
-});
 // Design review (19 Nov 2026, head 2ebbe21): at 320/390px with 200% text the
 // enlarged card logos crushed the supporter headings - the logo's auto grid
 // track sized to the image, leaving the heading a 6px column and pushing the
@@ -633,7 +618,7 @@ test("supporter card copy and CTA use the full card width on narrow layouts", as
 // last content and the footer (measured on the Fayre, Volunteering and Art
 // Competition pages at 390 and 1440); the supporters page now matches that
 // rhythm. Fails if the page's bottom padding is removed or shrinks.
-test("the last supporter card keeps the sibling 2.5rem gap above the footer", async ({
+test("the last supporter card keeps the sibling 2.5rem gap above the contact block", async ({
   page,
 }) => {
   for (const width of [320, 390, 1440]) {
@@ -645,21 +630,21 @@ test("the last supporter card keeps the sibling 2.5rem gap above the footer", as
           () => (document.documentElement.style.fontSize = "32px"),
         );
       const gap = await page.evaluate(() => {
-        const footer = document
-          .querySelector(".site-footer")!
+        const followup = document
+          .querySelector(".xmas-followup")!
           .getBoundingClientRect();
         const row = document
           .querySelector(".fayre-supporters__row")!
           .getBoundingClientRect();
-        return footer.top - row.bottom;
+        return followup.top - row.bottom;
       });
       expect(
         gap,
-        `${width}px ${scale * 100}%: gap above the footer gold line`,
+        `${width}px ${scale * 100}%: gap above the contact block`,
       ).toBeGreaterThanOrEqual(40 * scale - 2);
       expect(
         gap,
-        `${width}px ${scale * 100}%: gap above the footer gold line`,
+        `${width}px ${scale * 100}%: gap above the contact block`,
       ).toBeLessThanOrEqual(40 * scale + 16);
     }
   }
@@ -1010,277 +995,6 @@ test("card titles are bigger only in the desktop three-column row", async ({
     () => (document.documentElement.style.fontSize = "32px"),
   );
   expect(await sizes(), "1440px at 200% text stays compact-spec").toEqual(Array(8).fill(40));
-});
-
-// Design re-review of 96024ee (19 Nov 2026, round 7): the page shared the
-// Fayre social card, whose alt text describes the Fayre date and venue.
-// Supporters now has its own card with accurate alt text. The v4 card
-// (30 Nov 2026) shows all eight sponsor logos below the headline sponsor and
-// its alt names every one.
-test("supporters has its own social card with accurate alt text", async ({
-  page,
-}) => {
-  await page.goto(route);
-  const ogImage = page.locator('meta[property="og:image"]');
-  await expect(ogImage).toHaveAttribute(
-    "content",
-    /fayre-supporters-2026-v4\.jpg/,
-  );
-  const alt = await page
-    .locator('meta[property="og:image:alt"]')
-    .getAttribute("content");
-  expect(alt).toContain("Martin Flashman and Co");
-  expect(alt).toContain("Ottershaw Christmas Tree Farm");
-  expect(alt).toContain("The Glitter Tree");
-  expect(alt).toContain("Galeta");
-  expect(alt).toContain("The Ginger Bread Man Bakery");
-  expect(alt).toContain("W3 Colour");
-  expect(alt).toContain("Moore's Tree Company");
-  expect(alt).toContain("Giardina Family Butchers");
-  expect(alt).toContain("Kinderzimmer nursery");
-});
-
-// Nick (19 Nov 2026, 18:38, design agent Direction A): small sponsor marks in
-// the hero, directly below the subtitle. A non-interactive duplicate group:
-// names and links stay in the body cards. Nick (19 Nov 2026, 22:26): W3
-// Colour and Moore's Tree Company join as tiled marks. Nick (22:32): no text
-// treatment for Giardina - the hero carries logo marks only; Giardina stays
-// on its card. Fails on main, where the row does not exist.
-test("the hero shows the sponsor mark row below the subtitle, non-interactive", async ({
-  page,
-}) => {
-  await page.goto(route);
-  const row = page.locator(".narnia-landscape__supporters");
-  await expect(row).toHaveCount(1);
-  await expect(row).toHaveAttribute("aria-hidden", "true");
-  const imgs = row.locator("img");
-  await expect(imgs).toHaveCount(8);
-  for (const img of await imgs.all()) await expect(img).toHaveAttribute("alt", "");
-  await expect(imgs.nth(0)).toHaveAttribute("src", /martin-flashman\.png/);
-  await expect(imgs.nth(1)).toHaveAttribute("src", /kinderzimmer-mark\.svg/);
-  await expect(imgs.nth(2)).toHaveAttribute("src", /ottershaw/);
-  await expect(imgs.nth(3)).toHaveAttribute("src", /glitter-tree/);
-  await expect(imgs.nth(4)).toHaveAttribute("src", /galeta\.svg/);
-  await expect(imgs.nth(5)).toHaveAttribute("src", /w3-colour\.svg/);
-  await expect(imgs.nth(6)).toHaveAttribute("src", /moores-tree-company\.jpg/);
-  await expect(imgs.nth(7)).toHaveAttribute("src", /ginger-bread-man-mark\.png/);
-  // No text mark for Giardina anywhere in the hero.
-  await expect(row.locator(".narnia-landscape__supporters-word")).toHaveCount(0);
-  // Nothing in the row is a link or otherwise interactive.
-  await expect(row.locator("a, button")).toHaveCount(0);
-  // It sits directly after the subtitle in the hero copy.
-  const order = await page.evaluate(() => {
-    const intro = document.querySelector(".narnia-landscape__intro")!;
-    const row = document.querySelector(".narnia-landscape__supporters")!;
-    return intro.nextElementSibling === row;
-  });
-  expect(order).toBe(true);
-  // The seven partner marks share one wrapper.
-  const shared = await page.evaluate(() => {
-    const partners = document.querySelector(
-      ".narnia-landscape__supporters-partners",
-    )!;
-    return partners.querySelectorAll("img").length === 7;
-  });
-  expect(shared).toBe(true);
-});
-
-// Six-mark spec (19 Nov 2026, after Nick added W3 and Moore's to the hero),
-// CSS px per viewport tier: Martin first and widest (152/176/200/224),
-// Ottershaw 24x34 at 320 (28x40 from 390, 34x48 from 768px), Glitter, W3 and
-// Moore's on 34px white tiles (40px from 390, 48px from 768px), Galeta's
-// dark-ink wordmark on a 68x34 cream tile (80x40 from 390, 88x48 at 768,
-// 96x48 at 1440; #FFF6EB, Glitter's 4px radius), gaps 12/20/24 (1440 keeps
-// the 768 gaps so all six marks share one line inside the 624px column). On
-// phones the partner group wraps under Martin as a unit on one line with 8px
-// between the lines; from 768px the seven partners also wrap under Martin on one line of their own. Giardina has no hero
-// mark (Nick, 22:32: logo marks only). Fails on any size drift.
-test("the hero sponsor row matches the seven-mark sizes", async ({ page }) => {
-  const tiers = [
-    { w: 320, lead: 152, side: [22, 32], tile: 32, galeta: [62, 32], gap: 8, lines: 2 },
-    { w: 390, lead: 176, side: [27, 38], tile: 38, galeta: [76, 38], gap: 10, lines: 2 },
-    { w: 768, lead: 200, side: [34, 48], tile: 48, galeta: [88, 48], gap: 12, lines: 2 },
-    { w: 1440, lead: 224, side: [34, 48], tile: 48, galeta: [96, 48], gap: 12, lines: 2 },
-  ];
-  for (const t of tiers) {
-    await page.setViewportSize({ width: t.w, height: 900 });
-    await page.goto(route);
-    const m = await page.evaluate(() => {
-      const row = document.querySelector(".narnia-landscape__supporters")!;
-      const leadElement = row.querySelector(".narnia-landscape__supporters-lead")!;
-      const lead = leadElement.getBoundingClientRect();
-      const leadStyle = getComputedStyle(leadElement);
-      const imgs = [
-        ...row.querySelectorAll(".narnia-landscape__supporters-partners img"),
-      ].map((i) => i.getBoundingClientRect());
-      const [kinder, otter, glitter, galeta, w3, moores, bakery] = imgs;
-      const gaps = [];
-      for (let k = 0; k + 1 < imgs.length; k++) {
-        if (Math.abs(imgs[k].top - imgs[k + 1].top) < 2)
-          gaps.push(imgs[k + 1].left - imgs[k].right);
-      }
-      return {
-        lead: {
-          w: lead.width - parseFloat(leadStyle.paddingLeft) - parseFloat(leadStyle.paddingRight) - parseFloat(leadStyle.borderLeftWidth) - parseFloat(leadStyle.borderRightWidth),
-          outerWidth: lead.width,
-          borderWidth: leadStyle.borderTopWidth,
-          borderStyle: leadStyle.borderTopStyle,
-          borderColor: leadStyle.borderTopColor,
-          top: lead.top, bottom: lead.bottom,
-        },
-        kinder: [kinder.width, kinder.height],
-        otter: [otter.width, otter.height],
-        glitter: [glitter.width, glitter.height],
-        galeta: [galeta.width, galeta.height],
-        w3: [w3.width, w3.height],
-        moores: [moores.width, moores.height],
-        bakery: [bakery.width, bakery.height],
-        partnerTop: Math.min(...imgs.map((r) => r.top)),
-        partnerTops: imgs.map((r) => r.top),
-        gaps,
-        lineGap: Math.min(...imgs.map((r) => r.top)) - lead.bottom,
-        tileBgs: [
-          ...row.querySelectorAll(".narnia-landscape__supporters-tile"),
-        ].map((i) => getComputedStyle(i).backgroundColor),
-        creamBg: getComputedStyle(
-          row.querySelector(".narnia-landscape__supporters-cream")!,
-        ).backgroundColor,
-      };
-    });
-    expect(Math.abs(m.lead.w - (t.lead - 22)), `${t.w}px wordmark content fits inside the frame`).toBeLessThanOrEqual(1);
-    expect(Math.abs(m.lead.outerWidth - t.lead), `${t.w}px framed lead keeps its existing row allocation`).toBeLessThanOrEqual(1);
-    expect(m.lead.borderWidth).toBe("1px");
-    expect(m.lead.borderStyle).toBe("solid");
-    expect(m.lead.borderColor).toBe("rgb(201, 166, 95)");
-    expect(Math.abs(m.otter[0] - t.side[0]), `${t.w}px otter width`).toBeLessThanOrEqual(1);
-    expect(Math.abs(m.otter[1] - t.side[1]), `${t.w}px otter height`).toBeLessThanOrEqual(1);
-    for (const [name, g] of [["kinderzimmer", m.kinder], ["glitter", m.glitter], ["w3", m.w3], ["moores", m.moores], ["bakery", m.bakery]] as const) {
-      expect(Math.abs(g[0] - t.tile), `${t.w}px ${name} tile width`).toBeLessThanOrEqual(1);
-      expect(Math.abs(g[1] - t.tile), `${t.w}px ${name} tile height`).toBeLessThanOrEqual(1);
-    }
-    expect(Math.abs(m.galeta[0] - t.galeta[0]), `${t.w}px galeta tile width`).toBeLessThanOrEqual(1);
-    expect(Math.abs(m.galeta[1] - t.galeta[1]), `${t.w}px galeta tile height`).toBeLessThanOrEqual(1);
-    // The bakery's own logo is white and orange on black, so its tile is black.
-    for (const bg of m.tileBgs.slice(0, -1))
-      expect(bg, `${t.w}px partner tiles are white`).toBe("rgb(255, 255, 255)");
-    expect(m.tileBgs.at(-1), `${t.w}px bakery tile is black`).toBe("rgb(0, 0, 0)");
-    expect(m.creamBg, `${t.w}px galeta tile is warm cream`).toBe("rgb(255, 246, 235)");
-    if (t.lines === 2) {
-      expect(m.partnerTop, `${t.w}px: partner group wraps under Martin`).toBeGreaterThan(m.lead.bottom + 5);
-      expect(Math.abs(m.lineGap - 8), `${t.w}px: 8px between the two lines`).toBeLessThanOrEqual(2);
-    } else {
-      expect(m.gaps.length, `${t.w}px: partners share one line`).toBe(6);
-      for (const g of m.gaps)
-        expect(Math.abs(g - t.gap), `${t.w}px partner gap`).toBeLessThanOrEqual(1);
-      const leadMid = (m.lead.top + m.lead.bottom) / 2;
-      expect(Math.abs(m.partnerTop + (t.side[1] / 2) - leadMid), `${t.w}px: one shared line, marks vertically centred`).toBeLessThanOrEqual(2);
-    }
-  }
-});
-
-// Direction A spacing: 12px below the subtitle at normal text, 16px at
-// enlarged text, and always at least 32px clear of the hero's bottom edge
-// (the snow bank peaks at 30px). Fails if the row drifts.
-test("the hero sponsor row keeps its spacing and bottom clearance", async ({
-  page,
-}) => {
-  for (const width of [320, 390, 768, 1440]) {
-    for (const scale of [1, 2]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(route);
-      if (scale === 2)
-        await page.evaluate(
-          () => (document.documentElement.style.fontSize = "32px"),
-        );
-      const m = await page.evaluate(() => {
-        const row = document
-          .querySelector(".narnia-landscape__supporters")!
-          .getBoundingClientRect();
-        const intro = document
-          .querySelector(".narnia-landscape__intro")!
-          .getBoundingClientRect();
-        const hero = document
-          .querySelector(".narnia-landscape")!
-          .getBoundingClientRect();
-        return { above: row.top - intro.bottom, below: hero.bottom - row.bottom };
-      });
-      const want = scale === 1 ? 12 : 16;
-      expect(
-        Math.abs(m.above - want),
-        `${width}px ${scale * 100}%: subtitle-to-row gap`,
-      ).toBeLessThanOrEqual(2);
-      expect(
-        m.below,
-        `${width}px ${scale * 100}%: row-to-hero-bottom clearance`,
-      ).toBeGreaterThanOrEqual(32);
-    }
-  }
-});
-
-// Six-mark wrap rule (19 Nov 2026): whatever the viewport and text size, the
-// hero row must never overflow horizontally and every mark stays inside the
-// hero. At 320px with 200% text the partner group drops under Martin as a
-// block with 8px between the lines. Fails on any horizontal scrollbar or a
-// mark escaping the hero bounds.
-test("the hero marks never overflow and stay inside the hero", async ({
-  page,
-}) => {
-  for (const width of [320, 390, 768, 1440]) {
-    for (const scale of [1, 2]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(route);
-      if (scale === 2)
-        await page.evaluate(
-          () => (document.documentElement.style.fontSize = "32px"),
-        );
-      const m = await page.evaluate(() => {
-        const hero = document
-          .querySelector(".narnia-landscape")!
-          .getBoundingClientRect();
-        const row = document.querySelector(".narnia-landscape__supporters")!;
-        const lead = row
-          .querySelector(".narnia-landscape__supporters-lead")!
-          .getBoundingClientRect();
-        const parts = [
-          ...row.querySelectorAll(".narnia-landscape__supporters-partners img"),
-        ].map((i) => i.getBoundingClientRect());
-        return {
-          scrollW: document.documentElement.scrollWidth,
-          clientW: document.documentElement.clientWidth,
-          heroL: hero.left,
-          heroR: hero.right,
-          heroB: hero.bottom,
-          leadBottom: lead.bottom,
-          partnerTop: Math.min(...parts.map((r) => r.top)),
-          lineGap: Math.min(...parts.map((r) => r.top)) - lead.bottom,
-          parts: parts.map((r) => ({
-            top: r.top, left: r.left, right: r.right, bottom: r.bottom,
-          })),
-        };
-      });
-      const label = `${width}px ${scale * 100}%`;
-      expect(m.scrollW, `${label}: no horizontal overflow`).toBeLessThanOrEqual(m.clientW);
-      for (const [i, p] of m.parts.entries()) {
-        expect(p.left, `${label}: mark ${i} inside hero (left)`).toBeGreaterThanOrEqual(m.heroL - 1);
-        expect(p.right, `${label}: mark ${i} inside hero (right)`).toBeLessThanOrEqual(m.heroR + 1);
-        expect(p.bottom, `${label}: mark ${i} inside hero (bottom)`).toBeLessThanOrEqual(m.heroB + 1);
-      }
-      if (width === 320 || width === 390) {
-        expect(m.partnerTop, `${label}: partner group drops under Martin`).toBeGreaterThan(m.leadBottom + 5);
-        expect(Math.abs(m.lineGap - 8), `${label}: 8px between the lines`).toBeLessThanOrEqual(2);
-        // Design agent final review (19 Nov 2026): enlarged text wraps the
-        // group an intentional 3+4 (Nick, 30 Nov 2026) - Ottershaw/Glitter/Galeta,
-        // then Kinderzimmer/W3/Moore's/bakery - never an orphan line.
-        const lines = new Map<number, number>();
-        for (const p of m.parts) {
-          const key = [...lines.keys()].find((k) => Math.abs(k - p.top) < 2);
-          lines.set(key ?? p.top, (lines.get(key ?? p.top) ?? 0) + 1);
-        }
-        const counts = [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
-        expect(counts, `${label}: intentional 3+4 wrap, no orphan`).toEqual([3, 4]);
-      }
-    }
-  }
 });
 
 // Design re-review of ca0e1d3 (19 Nov 2026): enlarged text must collapse the

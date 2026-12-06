@@ -13,7 +13,7 @@ for(const path of ['/events/christmas-fayre-2026/'])for(const scale of [1,2])tes
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
 test('Glitter Tree is still credited on the Supporters page',async({page})=>{
- await page.goto('/christmas-fayre-supporters/');
+ await page.goto('/events/christmas-fayre-2026/');
  await expect(page.getByRole('link',{name:/Glitter Tree/}).first()).toBeVisible();
  expect(await page.evaluate(()=>[...document.querySelectorAll('a[href]')].some(a=>(a as HTMLAnchorElement).href.startsWith('https://theglittertree.com/')))).toBe(true);
 });

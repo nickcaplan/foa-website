@@ -23,7 +23,6 @@ const menuEvents = ["christmas-fayre-2026"].flatMap((id) => {
   if (!event?.path) throw new Error(`Menu event is missing its routes: ${id}`);
   return [
     { href: event.path, label: event.title },
-    { href: "/christmas-fayre-supporters/", label: "Fayre Supporters" },
   ];
 });
 // Get Involved leaves the phone menu only (Nick, 19 Nov 2026): the Christmas Fayre
@@ -76,7 +75,7 @@ const isCurrent = (href: string) =>
     <nav aria-label="Mobile navigation">
       {mobile.map((item) => <>
         <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}><span class="cta-label"><span>{item.label.slice(0,-1)}<span class="cta-tail">{item.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>
-        {item.href === menuEvents[0].href && <div class="mobile-menu-events" role="group" aria-label="Christmas Fayre pages">
+        {item.href === menuEvents[0].href && menuSubEvents.length > 0 && <div class="mobile-menu-events" role="group" aria-label="Christmas Fayre pages">
           {menuSubEvents.map((event) => <a href={withBase(event.href)} aria-current={isCurrent(event.href) ? "page" : undefined}><span class="cta-label"><span>{event.label.slice(0,-1)}<span class="cta-tail">{event.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>)}
         </div>}
       </>)}

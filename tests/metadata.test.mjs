@@ -13,6 +13,7 @@ const excluded = new Set([
   "/fireworks-volunteering/", // redirect checked separately
   "/christmas-fayre-art-competition/", // redirect checked separately
   "/christmas-fayre-volunteering/", // redirect checked separately
+  "/christmas-fayre-supporters/", // redirect checked separately
   "/playground.html", // hidden, noindex contact prototype; checked separately below
   "/404.html", // error page, not a sitemap entry; checked separately below
 ]);
@@ -203,6 +204,12 @@ test("the retired Christmas volunteering page redirects to the Christmas Fayre p
   assert.ok(html.includes(`url=${basePath}/events/christmas-fayre-2026/`));
   assert.doesNotMatch(html, /application\/ld\+json/);
   assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-volunteering"));
+
+  const supportersHtml = await read(htmlFor("/christmas-fayre-supporters/"));
+  assert.match(supportersHtml, /http-equiv="refresh"/);
+  assert.ok(supportersHtml.includes(`url=${basePath}/events/christmas-fayre-2026/`));
+  assert.doesNotMatch(supportersHtml, /application\/ld\+json/);
+  assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-supporters"));
 });
 
 test("non-event pages keep their configured metadata without a sale date", async () => {

@@ -51,6 +51,11 @@ test("the retired Art Competition URL redirects to the Christmas Fayre page", as
   for (const route of ["/christmas-fayre-art-competition", "/christmas-fayre-art-competition/", "/christmas-fayre-art-competition/index.html"]) assert.ok(rules.includes(`${route} /events/christmas-fayre-2026/ 301!`), route);
 });
 
+test("the retired Fayre Supporters URL redirects to the Christmas Fayre page", async () => {
+  const rules = await readFile(path.join(dist, "_redirects"), "utf8");
+  for (const route of ["/christmas-fayre-supporters", "/christmas-fayre-supporters/", "/christmas-fayre-supporters/index.html"]) assert.ok(rules.includes(`${route} /events/christmas-fayre-2026/ 301!`), route);
+});
+
 test("the four changed pages use compact purpose-made social cards", async () => {
   const cards={"":"home","whats-on":"whats-on","events/christmas-fayre-2026":"christmas-fayre"};
   for(const [route,name] of Object.entries(cards)) {
@@ -163,7 +168,7 @@ test("navigation exposes the menu on Home and both menus on interior pages", asy
       const destinations = [...nav.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
       const expected = ["/", "/newsletter/", "/whats-on/", "/fundraising/", "/get-involved/", "/uniform/"];
       if (label === "Mobile navigation") {
-        expected.splice(3, 0, "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/");
+        expected.splice(3, 0, "/events/christmas-fayre-2026/");
         expected.splice(expected.indexOf("/get-involved/"), 1);
         expected.push("/contact/");
       }
@@ -294,22 +299,35 @@ test("the homepage thanks the community after the Fayre without reviving the old
     assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
   }
   assert.ok(!hero.includes("giardina"), "the thanks hero omits Giardina");
-  const photos = [...hero.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
+  const polaroids = hero.match(/<ul class="thanks-hero__photos"[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const photos = [...polaroids.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
   assert.equal(photos.length, 4);
   for (const tag of photos) {
     assert.match(tag, /\swidth="720"/);
     assert.match(tag, /\sheight="900"/);
     assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
   }
+  // The swipeable strip (Nick, 6 Dec 2026): only photos that are not already
+  // in the polaroids - no photo appears twice on the homepage at any width.
+  const strip = hero.match(/<ul class="thanks-hero__strip"[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const stripImgs = [...strip.matchAll(/<img\b/g)];
+  assert.equal(stripImgs.length, 2, "the strip shows the two photos not in the polaroids");
+  for (const tag of [...strip.matchAll(/<img[^>]*>/g)].map((m) => m[0])) {
+    assert.match(tag, /\salt="[^"]{20,}"/, "each strip photo has descriptive alt text");
+  }
+  const polaroidSrcs = new Set([...polaroids.matchAll(/\ssrc="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of strip.matchAll(/<img[^>]*\ssrc="([^"]+)"[^>]*>/g)) {
+    assert.ok(!polaroidSrcs.has(m[1]), `strip photo ${m[1]} is not repeated from the polaroids`);
+  }
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });
 
-test("the homepage thanks hero and the Supporters page thank the same supporters", async () => {
+test("the homepage thanks hero and the Fayre page thank the same supporters", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
-  const supportersPage = await readFile(path.join(dist, "christmas-fayre-supporters", "index.html"), "utf8");
+  const fayrePage = await readFile(path.join(dist, "events", "christmas-fayre-2026", "index.html"), "utf8");
   for (const supporter of supporters) {
     if (supporter.id !== "giardina") assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
-    assert.ok(supportersPage.includes(supporter.logo.src), `Supporters page shows ${supporter.id}`);
+    assert.ok(fayrePage.includes(supporter.logo.src), `Fayre page shows ${supporter.id}`);
   }
 });
 
@@ -470,7 +488,9 @@ test("the Christmas Fayre page shows the date, place and lead from the event rec
   assert.doesNotMatch(html, /<iframe|Design preview only|Compare sign-up/);
   assert.doesNotMatch(html, /name="robots" content="noindex/);
 
-  assert.doesNotMatch(html, /With thanks to/);
+  // The supporters section merged into this page (6 Dec 2026); its thanks
+  // heading must still appear exactly once, not be repeated.
+  assert.equal([...html.matchAll(/With thanks to/g)].length, 1);
 });
 
 test("retired volunteering redirects rather than serving booking roles", async () => {

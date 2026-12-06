@@ -6,7 +6,7 @@ for (const [width, scale] of [[320, 1], [320, 2], [390, 2]] as const) {
   test(`supporter card copy stays inside its card at ${width}px, ${scale * 100}% text`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
-    await page.goto("/christmas-fayre-supporters/");
+    await page.goto("/events/christmas-fayre-2026/");
     if (scale === 2) await page.addStyleTag({ content: "html{font-size:200%!important}" });
     const bad = await page.evaluate(() =>
       [...document.querySelectorAll("#supporter-gingerbread")].map((h) => h.closest(".supporter-card")!).flatMap((card) => {

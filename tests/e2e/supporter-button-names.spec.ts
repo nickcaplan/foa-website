@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const route = "/christmas-fayre-supporters/";
+const route = "/events/christmas-fayre-2026/";
 
 // Supporter website buttons name the business ("Visit Galeta"), never a
 // generic "Visit their website" or "Visit the farm's website".

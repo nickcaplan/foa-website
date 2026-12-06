@@ -9,6 +9,7 @@ export default defineConfig({
     "/events/fireworks-2026/": { destination: process.env.BASE_PATH || "/", status: 301 },
     "/fireworks-volunteering/": { destination: process.env.BASE_PATH || "/", status: 301 },
     "/christmas-fayre-volunteering/": { destination: `${(process.env.BASE_PATH || "/").replace(/\/?$/, "/")}events/christmas-fayre-2026/`, status: 301 },
+    "/christmas-fayre-supporters/": { destination: `${(process.env.BASE_PATH || "/").replace(/\/?$/, "/")}events/christmas-fayre-2026/`, status: 301 },
     "/christmas-fayre-art-competition/": { destination: `${(process.env.BASE_PATH || "/").replace(/\/?$/, "/")}events/christmas-fayre-2026/`, status: 301 },
   },
   site: process.env.SITE_URL || "https://www.thefriendsofashley.org",
