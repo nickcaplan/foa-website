@@ -15,20 +15,12 @@ const externalIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" hei
 const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
 const entry = await getEntry("events", "christmas-fayre-2026");
-if (!entry?.data.helpAreas || !entry.data.contactEmail) throw new Error("Christmas Fayre content is missing");
+if (!entry?.data.contactEmail) throw new Error("Christmas Fayre content is missing");
 const event = entry.data;
-const helpAreas = event.helpAreas!;
 if (!event.lead) throw new Error("Christmas Fayre leads are missing");
 const leads = event.lead.split(/ and (?=[^()]*\()/).map((lead) => lead.replace(/\s*\([^)]*\)/g, "").trim());
 const email = event.contactEmail!;
-// Every time on the day comes from the newsletter; the opening and closing rows come from the event's own start and end.
-const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/London" });
-const timeline = [
-  { time: event.start, label: "Fayre opens", detail: "Entry £2 per adult, under 12s go free. Tickets on the door, card only." },
-  ...(event.schedule ?? []),
-  ...(event.end ? [{ time: event.end, label: "Fayre closes" }] : []),
-];
-const mailto = `mailto:${email}?subject=${encodeURIComponent("Helping at the Christmas Fayre")}`;
+const mailto = `mailto:${email}?subject=${encodeURIComponent("Christmas Fayre")}`;
 
 const eventJsonLd = {
   "@context": "https://schema.org",
@@ -43,7 +35,7 @@ const eventJsonLd = {
   organizer: { "@type": "Organization", name: "The Friends of Ashley", url: new URL(withBase("/"), Astro.site).href },
 };
 ---
-<BaseLayout socialTitle="Christmas Fayre | Saturday 5 December 2026 | Ashley School" socialDescription="Step into Narnia at Ashley School, Saturday 5 December, 12:00 - 15:00. Games, crafts, food and festive fun. Entry \u00a32; under 12s free." image="/social/christmas-fayre-2026-v1.jpg" imageAlt="Christmas Fayre, Saturday 5 December 2026, 12:00 - 15:00 at Ashley School, with the Narnia-inspired woodland artwork." imageWidth={1200} imageHeight={630} title={event.title} description="Help at the Ashley Christmas Fayre: join a slot with your friends, no experience needed." headerLogo="/brand/foa-logo-christmas-ivory.svg" footerLogo="/brand/foa-logo-christmas-ivory.svg" bodyClass="xmas-theme narnia-event" preloadImage="/brand/narnia-hero-landscape.avif">
+<BaseLayout socialTitle="Christmas Fayre | Saturday 5 December 2026 | Ashley School" socialDescription="A look back at the Ashley Christmas Fayre, Saturday 5 December 2026. Games, crafts, food and festive fun - thank you to everyone who came." image="/social/christmas-fayre-2026-v1.jpg" imageAlt="Christmas Fayre, Saturday 5 December 2026, 12:00 - 15:00 at Ashley School, with the Narnia-inspired woodland artwork." imageWidth={1200} imageHeight={630} title={event.title} description="A look back at the Ashley Christmas Fayre: thank you to everyone who came." headerLogo="/brand/foa-logo-christmas-ivory.svg" footerLogo="/brand/foa-logo-christmas-ivory.svg" bodyClass="xmas-theme narnia-event" preloadImage="/brand/narnia-hero-landscape.avif">
   <script type="application/ld+json" set:html={JSON.stringify(eventJsonLd)} />
   <HomepageMobileIdentity label="The Friends of Ashley" logo="/brand/foa-logo-christmas-ivory.svg" />
   <div class="xmas-stage">
@@ -55,20 +47,6 @@ const eventJsonLd = {
 
     <div class="site-width xmas-upcoming"><div class="xmas-upcoming__grid">
 
-    <section class="xmas-section xmas-timeline" aria-labelledby="xmas-timeline-title">
-      <div>
-        <h2 id="xmas-timeline-title">On the day</h2>
-        <ol class="schedule">
-          {timeline.map((item) => (
-            <li>
-              <time datetime={item.time.toISOString()}>{clock.format(item.time)}{"end" in item && item.end ? `\u00a0- ${clock.format(item.end)}` : ""}</time>
-              <span><strong>{item.label}</strong>{item.detail && <p>{item.detail}</p>}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
     <section class="xmas-section fayre-day-info" aria-labelledby="xmas-attractions-title">
       <div>
         <h2 id="xmas-attractions-title">Magical attractions and activities</h2>
@@ -76,10 +54,10 @@ const eventJsonLd = {
           <li><strong>Aslan’s Play Glade:</strong> fun and festive games.</li>
           <li><strong>The Beaver’s Lodge Craft Workshop.</strong></li>
           <li><strong>The Ice &amp; Sparkle Glitter Studio.</strong></li>
-          <li><strong>The Narnia Trail:</strong> follow the clues around the magical winter trail and claim your reward.</li>
+          <li><strong>The Narnia Trail:</strong> clues around the magical winter trail, with a reward at the end.</li>
           <li><strong>The Gift Room and Tombolas.</strong></li>
           <li><strong>The Ashley Art Gallery.</strong></li>
-          <li><strong>Photo Booth:</strong> capture a Narnia memory to remember the day.</li>
+          <li><strong>Photo Booth:</strong> a Narnia memory to remember the day.</li>
         </ul>
         <ul class="fayre-day-photos">
           <li><figure>
@@ -97,8 +75,7 @@ const eventJsonLd = {
     <section class="xmas-section fayre-day-info" aria-labelledby="xmas-food-title">
       <div>
         <h2 id="xmas-food-title">Food and drink</h2>
-        <p class="xmas-section__lead">Burgers and hot dogs at The Winter Feast BBQ, mulled wine and fizz at Cair Paravel Bar, or tea, coffee, hot chocolate and cakes at Mr Tumnus’ Café.</p>
-        <p class="xmas-section__lead"><strong>50p off hot drinks when you bring your own reusable coffee cup.</strong></p>
+        <p class="xmas-section__lead">Burgers and hot dogs at The Winter Feast BBQ, mulled wine and fizz at Cair Paravel Bar, and tea, coffee, hot chocolate and cakes at Mr Tumnus’ Café.</p>
       </div>
     </section>
 
@@ -117,15 +94,6 @@ const eventJsonLd = {
 
 
 
-    <section class="xmas-section xmas-help-section" aria-labelledby="xmas-areas-title">
-      <div>
-        <h2 id="xmas-areas-title">Where we need friendly faces</h2>
-        <div class="xmas-help-layout"><div class="xmas-help-copy">
-        <p class="xmas-section__lead">Instead of assigning stalls to year groups, anyone across the school can join in anywhere. Sign up for a slot alongside your friends and help with whatever you’re best at. Join the helpers at these activities (pairs welcome!):</p>
-        <p class="xmas-section__lead xmas-help-roles" data-fayre-help-roles>{helpAreas.map(area => area.name).join('; ')}.</p>
-        </div></div>
-      </div>
-    </section>
     </div></div>
 
     <div class="site-width fayre-supporters" id="fayre-supporters">
@@ -252,7 +220,7 @@ const eventJsonLd = {
             <h2 id="xmas-contact-title">Get in touch</h2>
             <p class="xmas-contact__leads"><strong>Led by</strong> {leads.map((lead)=><span class="xmas-contact__lead-person">{lead}{" "}</span>)}</p>
             </div>
-            <p>Email the Christmas Fayre team or chat with the team in the playground if you have any questions about helping.</p>
+            <p>Email the Christmas Fayre team if you have any questions.</p>
             <p class="xmas-actions"><a class="button button--amber button--large" href={mailto}><span class="cta-label">Email&nbsp;<span class="cta-tail">us<span class="cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span></span></span></a></p>
           </div>
           <ChristmasTrees />
@@ -313,18 +281,6 @@ const eventJsonLd = {
   </script>
  <FayrePageStyles />
 <style is:global>
-/* "On the day" timeline: the Fireworks schedule markup in the Fayre theme. */
-.narnia-event .xmas-timeline .schedule{margin:.8rem 0 0;padding:0;list-style:none;max-width:48rem}
-.narnia-event .xmas-timeline .schedule li{--tl-x:calc(10rem + .9rem);position:relative;display:grid;grid-template-columns:10rem minmax(0,1fr);align-items:baseline;gap:.25rem 1.8rem;padding:0 0 1.6rem;border:0}
-.narnia-event .xmas-timeline .schedule li:last-child{padding-bottom:0;border:0}
-.narnia-event .xmas-timeline .schedule li::before{content:"";position:absolute;left:calc(var(--tl-x) - 1px);top:calc(.78rem + 7px);bottom:calc(7px - .78rem);width:2px;background:var(--xm-gold-dim)}
-.narnia-event .xmas-timeline .schedule li:last-child::before{display:none}
-.narnia-event .xmas-timeline .schedule li::after{content:"";position:absolute;left:calc(var(--tl-x) - 7px);top:calc(.78rem - 7px);width:14px;height:14px;box-sizing:border-box;border:2px solid var(--xm-gold);border-radius:50%}
-.narnia-event .xmas-timeline .schedule li:first-child::after,.narnia-event .xmas-timeline .schedule li:last-child::after{background:var(--xm-gold)}
-.narnia-event .xmas-timeline .schedule time{text-align:right;padding-right:.45rem;color:var(--xm-gold-light);font-family:var(--font-display);font-size:1.3rem;font-weight:600;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
-.narnia-event .xmas-timeline .schedule li>span{padding-left:.45rem}
-.narnia-event .xmas-timeline .schedule strong{display:block;color:var(--xm-cream);font-size:1.05rem;line-height:1.35}
-.narnia-event .xmas-timeline .schedule p{margin:.15rem 0 0;color:var(--xm-cream);opacity:.85;line-height:1.5}
 /* Day-of information: attractions, food, map. */
 .narnia-event .fayre-day-info__list{margin:.8rem 0 0;padding:0;list-style:none;max-width:48rem;font-size:clamp(1rem,3.4vw,1.15rem);line-height:1.6}
 .narnia-event .fayre-day-info__list li{margin:0 0 .5rem}
@@ -333,10 +289,7 @@ const eventJsonLd = {
 .narnia-event .fayre-map{margin:1rem 0 0;max-width:48rem}
 .narnia-event .fayre-map a{display:block;border:1px solid var(--xm-gold-dim);border-radius:.5rem;overflow:hidden;line-height:0}
 .narnia-event .fayre-map img{display:block;width:100%;height:auto}
-/* Narrow rows: the line moves to the left edge and the time sits above the label. */
-@container(max-width:30em){.narnia-event .xmas-timeline .schedule li{--tl-x:7px;grid-template-columns:minmax(0,1fr);padding-left:22px}.narnia-event .xmas-timeline .schedule time{text-align:left;white-space:normal;padding-right:0}.narnia-event .xmas-timeline .schedule li>span{padding-left:0}.narnia-event .xmas-timeline .schedule strong{font-size:1rem}}
 </style>
-</BaseLayout>
 
 <style is:global>
 .narnia-event .xmas-stage .site-width{width:min(calc(100% - 2rem),var(--max-width))}@media(min-width:64rem){.narnia-event .xmas-stage .site-width{width:min(calc(100% - 3rem),var(--max-width))}}.narnia-event .narnia-landscape{max-width:none}.narnia-event-details{max-width:52rem;margin:2rem auto 0;text-align:center}
@@ -401,10 +354,6 @@ const eventJsonLd = {
 </style>
 
 <style is:global>
-.narnia-event .xmas-help-roles{max-width:none;margin-top:.75rem;line-height:1.65;text-wrap:pretty}
-</style>
-
-<style is:global>
 .narnia-event .xmas-stage .xmas-narrow{max-width:none}
 </style>
 
@@ -437,18 +386,9 @@ const eventJsonLd = {
 
 <style is:global>
 .narnia-event .xmas-upcoming,.narnia-event .xmas-section>.site-width{container-type:inline-size}
-.narnia-event .xmas-help-layout{display:block}.narnia-event .xmas-help-section>div{max-width:48rem}.narnia-event .xmas-help-copy{max-width:none}
-.narnia-event .xmas-help-layout .xmas-notes{margin-top:0}
-.narnia-event .xmas-help-copy .xmas-section__lead:first-child{margin-top:.8rem}
 .narnia-event .xmas-contact__copy{max-width:72ch}
 @container(min-width:56em){
  .narnia-event .xmas-art-cta{margin:0!important}
- .narnia-event .xmas-help-layout .xmas-notes{padding-top:.8rem;border-top:0}
-}
-</style>
-
-<style is:global>
-@container(min-width:56em){
 }
 </style>
 
@@ -463,7 +403,6 @@ const eventJsonLd = {
 .narnia-event .xmas-stage .narnia-landscape__footer{justify-content:flex-start;padding-inline:1.5rem}
 .narnia-event .xmas-stage .narnia-landscape__footer .sponsor-ribbon img{margin-inline:0}
 .narnia-event .xmas-stage .xmas-section__lead{max-width:48rem}
-.narnia-event .xmas-stage .xmas-help-roles{max-width:48rem}
 .narnia-event .xmas-stage .xmas-points,.narnia-event .xmas-contact__copy p{text-align:left}
 .narnia-event .xmas-stage .xmas-art-cta .button{width:100%;max-width:none;text-align:left;justify-content:flex-start}
 .narnia-event .xmas-stage .xmas-art-cta{width:100%;max-width:none}
@@ -563,3 +502,5 @@ const eventJsonLd = {
 <style is:global>
 .narnia-event .xmas-contact a[href^="mailto:"] .cta-icon svg{width:1.3rem!important;height:1.3rem!important}
 </style>
+
+</BaseLayout>

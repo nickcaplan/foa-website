@@ -23,7 +23,7 @@ test.describe("Add to calendar", () => {
 
   test("the Christmas Fayre page hides calendar choices but preserves event data and its ICS", async ({ page }) => {
     await page.goto("/events/christmas-fayre-2026/");
-    await expect(page.locator(".narnia-landscape__date")).toContainText("12:00 - 15:00");
+    await expect(page.locator(".narnia-landscape__date")).toContainText("Saturday 5th December");
     const eventData = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
     expect(eventData.startDate).toBe("2026-12-05T12:00:00.000Z");
     expect(eventData.endDate).toBe("2026-12-05T15:00:00.000Z");

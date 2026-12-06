@@ -5,7 +5,8 @@ for(const width of [320,390,768,1024,1440])test(`Fayre retains facts and no over
  await expect(page.getByRole('heading',{level:1,name:'Christmas Fayre'})).toBeVisible();
  await expect(page.locator('.xmas-area')).toHaveCount(0);
  await expect(page.locator('.narnia-landscape__date')).toContainText('Saturday 5th December');
- await expect(page.locator('.narnia-landscape__time')).toHaveText('12:00 - 15:00');
+ await expect(page.locator('.narnia-landscape__time')).toHaveCount(0);
+ await expect(page.locator('.narnia-landscape__thanks')).toContainText('Thank you');
  await expect(page.locator('.xmas-contact__leads')).toContainText('Rachel Briscoe');
  await expect(page.locator('.xmas-contact__leads')).toContainText('Sophie Glass');
  await expect(page.locator('.narnia-landscape__footer img')).toBeVisible();

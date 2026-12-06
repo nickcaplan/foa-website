@@ -9,8 +9,9 @@ for (const route of ['fayre']) {
         await page.evaluate(scale=>{document.documentElement.style.fontSize=`${16 * scale}px`;},scale);
         const hero=page.locator('.narnia-landscape');
         await expect(hero.getByRole('heading',{level:1})).toHaveText('Christmas Fayre');
-        await expect(hero.locator('.narnia-landscape__date')).toContainText('12:00 - 15:00');
-        await expect(hero.locator('.narnia-landscape__time')).toHaveCSS('white-space','nowrap');
+        await expect(hero.locator('.narnia-landscape__date')).toContainText('Saturday 5th December');
+        await expect(hero.locator('.narnia-landscape__time')).toHaveCount(0);
+        await expect(hero.locator('.narnia-landscape__thanks')).toBeVisible();
         const measurements=await hero.evaluate(node=>{
           const heading=node.querySelector('h1')!;
           const copy=node.querySelector('.narnia-landscape__copy')!;

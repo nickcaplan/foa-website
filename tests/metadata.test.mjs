@@ -180,7 +180,7 @@ test("every dedicated event page includes its UK date in sharing metadata", asyn
     const pageTitle = event.path === "/events/fireworks-2026/" ? `${event.title} has finished` : event.title;
     if(event.path === "/events/christmas-fayre-2026/") assert.equal(title,"Christmas Fayre | Saturday 5 December 2026 | Ashley School");
     else assert.equal(title, `${pageTitle} - ${expectedDate} | The Friends of Ashley`, event.path);
-    if(event.path === "/events/christmas-fayre-2026/") assert.ok(description.includes("Saturday 5 December, 12:00 - 15:00"));
+    if(event.path === "/events/christmas-fayre-2026/") assert.ok(description.includes("Saturday 5 December 2026") && description.includes("look back"));
     else assert.ok(description.startsWith(`${expectedDate}. `), event.path);
     assert.equal(metaContent(html, "name", "description"), description, event.path);
     assert.equal(metaContent(html, "name", "twitter:title"), title, event.path);
