@@ -281,11 +281,13 @@ test("the homepage thanks the community after the Fayre without reviving the old
   const hero = homepage.match(/<section class="thanks-hero"([\s\S]*?)<div class="quick-list/)?.[1];
   assert.ok(hero);
   assert.match(hero, /alt="Martin Flashman and Co"/);
-  // Nick, 6 Dec 2026 (21:56): the homepage hero shows all eight supporters.
-  for (const supporter of supporters) {
+  // Nick, 6 Dec 2026 (22:24): the homepage hero shows seven supporters; the
+  // Giardina monogram stays off the strip.
+  for (const supporter of supporters.filter((entry) => entry.id !== "giardina")) {
     assert.ok(hero.includes(supporter.logo.src), `the thanks hero shows ${supporter.id}`);
     assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
   }
+  assert.ok(!hero.includes("giardina-monogram"), "the thanks hero omits the Giardina monogram");
   const polaroids = hero.match(/<ul class="thanks-hero__photos"[\s\S]*?<\/ul>/)?.[0] ?? "";
   const photos = [...polaroids.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
   // Six approved photos, no repeats (Nick, 6 Dec 2026): one even desktop grid
@@ -304,9 +306,11 @@ test("the homepage thanks the community after the Fayre without reviving the old
 
 test("the homepage thanks hero names every supporter after the Fayre page retired", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
-  for (const supporter of supporters) {
+  // Nick, 6 Dec 2026 (22:24): the Giardina monogram stays off the strip.
+  for (const supporter of supporters.filter((entry) => entry.id !== "giardina")) {
     assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
   }
+  assert.ok(!homepage.includes("giardina-monogram.svg"), "homepage omits the Giardina monogram");
 });
 
 

@@ -71,7 +71,7 @@ test("supporter strip logos never paint as empty boxes", async () => {
     assert.match(tag, /height="\d+"/, `logo declares height: ${tag.slice(0, 80)}`);
     assert.match(tag, /decoding="async"/, "lazy logos decode off the main thread");
   }
-  assert.equal(cards.length, 9, "ribbon plus eight supporter logos are accounted for");
+  assert.equal(cards.length, 8, "ribbon plus seven supporter logos are accounted for");
 });
 
 test("the hero artwork is preloaded on the Christmas hero pages", async () => {
