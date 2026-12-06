@@ -307,12 +307,17 @@ test("the homepage thanks the community after the Fayre without reviving the old
     assert.match(tag, /\sheight="900"/);
     assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
   }
-  // The swipeable strip (Nick, 6 Dec 2026): the four approved day photos.
+  // The swipeable strip (Nick, 6 Dec 2026): only photos that are not already
+  // in the polaroids - no photo appears twice on the homepage at any width.
   const strip = hero.match(/<ul class="thanks-hero__strip"[\s\S]*?<\/ul>/)?.[0] ?? "";
   const stripImgs = [...strip.matchAll(/<img\b/g)];
-  assert.equal(stripImgs.length, 4, "the strip shows the four approved photos");
+  assert.equal(stripImgs.length, 2, "the strip shows the two photos not in the polaroids");
   for (const tag of [...strip.matchAll(/<img[^>]*>/g)].map((m) => m[0])) {
     assert.match(tag, /\salt="[^"]{20,}"/, "each strip photo has descriptive alt text");
+  }
+  const polaroidSrcs = new Set([...polaroids.matchAll(/\ssrc="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of strip.matchAll(/<img[^>]*\ssrc="([^"]+)"[^>]*>/g)) {
+    assert.ok(!polaroidSrcs.has(m[1]), `strip photo ${m[1]} is not repeated from the polaroids`);
   }
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });

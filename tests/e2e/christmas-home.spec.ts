@@ -14,11 +14,19 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(photos).toHaveCount(4);
  for(const img of await photos.all()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}
  const strip=hero.locator('.thanks-hero__strip');
- const stripImgs=strip.locator('img');
- await expect(stripImgs).toHaveCount(4);
- for(const img of await stripImgs.all()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}
- const stripGeom=await strip.evaluate(el=>({sw:el.scrollWidth,cw:el.clientWidth}));
- if(width<=768)expect(stripGeom.sw).toBeGreaterThan(stripGeom.cw);
+ if(width<768){
+  // Nick, 6 Dec 2026: at most two photo rows on the mobile homepage - the
+  // strip hides below 768px, leaving the two polaroid rows.
+  await expect(strip).toBeHidden();
+ }else{
+  await expect(strip).toBeVisible();
+  // Nick, 6 Dec 2026: no photo repeats on the homepage, so the strip carries
+  // only the two photos that are not in the polaroids. Two fit on screen, so
+  // the strip no longer needs to scroll.
+  const stripImgs=strip.locator('img');
+  await expect(stripImgs).toHaveCount(2);
+  for(const img of await stripImgs.all()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}
+ }
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
  // The strip scrolls horizontally by design: its off-screen items measure
  // past the hero frame, so containment is judged on the strip's own frame and
