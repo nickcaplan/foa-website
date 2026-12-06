@@ -4,19 +4,13 @@ import test from "node:test";
 
 const load = () => readFile(new URL("../dist/events/christmas-fayre-2026/index.html", import.meta.url), "utf8");
 
-test("the Fayre page carries attractions, food and the map in order", async () => {
+test("the Fayre page carries the attractions section and there is no how-to-pay section", async () => {
   const html = await load();
-  const at = (id) => html.indexOf(`id="${id}"`);
-  const ids = ["xmas-attractions-title", "xmas-food-title", "xmas-map-title"];
-  const pos = ids.map(at);
-  assert.ok(pos.every((p) => p > 0), "all sections are present");
-  assert.deepEqual([...pos].sort((a, b) => a - b), pos, "sections are in order");
+  assert.ok(html.includes('id="xmas-attractions-title"'), "attractions section is present");
+  assert.doesNotMatch(html, /xmas-pay-title|fayre-pay|How to pay/);
 });
 
-test("the food copy spells fizz correctly and there is no how-to-pay section", async () => {
+test("the food and map sections are retired from the post-event page", async () => {
   const html = await load();
-  assert.match(html, /mulled wine and fizz/);
-  assert.doesNotMatch(html, /andfizz/);
-  assert.match(html, /fayre-map-2026\.webp/);
-  assert.doesNotMatch(html, /xmas-pay-title|fayre-pay|How to pay/);
+  assert.doesNotMatch(html, /xmas-food-title|xmas-map-title|fayre-map-2026\.webp/);
 });

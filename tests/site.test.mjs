@@ -134,8 +134,8 @@ test("Reps Hub shareable messages follow build-time expiry and preserve active l
     }
     if (index === 2) { assert.ok(card.includes("weather permitting")); for (const date of [uniform.start, uniform.end].filter(Boolean)) assert.ok(card.includes(`datetime="${new Date(date).toISOString()}"`)); }
     if (index === 3) {
-      assert.ok(card.includes("rather than stalls being assigned to year groups"));
-      assert.ok(card.includes("No experience needed"));
+      assert.ok(card.includes("Helpers from across the school cover every area"));
+      assert.doesNotMatch(card, /looking for helpers|No experience needed|assigned to year groups/);
       for (const date of [fayre.start, fayre.end]) assert.ok(card.includes(`datetime="${new Date(date).toISOString()}"`));
     }
   }

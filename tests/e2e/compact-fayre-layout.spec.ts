@@ -7,6 +7,6 @@ for(const width of [320,390,1440])for(const scale of [1,2])test(`compact Fayre l
  await expect(page.getByRole('heading',{name:'Good to know'})).toHaveCount(0);
  const order=await page.locator('.xmas-stage section[aria-labelledby]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-labelledby')));
  await expect(page.locator('.xmas-contact__leads')).toBeVisible();
- expect(order).toEqual(['xmas-title','xmas-attractions-title','xmas-food-title','xmas-map-title','supporter-martin','supporter-kinderzimmer','supporter-ottershaw','supporter-glitter','supporter-galeta','supporter-w3colour','supporter-moores','supporter-giardina','supporter-gingerbread','xmas-contact-title']);
+ expect(order).toEqual(['xmas-title','xmas-attractions-title','supporter-martin','supporter-kinderzimmer','supporter-ottershaw','supporter-glitter','supporter-galeta','supporter-w3colour','supporter-moores','supporter-giardina','supporter-gingerbread','xmas-contact-title']);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(0);
 });

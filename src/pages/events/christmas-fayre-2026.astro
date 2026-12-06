@@ -72,26 +72,6 @@ const eventJsonLd = {
       </div>
     </section>
 
-    <section class="xmas-section fayre-day-info" aria-labelledby="xmas-food-title">
-      <div>
-        <h2 id="xmas-food-title">Food and drink</h2>
-        <p class="xmas-section__lead">Burgers and hot dogs at The Winter Feast BBQ, mulled wine and fizz at Cair Paravel Bar, and tea, coffee, hot chocolate and cakes at Mr Tumnus’ Café.</p>
-      </div>
-    </section>
-
-    <section class="xmas-section fayre-day-info" aria-labelledby="xmas-map-title">
-      <div>
-        <h2 id="xmas-map-title">Fayre map</h2>
-        <p class="xmas-section__lead">Toilets and first aid (St John’s Ambulance) are marked on the map.</p>
-        <figure class="fayre-map">
-          <a href={withBase("/events/fayre-map-2026.webp")} target="_blank" rel="noopener noreferrer">
-            <img src={withBase("/events/fayre-map-2026.webp")} width="1407" height="1989" loading="lazy" decoding="async" alt="Map of the Ashley School Christmas Fayre. The entrance is on the right, next to The Royal Treasury (tokens). The Beaver’s Lodge Workshop, The Ice and Sparkle Studio and Aslan’s Play Glade are in the school building at the top right, with St John’s Ambulance above them. The Gift Room, Mr Tumnus’ Tunes and The Winter Feast BBQ are on the left. Cair Paravel Bar, The Winter Foragers Stall, Crazy Golf and the toilets are in the middle. Mr Tumnus’ Café and the Bottle Tombola are on the lower right. The Photo Booth, Art Gallery and Trail prizes and the Narnia Trail are on the field at the bottom left." />
-            <span class="visually-hidden"> (opens full size in a new tab)</span>
-          </a>
-        </figure>
-      </div>
-    </section>
-
 
 
     </div></div>
@@ -281,14 +261,11 @@ const eventJsonLd = {
   </script>
  <FayrePageStyles />
 <style is:global>
-/* Day-of information: attractions, food, map. */
+/* Day-of information: attractions. */
 .narnia-event .fayre-day-info__list{margin:.8rem 0 0;padding:0;list-style:none;max-width:48rem;font-size:clamp(1rem,3.4vw,1.15rem);line-height:1.6}
 .narnia-event .fayre-day-info__list li{margin:0 0 .5rem}
 .narnia-event .fayre-day-info__list li:last-child{margin-bottom:0}
 .narnia-event .fayre-day-info__list strong{color:var(--xm-gold-light)}
-.narnia-event .fayre-map{margin:1rem 0 0;max-width:48rem}
-.narnia-event .fayre-map a{display:block;border:1px solid var(--xm-gold-dim);border-radius:.5rem;overflow:hidden;line-height:0}
-.narnia-event .fayre-map img{display:block;width:100%;height:auto}
 </style>
 
 <style is:global>
@@ -303,6 +280,9 @@ const eventJsonLd = {
 
 <style is:global>
 .narnia-event .narnia-landscape__copy{min-height:0;padding:2rem 1.5rem;max-width:48rem}
+/* Post-event (6 Dec 2026, Nick): the thank-you hero sizes to its content - the shared
+   23.5rem/480px floors that gave the button-carrying hero room no longer apply. */
+body.narnia-event .narnia-landscape[data-event-page][data-event-page][data-event-page][data-event-page]{min-height:0}
 .narnia-event .narnia-landscape h1{font-size:clamp(2rem,3.5vw,3rem);margin-bottom:.75rem}
 .narnia-event .narnia-landscape h1 .hero-title-line{display:inline}
 .narnia-event .narnia-landscape__date{margin-bottom:.5rem}
