@@ -10,8 +10,8 @@ for(const width of [320,390,768,1024,1440])test(`Fayre retains facts and no over
  await expect(page.locator('.xmas-contact__leads')).toContainText('Rachel Briscoe');
  await expect(page.locator('.xmas-contact__leads')).toContainText('Sophie Glass');
  await expect(page.locator('.narnia-landscape__footer .sponsor-ribbon img')).toBeVisible();
- await expect(page.locator('.narnia-landscape__sponsor-strip img')).toHaveCount(8);
- for(const img of await page.locator('.narnia-landscape__sponsor-strip img').all())await expect(img).toBeVisible();
+ await expect(page.locator('.sponsor-strip img')).toHaveCount(8);
+ for(const img of await page.locator('.sponsor-strip img').all())await expect(img).toBeVisible();
  await expect(page.locator('.add-calendar')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBe(0);
 });
