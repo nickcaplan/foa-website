@@ -61,7 +61,7 @@ test("painted logo containers stay unpainted until their image lands", async () 
 
 test("supporter card logos never paint as empty boxes", async () => {
   const html = await read("events/christmas-fayre-2026/index.html");
-  const section = html.split('id="fayre-supporters"')[1]?.split('<div class="site-width xmas-followup')[0];
+  const section = html.split('id="fayre-supporters"')[1]?.split("</main>")[0];
   assert.ok(section, "supporters section found on the event page");
   const cards = [...section.matchAll(/<img\b[^>]*loading="lazy"[^>]*>/g)].map((m) => m[0]);
   // Lead well plus the eight card logos.

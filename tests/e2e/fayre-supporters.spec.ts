@@ -625,9 +625,11 @@ test("supporter card copy and CTA use the full card width on narrow layouts", as
 // last content and the footer (measured on the Fayre, Volunteering and Art
 // Competition pages at 390 and 1440); the supporters page now matches that
 // rhythm. Fails if the page's bottom padding is removed or shrinks.
-test("the last supporter card keeps the sibling 2.5rem gap above the contact block", async ({
+test("the last supporter card keeps the sibling 2.5rem gap above the footer", async ({
   page,
 }) => {
+  // Nick, 6 Dec 2026: the contact block is removed; the supporters row is now
+  // the last content, and it keeps the same 2.5rem rhythm above the footer.
   for (const width of [320, 390, 1440]) {
     for (const scale of [1, 2]) {
       await page.setViewportSize({ width, height: 900 });
@@ -637,21 +639,21 @@ test("the last supporter card keeps the sibling 2.5rem gap above the contact blo
           () => (document.documentElement.style.fontSize = "32px"),
         );
       const gap = await page.evaluate(() => {
-        const followup = document
-          .querySelector(".xmas-followup")!
+        const footer = document
+          .querySelector("footer")!
           .getBoundingClientRect();
         const row = document
           .querySelector(".fayre-supporters__row")!
           .getBoundingClientRect();
-        return followup.top - row.bottom;
+        return footer.top - row.bottom;
       });
       expect(
         gap,
-        `${width}px ${scale * 100}%: gap above the contact block`,
+        `${width}px ${scale * 100}%: gap above the footer`,
       ).toBeGreaterThanOrEqual(40 * scale - 2);
       expect(
         gap,
-        `${width}px ${scale * 100}%: gap above the contact block`,
+        `${width}px ${scale * 100}%: gap above the footer`,
       ).toBeLessThanOrEqual(40 * scale + 16);
     }
   }

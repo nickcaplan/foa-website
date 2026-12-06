@@ -4,7 +4,6 @@ import HomepageMobileIdentity from "../../components/HomepageMobileIdentity.astr
 import NarniaHero from "../../components/NarniaHero.astro";
 import { getEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import ChristmasTrees from "../../components/ChristmasTrees.astro";
 import SupporterLogoTile from "../../components/SupporterLogoTile.astro";
 import "../../styles/christmas.css";
 import "../../styles/fayre-supporters.css";
@@ -15,12 +14,8 @@ const externalIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" hei
 const copyIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
 const entry = await getEntry("events", "christmas-fayre-2026");
-if (!entry?.data.contactEmail) throw new Error("Christmas Fayre content is missing");
+if (!entry) throw new Error("Christmas Fayre content is missing");
 const event = entry.data;
-if (!event.lead) throw new Error("Christmas Fayre leads are missing");
-const leads = event.lead.split(/ and (?=[^()]*\()/).map((lead) => lead.replace(/\s*\([^)]*\)/g, "").trim());
-const email = event.contactEmail!;
-const mailto = `mailto:${email}?subject=${encodeURIComponent("Christmas Fayre")}`;
 
 const eventJsonLd = {
   "@context": "https://schema.org",
@@ -44,37 +39,6 @@ const eventJsonLd = {
         <NarniaHero event={event} eventPage={true} snowfall={true} />
       </div>
     </section>
-
-    <div class="site-width xmas-upcoming"><div class="xmas-upcoming__grid">
-
-    <section class="xmas-section fayre-day-info" aria-labelledby="xmas-attractions-title">
-      <div>
-        <h2 id="xmas-attractions-title">Magical attractions and activities</h2>
-        <ul class="fayre-day-info__list">
-          <li><strong>Aslan’s Play Glade:</strong> fun and festive games.</li>
-          <li><strong>The Beaver’s Lodge Craft Workshop.</strong></li>
-          <li><strong>The Ice &amp; Sparkle Glitter Studio.</strong></li>
-          <li><strong>The Narnia Trail:</strong> clues around the magical winter trail, with a reward at the end.</li>
-          <li><strong>The Gift Room and Tombolas.</strong></li>
-          <li><strong>The Ashley Art Gallery.</strong></li>
-          <li><strong>Photo Booth:</strong> a Narnia memory to remember the day.</li>
-        </ul>
-        <ul class="fayre-day-photos">
-          <li><figure>
-            <img src={withBase("/events/fayre-craft-table-720.webp")} srcset={`${withBase("/events/fayre-craft-table-400.webp")} 400w, ${withBase("/events/fayre-craft-table-720.webp")} 720w`} sizes="(min-width: 48rem) 22rem, 90vw" width="720" height="405" loading="lazy" decoding="async" alt="A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table." />
-            <figcaption>The Beaver’s Lodge Craft Workshop</figcaption>
-          </figure></li>
-          <li><figure>
-            <img src={withBase("/events/fayre-gift-room-720.webp")} srcset={`${withBase("/events/fayre-gift-room-400.webp")} 400w, ${withBase("/events/fayre-gift-room-720.webp")} 720w`} sizes="(min-width: 48rem) 22rem, 90vw" width="720" height="405" loading="lazy" decoding="async" alt="The Gift Room laid out with presents, wrapping paper and games on classroom tables." />
-            <figcaption>The Gift Room</figcaption>
-          </figure></li>
-        </ul>
-      </div>
-    </section>
-
-
-
-    </div></div>
 
     <div class="site-width fayre-supporters" id="fayre-supporters">
 
@@ -191,24 +155,7 @@ const eventJsonLd = {
 
     </div>
 
-    <div class="site-width xmas-followup">
-    <section class="xmas-section xmas-section--last" aria-labelledby="xmas-contact-title">
-      <div class="xmas-narrow">
-        <div class="xmas-frame xmas-contact">
-          <div class="xmas-contact__copy">
-            <div class="xmas-contact__heading">
-            <h2 id="xmas-contact-title">Get in touch</h2>
-            <p class="xmas-contact__leads"><strong>Led by</strong> {leads.map((lead)=><span class="xmas-contact__lead-person">{lead}{" "}</span>)}</p>
-            </div>
-            <p>Email the Christmas Fayre team if you have any questions.</p>
-            <p class="xmas-actions"><a class="button button--amber button--large" href={mailto}><span class="cta-label">Email&nbsp;<span class="cta-tail">us<span class="cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span></span></span></a></p>
-          </div>
-          <ChristmasTrees />
-        </div>
       </div>
-    </section>
-    </div>
-  </div>
   <EventVisibilityInit />
   <script>
     import { syncEventVisibility } from "../../lib/event-visibility";
@@ -302,10 +249,6 @@ body.narnia-event .narnia-landscape[data-event-page][data-event-page][data-event
 </style>
 
 <style is:global>
-.xmas-stalls-cta,.xmas-art-cta{margin:2rem auto;text-align:center}.xmas-stalls-cta .button,.xmas-art-cta .button{display:inline-flex;align-items:center;justify-content:center;gap:min(1rem,3vw);width:min(100%,22rem);min-height:3.5rem;padding:.8rem min(1.5rem,5vw);background:#742f3c;border:1px solid #c9a65f;color:#fff5e2;font-size:1rem;line-height:1.5}.xmas-stalls-cta .button:focus-visible,.xmas-art-cta .button:focus-visible{outline:3px solid #fff3d5;outline-offset:4px}.xmas-stalls-cta svg,.xmas-art-cta svg{flex:none}.xmas-art-cta .button{white-space:normal;text-align:left}.xmas-art-cta a.button.button{padding:.8rem min(1.5rem,5vw)!important}@media(max-width:47.99rem){main .xmas-art-cta.xmas-art-cta.xmas-art-cta a.button.button.button.button{padding-inline:calc(1.05em + 18px)!important}}.xmas-art-cta a.button .cta-label,.xmas-stalls-cta a.button .cta-label,.xmas-actions a.button--amber .cta-label{display:inline;white-space:normal;min-width:0;overflow-wrap:normal!important;word-break:normal!important}.xmas-contact .xmas-actions a.button--amber{width:min(100%,22rem);justify-content:center}main .xmas-contact .xmas-actions a.button--amber.button--amber:has(.cta-icon){padding-inline:calc(1.3em + 18px)!important}@media(max-width:47.99rem){.xmas-contact{padding-inline:12px!important}}@media(max-width:25.99rem){main .xmas-art-cta.xmas-art-cta .button,main .xmas-stalls-cta.xmas-stalls-cta .button,main .xmas-contact .xmas-actions a.button--amber.button--amber{font-size:min(1.05rem,6vw)!important}}@media(min-width:26rem) and (max-width:27.99rem){main .xmas-art-cta.xmas-art-cta .button,main .xmas-stalls-cta.xmas-stalls-cta .button,main .xmas-contact .xmas-actions a.button--amber.button--amber{font-size:min(1.05rem,6.5vw)!important}}@media(min-width:28rem) and (max-width:39.99rem){main .xmas-art-cta.xmas-art-cta .button{font-size:min(1.05rem,6.5vw)!important}}@media(min-width:48rem) and (max-width:63.99rem){main .xmas-contact .xmas-actions a.button--amber.button--amber{font-size:min(1.05rem,3.4vw)!important}}.xmas-art-cta .cta-tail,.xmas-stalls-cta .cta-tail,.xmas-actions .button--amber .cta-tail{display:inline;white-space:nowrap}.xmas-art-cta .cta-tail svg{display:inline-block;vertical-align:middle;margin-left:.5rem}
-</style>
-
-<style is:global>
 @media(min-width:64rem){.narnia-event .xmas-section__lead{max-width:none}}
 </style>
 
@@ -324,7 +267,6 @@ body.narnia-event .narnia-landscape[data-event-page][data-event-page][data-event
 
 @media(min-width:64rem) and (max-width:79.99rem){.narnia-event .menu-toggle{top:calc(1rem + var(--introduction-logo-size)*.45 - calc(var(--menu-toggle-size) / 2))}}
 </style>
-
 
 <style is:global>
 .fayre-leads{margin:0}.narnia-event .fayre-leads h2{margin:0 0 .75rem;font:700 .85rem/1.4 var(--font-body,system-ui,sans-serif);letter-spacing:.12em;text-transform:uppercase;color:#edcb83;text-align:left}.narnia-event .fayre-leads h2:after{display:none}.fayre-leads__grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
@@ -361,8 +303,6 @@ body.narnia-event .narnia-landscape[data-event-page][data-event-page][data-event
 .narnia-event .xmas-stage .button .cta-label{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .narnia-event .xmas-stage .xmas-stalls-cta .cta-tail{white-space:nowrap}
 </style>
-
-
 
 <style is:global>
 .narnia-event .xmas-upcoming,.narnia-event .xmas-section>.site-width{container-type:inline-size}
@@ -407,10 +347,7 @@ body.narnia-event .narnia-landscape[data-event-page][data-event-page][data-event
 .narnia-event .xmas-stage .narnia-landscape:before{background:#10232ce6}
 }
 </style>
-<style is:global>
-/* Keep the art action in the reading flow, beneath its explanation. */
-.narnia-event .xmas-stage .xmas-art-cta{margin:1.25rem 0 0!important;max-width:40rem}
-</style>
+
 <style is:global>
 /* The poster is a centred invitation; information below stays left-aligned. */
 .narnia-event .xmas-stage .narnia-landscape__copy{text-align:center;align-items:center;margin-inline:auto}
@@ -476,11 +413,6 @@ body.narnia-event .narnia-landscape[data-event-page][data-event-page][data-event
  .narnia-event .xmas-stage .xmas-contact__heading .xmas-contact__leads{position:absolute;top:1.5rem;right:1.5rem;width:23rem;font-size:1.25rem}
  .narnia-event .xmas-stage .xmas-contact__copy>p:not(.xmas-actions){max-width:min(65ch,calc(100cqw - 29rem))}
 }
-</style>
-
-
-<style is:global>
-.narnia-event .xmas-contact a[href^="mailto:"] .cta-icon svg{width:1.3rem!important;height:1.3rem!important}
 </style>
 
 </BaseLayout>

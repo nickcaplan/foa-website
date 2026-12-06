@@ -143,17 +143,22 @@ test("Reps Hub shareable messages follow build-time expiry and preserve active l
   assert.doesNotMatch(html, /class leads for the Christmas Fayre/);
 });
 
-test("Christmas Fayre organisers retain surnames; only the detail panel omits class names", async () => {
+test("Christmas Fayre organisers retain surnames; the event page no longer names them", async () => {
   const christmas = JSON.parse(await readFile(path.resolve("src/content/events/christmas-fayre-2026.json"), "utf8"));
   assert.equal(christmas.lead, "Rachel Briscoe (Squirrel and Otter) and Sophie Glass (Fox)");
   // The Reps Hub drops the Fayre card once the event has finished.
+  // Nick, 6 Dec 2026: Get in touch is removed from the Fayre page, so the
+  // organisers are no longer named there at all.
   const fayreEnd = Date.parse(christmas.archiveFrom || christmas.end || christmas.start);
   for (const route of ["newsletter", "events/christmas-fayre-2026", "get-involved", "reps"]) {
     if (route === "reps" && Date.now() >= fayreEnd) continue;
     const html = await readFile(path.join(dist, route, "index.html"), "utf8");
     for (const lead of christmas.lead.split(/(?<=\)) and /)) {
-      const expected = route === "events/christmas-fayre-2026" ? lead.replace(/\s*\([^)]*\)/g, "") : lead;
-      assert.ok(html.includes(expected), `${route} should include the approved organiser text`);
+      if (route === "events/christmas-fayre-2026") {
+        assert.ok(!html.includes(lead.replace(/\s*\([^)]*\)/g, "")), "Fayre page names no organisers");
+        continue;
+      }
+      assert.ok(html.includes(lead), `${route} should include the approved organiser text`);
     }
   }
 });
@@ -434,14 +439,12 @@ const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/'/g, "&#39;").
 const christmas = JSON.parse(await readFile(path.resolve("src/content/events/christmas-fayre-2026.json"), "utf8"));
 const fireworks = JSON.parse(await readFile(path.resolve("src/content/events/fireworks-2026.json"), "utf8"));
 
-test("the Christmas Fayre page keeps the Fayre inbox for questions", async () => {
+test("the Christmas Fayre page has no contact section or Fayre inbox link", async () => {
+  // Nick, 6 Dec 2026: Get in touch (and its mailto) is removed; only supporters remain.
   const html = await readFile(path.join(dist, "events/christmas-fayre-2026/index.html"), "utf8");
-  const links = [...html.matchAll(/href="(mailto:[^"]+)"/g)].map((match) => match[1]);
-  assert.equal(links.length, 1);
-  for (const link of links) {
-    assert.equal(link, `mailto:${christmas.contactEmail}?subject=Christmas%20Fayre`);
-  }
-  assert.equal([...html.matchAll(/>Email&nbsp;<span class="cta-tail"[^>]*>us<span/g)].length, 1);
+  const main = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? html;
+  assert.doesNotMatch(main, /href="mailto:/);
+  assert.doesNotMatch(html, /xmas-contact|Get in touch/);
 });
 
 test("the Christmas Fayre page omits the redundant Good to know panel", async () => {
@@ -450,18 +453,14 @@ test("the Christmas Fayre page omits the redundant Good to know panel", async ()
   assert.doesNotMatch(html, /data-fayre-help-roles|xmas-help-section|join in anywhere/);
 });
 
-test("the Christmas Fayre page shows the date, place and lead from the event record, with decoration hidden from assistive technology", async () => {
+test("the Christmas Fayre page shows the date and place from the event record, with decoration hidden from assistive technology", async () => {
   const html = await readFile(path.join(dist, "events/christmas-fayre-2026/index.html"), "utf8");
   assert.match(html, /class="narnia-landscape__thanks">Thank you for a magical afternoon/);
   assert.match(html, /class="narnia-landscape__date">Saturday 5th December/);
   assert.doesNotMatch(html, /narnia-landscape__time|narnia-landscape__venue|narnia-landscape__actions/);
   assert.ok(html.includes(christmas.location));
-  for (const lead of christmas.lead.split(/ and (?=[^()]*\()/)) assert.ok(html.includes(escapeHtml(lead.replace(/\s*\([^)]*\)/g, ""))));
-  assert.equal([...html.matchAll(/class="xmas-contact__lead-person"/g)].length, 2);
+  assert.equal([...html.matchAll(/class="xmas-contact__lead-person"/g)].length, 0);
   assert.equal([...html.matchAll(/class="fayre-leads__card"/g)].length, 0);
-  const team = html.match(/<p[^>]*class="xmas-contact__leads"[^>]*>([\s\S]*?)<\/p>/)?.[1];
-  assert.ok(team, "Team panel is present");
-  assert.doesNotMatch(team, /Squirrel|Otter|Fox|\(|\)/);
   assert.ok(!html.includes(christmas.whatsOn.map(escapeHtml).join(' · ')), 'Stalls are not repeated above the activity cards');
   assert.ok(!html.includes('class="add-calendar"'), 'Calendar choices are hidden on Fayre details');
   assert.ok(html.includes('/sponsors/martin-flashman.png'), 'Landscape sponsor logo is used');

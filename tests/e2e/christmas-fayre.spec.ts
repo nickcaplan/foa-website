@@ -7,8 +7,6 @@ for(const width of [320,390,768,1024,1440])test(`Fayre retains facts and no over
  await expect(page.locator('.narnia-landscape__date')).toContainText('Saturday 5th December');
  await expect(page.locator('.narnia-landscape__time')).toHaveCount(0);
  await expect(page.locator('.narnia-landscape__thanks')).toContainText('Thank you');
- await expect(page.locator('.xmas-contact__leads')).toContainText('Rachel Briscoe');
- await expect(page.locator('.xmas-contact__leads')).toContainText('Sophie Glass');
  await expect(page.locator('.narnia-landscape__footer .sponsor-ribbon img')).toBeVisible();
  await expect(page.locator('.sponsor-strip img')).toHaveCount(8);
  for(const img of await page.locator('.sponsor-strip img').all())await expect(img).toBeVisible();
@@ -21,8 +19,10 @@ test('snow stays outside the reading area and honours reduced motion',async({pag
  expect(await page.locator('.xmas-snow__bank').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
  expect(await page.locator('.xmas-snow i').evaluateAll(els=>els.filter(e=>getComputedStyle(e).animationName!=='none').length)).toBe(0);
 });
-test.describe('without JavaScript',()=>{test.use({javaScriptEnabled:false});test('contact remains available',async({page})=>{
- await page.goto(route);await expect(page.getByRole('link',{name:/Email (?:us \(the Fayre team\)|us)/})).toBeVisible();
+test.describe('without JavaScript',()=>{test.use({javaScriptEnabled:false});test('supporters remain available',async({page})=>{
+ // Nick, 6 Dec 2026: the contact email CTA is removed; supporters render without JS.
+ await page.goto(route);await expect(page.getByRole('link',{name:/Email/})).toHaveCount(0);
+ await expect(page.locator('.sponsor-strip img')).toHaveCount(8);await expect(page.locator('.fayre-lead__name img')).toBeVisible();
 });});
 
 test('What’s On Fayre item keeps its details link',async({page})=>{await page.clock.setFixedTime(new Date('2026-11-11T12:00:00Z'));await page.goto('/whats-on/');const row=page.locator('[data-event-title="Christmas Fayre"][data-past="false"]');await expect(row.getByRole('link',{name:'Christmas Fayre',exact:true})).toHaveAttribute('href',route);await expect(row.getByRole('link',{name:'Volunteer'})).toHaveCount(0);await expect(row.locator('a a')).toHaveCount(0);});

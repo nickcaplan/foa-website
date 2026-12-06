@@ -53,7 +53,7 @@ for (const route of ['fayre']) for (const width of [320, 390, 768, 1440]) for (c
     await page.setViewportSize({width, height:1000});
     await page.goto('/events/christmas-fayre-2026/');
     await page.evaluate(scale => {document.documentElement.style.fontSize = `${16 * scale}px`;}, scale);
-    const selectors = route === 'fayre' ? ['.narnia-landscape', '.xmas-upcoming', '.xmas-followup'] : ['.narnia-landscape', '.fayre-volunteer__intro', '.fayre-volunteer__grid'];
+    const selectors = route === 'fayre' ? ['.narnia-landscape', '.fayre-supporters'] : ['.narnia-landscape', '.fayre-volunteer__intro', '.fayre-volunteer__grid'];
     const edges = await page.evaluate(selectors => selectors.map(selector => {
       const r = document.querySelector(selector)!.getBoundingClientRect();
       return {left:r.left, right:r.right};
