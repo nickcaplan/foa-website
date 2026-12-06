@@ -4,7 +4,6 @@ import ThemeToggle from "./ThemeToggle.astro";
 import DevMobilePreview from "./DevMobilePreview.astro";
 import HomeIntroduction from "./HomeIntroduction.astro";
 import SocialLinks from "./SocialLinks.astro";
-import { getCollection } from "astro:content";
 
 interface Props { logo?: string; homepage?: boolean; }
 const { logo = "/brand/foa-logo-ivory.svg", homepage = false } = Astro.props;
@@ -17,18 +16,11 @@ const primary = [
   { href: "/uniform/", label: "Uniform" },
 ];
 const desktop = [primary[0], { href: "/newsletter/", label: "Newsletter" }, ...primary.slice(1)];
-const events = await getCollection("events");
-const menuEvents = ["christmas-fayre-2026"].flatMap((id) => {
-  const event = events.find((entry) => entry.id === id)?.data;
-  if (!event?.path) throw new Error(`Menu event is missing its routes: ${id}`);
-  return [
-    { href: event.path, label: event.title },
-  ];
-});
+const menuEvents: { href: string; label: string }[] = [];
 // Get Involved leaves the phone menu only (Nick, 19 Nov 2026): the Christmas Fayre
 // subgroup grew the panel past the no-scroll fit at 667px. Desktop keeps it;
 // on phones it stays reachable from the homepage quick rows and the footer.
-const mobile = [...desktop.slice(0, 3), menuEvents[0], ...desktop.slice(3).filter((item) => item.href !== "/get-involved/")];
+const mobile = [...desktop.slice(0, 3), ...menuEvents.slice(0, 1), ...desktop.slice(3).filter((item) => item.href !== "/get-involved/")];
 const menuSubEvents = menuEvents.slice(1);
 const mobileOnly = [
   { href: "/contact/", label: "Contact Us" },
@@ -75,7 +67,7 @@ const isCurrent = (href: string) =>
     <nav aria-label="Mobile navigation">
       {mobile.map((item) => <>
         <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}><span class="cta-label"><span>{item.label.slice(0,-1)}<span class="cta-tail">{item.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>
-        {item.href === menuEvents[0].href && menuSubEvents.length > 0 && <div class="mobile-menu-events" role="group" aria-label="Christmas Fayre pages">
+        {menuSubEvents.length > 0 && item.href === menuEvents[0]?.href && <div class="mobile-menu-events" role="group" aria-label="Christmas Fayre pages">
           {menuSubEvents.map((event) => <a href={withBase(event.href)} aria-current={isCurrent(event.href) ? "page" : undefined}><span class="cta-label"><span>{event.label.slice(0,-1)}<span class="cta-tail">{event.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>)}
         </div>}
       </>)}

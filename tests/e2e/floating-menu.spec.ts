@@ -19,9 +19,9 @@ for (const width of [320, 390, 768, 1023]) {
       expect(before!.width).toBe(48);
       expect(before!.height).toBe(48);
       expect(before!.x + before!.width).toBeLessThanOrEqual(width);
-      if(["/", "/events/christmas-fayre-2026/"].includes(route)) {
+      if(route === "/") {
         // Approved: these pages open with the homepage identity bar on mobile.
-        await expect(page.locator(route === '/' ? '.thanks-hero h1' : '.narnia-landscape h1')).toHaveText(route === '/' ? 'A magical afternoon' : 'Christmas Fayre');
+        await expect(page.locator('.thanks-hero h1')).toHaveText('A magical afternoon');
         await expect(page.locator('.homepage-mobile-identity')).toBeVisible();
       } else if(route === "/404.html") {
         // Approved: the 404 page shows the large crying logo instead of the small heading logo.
@@ -40,11 +40,11 @@ for (const width of [320, 390, 768, 1023]) {
         if(route.includes("fireworks"))expect(heading.y, `${route}: heading stacks below the crest`).toBeGreaterThanOrEqual(logoBox.y+logoBox.height);
         else expect(heading.x, `${route}: the heading sits beside the logo`).toBeGreaterThanOrEqual(logoBox.x + logoBox.width);
       }
-      const logoBottom = route === "/404.html" ? 0 : await page.locator(["/", "/events/christmas-fayre-2026/"].includes(route) ? ".homepage-mobile-identity" : ".mobile-page-logo:visible").evaluate((element) => element.getBoundingClientRect().bottom);
+      const logoBottom = route === "/404.html" ? 0 : await page.locator(route === "/" ? ".homepage-mobile-identity" : ".mobile-page-logo:visible").evaluate((element) => element.getBoundingClientRect().bottom);
       const panel = page.locator(".view-hero");
       if (await panel.count()) {
         // Identity-bar routes open with the bar flush to the top, so the hero panel starts below it instead of at the usual 16px.
-        const identityBarRoute = ["/", "/events/christmas-fayre-2026/"].includes(route);
+        const identityBarRoute = route === "/";
         expect((await panel.boundingBox())!.y, route).toBe(identityBarRoute ? logoBottom : 16);
         const eyebrow = await panel.locator(".eyebrow").boundingBox();
         expect(eyebrow!.y, `${route}: eyebrow should clear the floating controls`).toBeGreaterThanOrEqual(before!.y + before!.height);
@@ -70,7 +70,7 @@ for (const width of [320, 390, 768, 1023]) {
         }
       }
       const stage = page.locator(".fw-stage, .xmas-stage");
-      if (await stage.count() && route !== "/events/christmas-fayre-2026/") {
+      if (await stage.count()) {
         expect((await stage.boundingBox())!.y, `${route}: artwork starts at the top without a logo strip`).toBe(0);
         await expect(stage.locator(".page-logo-home"), route).toBeVisible();
         await expect(page.locator("#main-content")).toHaveCSS("padding-top", "0px");
@@ -89,13 +89,6 @@ for (const width of [320, 390, 768, 1023]) {
           expect(title!.y, `${route}: heading should clear the floating controls`).toBeGreaterThanOrEqual(before!.y + before!.height);
           await expect(page.locator("main h1 span")).toHaveCSS("display", "block");
           await expect(page.locator(".event-hero-intro")).toHaveCSS("margin-top", "12px");
-        }
-        if (route === "/events/christmas-fayre-2026/") {
-          await expect(page.locator(".xmas-baubles--desktop")).toBeHidden();
-          await expect(page.locator(".xmas-baubles--mobile")).toBeVisible();
-          const baubles = (await page.locator(".xmas-baubles--mobile").boundingBox())!;
-          const title = (await page.locator("#xmas-title").boundingBox())!;
-          expect(baubles.y, "Baubles must not push the opening logo down").toBeGreaterThanOrEqual(title.y + title.height);
         }
       }
       const overlapping = await page.locator("main h1, main h2, main p, main a, main button").evaluateAll((elements) => {
@@ -134,7 +127,7 @@ for (const width of [320, 390, 768, 1023]) {
       if (route !== "/" && route !== "/404.html") {
         await page.goto(route);
         // Identity-bar routes link home from the bar; standard pages from the mobile hero logo.
-        const homeLink = route === "/events/christmas-fayre-2026/" ? ".homepage-mobile-identity__home" : ".page-logo-home:visible";
+        const homeLink = ".page-logo-home:visible";
         await page.locator(homeLink).click();
         await expect(page).toHaveURL(/\/$/);
         await expect(page.locator("body")).toHaveClass("homepage");
@@ -174,7 +167,7 @@ for (const width of [1280, 1440]) {
 for (const width of [320, 390]) {
   test(`${width}px at 200% text: the burger keeps its 48px size`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/events/christmas-fayre-2026/");
+    await page.goto("/");
     await page.evaluate(() => document.documentElement.style.fontSize = "32px");
     const trigger = page.getByRole("button", { name: "Open menu" });
     await expect(trigger).toBeVisible();

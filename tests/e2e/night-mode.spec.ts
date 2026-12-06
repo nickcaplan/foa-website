@@ -42,7 +42,7 @@ test("every page in the build is covered by the Night Mode scans", () => {
   expect(routes.length).toBeGreaterThan(0);
   expect(new Set(routes).size).toBe(routes.length);
   for (const retired of ["/events/fireworks-2026/", "/fireworks-volunteering/"]) expect(routes).not.toContain(retired);
-  for (const route of ["/", "/fundraising/", "/events/christmas-fayre-2026/", "/about/", "/whats-on/", "/404.html"]) {
+  for (const route of ["/", "/fundraising/", "/about/", "/whats-on/", "/404.html"]) {
     expect(routes).toContain(route);
   }
 });
@@ -282,7 +282,7 @@ test("Christmas artwork keeps its own colours in both modes", async ({ page }) =
       return [index, element.tagName, element.className, ownText ? style.color : "", style.backgroundColor, style.backgroundImage, style.borderTopWidth === "0px" ? "" : style.borderColor, style.boxShadow].join("|");
     });
   });
-  for (const route of ["/", "/events/christmas-fayre-2026/"]) {
+  for (const route of ["/"]) {
     await page.goto(route);
     await freezeTransitions(page);
     let toggle = await openThemeToggle(page);
@@ -316,7 +316,8 @@ test("hero panel keeps visible focus outlines and heading accent in both modes",
     throw new Error(`could not tab to ${selector}`);
   };
   await page.clock.setFixedTime(new Date("2026-11-05T21:00:00Z"));
-  const heroLinks = [".thanks-hero__actions .button:nth-of-type(1)", ".thanks-hero__actions .button:nth-of-type(2)"];
+  // Nick, 6 Dec 2026: the supporters CTA left the hero; one button remains.
+  const heroLinks = [".thanks-hero__actions .button:nth-of-type(1)"];
   for (const width of [390, 1280]) {
     for (const zoom of [false, true]) {
       await page.setViewportSize({ width, height: 844 });

@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 const routes = [
   ["/", "foa-logo-ivory.svg"],
   ["/uniform/", "foa-logo-ivory.svg"],
-  ["/events/christmas-fayre-2026/", "foa-logo-christmas-ivory.svg"],
   ["/newsletter/", "foa-logo-ivory.svg"],
 ];
 
@@ -13,7 +12,7 @@ for (const width of [390, 1440]) {
     for (const [route, artwork] of routes) {
       await page.goto(route);
       await page.evaluate(() => document.documentElement.removeAttribute("data-theme"));
-      const identityBar = width < 1024 && (route === "/" || route.includes("christmas-fayre"));
+      const identityBar = width < 1024 && route === "/";
       const expectedArtwork = identityBar ? "foa-logo-christmas-ivory.svg" : artwork;
       const logo = page.locator(width < 1024 ? (identityBar ? ".homepage-mobile-identity img" : ".mobile-page-logo:visible img") : ".site-header .home-introduction img");
       await expect(logo).toBeVisible();
@@ -34,8 +33,7 @@ for (const width of [390, 1440]) {
       expect(await logo.getAttribute("src")).toContain(`/brand/${expectedArtwork}`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
       const footer = page.locator("footer img").first();
-      // Only the Christmas Fayre page uses its own logo in the footer.
-      expect(await footer.getAttribute("src")).toContain(route.includes("christmas-fayre") ? `/brand/${artwork}` : "/brand/foa-logo-ivory.svg");
+      expect(await footer.getAttribute("src")).toContain("/brand/foa-logo-ivory.svg");
     }
   });
 }

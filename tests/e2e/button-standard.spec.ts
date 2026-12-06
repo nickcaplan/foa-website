@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // One button standard: every visible button in the page body is a pill (25px radius) at
 // least 50px high with a 16px label (15px on phones). Controls that share a
 // page must not differ in size, shape or type.
-const routes = ["/", "/events/christmas-fayre-2026/"];
+const routes = ["/"];
 
 for (const route of routes) {
   for (const width of [320, 390, 1440]) {
@@ -32,15 +32,5 @@ for (const route of routes) {
 }
 
 for (const width of [768, 1024, 1440]) {
-  test(`the Martin Flashman lead button is the same width as the card buttons at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
-    await page.goto("/events/christmas-fayre-2026/");
-    const { lead, card } = await page.evaluate(() => ({
-      lead: document.querySelector<HTMLElement>(".fayre-lead__actions .button")!.getBoundingClientRect().width,
-      card: document.querySelector<HTMLElement>(".supporter-card .fayre-supporters__button")!.getBoundingClientRect().width,
-    }));
-    if (width >= 1152) expect(Math.round(lead)).toBe(Math.round(card));
-    else expect(lead).toBeLessThanOrEqual(card + 1);
-  });
+  
 }

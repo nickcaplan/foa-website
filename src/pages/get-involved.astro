@@ -6,8 +6,6 @@ import RoleVacanciesNav from "../components/RoleVacanciesNav.astro";
 import { withBase } from "../lib/urls";
 import { getEntry } from "astro:content";
 
-const christmas = await getEntry("events", "christmas-fayre-2026");
-if (!christmas?.data.lead) throw new Error("Christmas Fayre organisers are missing");
 
 const enquiry = (subject: string) => `mailto:thefriendsofashley@gmail.com?subject=${encodeURIComponent(subject)}`;
 const icons = {
@@ -35,7 +33,7 @@ const groups: {
     title: "Help at an event",
     tone: "green",
     roles: [
-      { name: "Event helpers", icon: "helpers", text: `Stalls, games and crafts at community events. ${christmas.data.lead} are leading this year's Christmas Fayre.`, actions: [{ label: "Help at the Fayre", href: withBase("/events/christmas-fayre-2026/") }] },
+      { name: "Event helpers", icon: "helpers", text: "Stalls, games and crafts at community events.", actions: [{ label: "Get in touch", href: enquiry("Helping at events") }] },
       { name: "Quartermasters", icon: "tools", text: "Look after The FOA's event equipment and help with set-up, from BBQs and marquees to fencing and sheds. New joiners are welcome.", actions: [{ label: "Get in touch", href: enquiry("Joining the Quartermasters") }] },
       { name: "Event comperes", icon: "mic", text: "Help with announcements and music at school events.", actions: [{ label: "Get in touch", href: enquiry("Becoming an event compere") }] },
       { name: "Lead a community event", icon: "sun", text: "The Summer Fete and Big Picnic need leaders, as individuals or small groups. Plans and dates are still to be confirmed.", actions: [{ label: "Get in touch", href: enquiry("Leading an event with The FOA") }] },

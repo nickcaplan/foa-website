@@ -78,7 +78,7 @@ test.describe("homepage heading without JavaScript", () => {
 
 // Below 80rem the burger takes over so links never wrap at the default text
 // size; enlarged text may still wrap between items (approved 18 October 2026).
-for (const route of ["/", "/uniform/", "/events/christmas-fayre-2026/"]) {
+for (const route of ["/", "/uniform/"]) {
   for (const width of [1024, 1200]) {
     test(`${route}: ${width}px shows the burger instead of the navigation links`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
@@ -115,7 +115,7 @@ for (const route of ["/", "/uniform/", "/events/christmas-fayre-2026/"]) {
   });
 }
 
-for (const route of ["/", "/newsletter/", "/uniform/", "/events/christmas-fayre-2026/"]) {
+for (const route of ["/", "/newsletter/", "/uniform/"]) {
   test(`${route}: mobile logos stay beside headings and reflow with enlarged text`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(route);
@@ -126,7 +126,6 @@ for (const route of ["/", "/newsletter/", "/uniform/", "/events/christmas-fayre-
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
       return;
     }
-    if(route.includes("christmas-fayre")){await expect(page.locator(".homepage-mobile-identity img")).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);return;}
     await expect(page.locator(".page-logo-home:visible"), route).toBeVisible();
     const layout = await page.locator(".mobile-page-heading:visible").evaluate((element) => {
       const logo = element.querySelector(".page-logo-home")!.getBoundingClientRect();
@@ -194,7 +193,7 @@ test("enlarged homepage text keeps the menu and hero actions inside a narrow vie
 // full navigation fits on one row beside the branding at desktop widths
 // (approved 18 October 2026).
 for (const width of [1280, 1440]) {
-  for (const route of ["/", "/newsletter/", "/uniform/", "/events/christmas-fayre-2026/"]) {
+  for (const route of ["/", "/newsletter/", "/uniform/"]) {
     test(`${route}: ${width}px keeps the desktop navigation on a single row`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(route);

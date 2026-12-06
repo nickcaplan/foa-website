@@ -21,35 +21,19 @@ test.describe("Add to calendar", () => {
     expect(ics.replace(/\r\n[ \t]/g, "")).toContain(`URL:${canonical}`);
   });
 
-  test("the Christmas Fayre page hides calendar choices but preserves event data and its ICS", async ({ page }) => {
-    await page.goto("/events/christmas-fayre-2026/");
-    await expect(page.locator(".narnia-landscape__date")).toContainText("Saturday 5th December");
-    const eventData = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
-    expect(eventData.startDate).toBe("2026-12-05T12:00:00.000Z");
-    expect(eventData.endDate).toBe("2026-12-05T15:00:00.000Z");
-    await expect(page.locator('.add-calendar')).toHaveCount(0);
-    await expect(googleLink(page)).toHaveCount(0);
-    await expect(fileLink(page)).toHaveCount(0);
-
-    const ics = await fetchIcs(page, "/calendar/christmas-fayre-2026.ics");
-    expect(ics).toContain("DTSTART:20261205T120000Z");
-    expect(ics).toContain("DTEND:20261205T150000Z");
-    expect(ics).toContain("STATUS:TENTATIVE");
-  });
 
   test("What's On offers the service choices for upcoming events and never for past events", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-11-04T12:00:00Z"));
     await page.goto("/whats-on/");
-    // All seven upcoming events at this fixture date have calendar choices.
-    await expect(googleLink(page)).toHaveCount(6);
+    // All five upcoming events at this fixture date have calendar choices.
+    await expect(googleLink(page)).toHaveCount(5);
     await expect(page.getByRole("link", { name: /Outlook/ })).toHaveCount(0);
     const downloads = fileLink(page);
-    await expect(downloads).toHaveCount(6);
+    await expect(downloads).toHaveCount(5);
     const hrefs = await downloads.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
     expect(hrefs).toEqual([
       "/calendar/uniform-november-2026.ics",
       "/calendar/uniform-december-2026.ics",
-      "/calendar/christmas-fayre-2026.ics",
       "/calendar/santas-grotto-2026.ics",
       "/calendar/happy-bags-january-2027.ics",
       "/calendar/happy-bags-april-2027.ics",
@@ -60,7 +44,6 @@ test.describe("Add to calendar", () => {
     const g = new URL((await grottoRow.getByRole("link", { name: "Google (opens in a new tab)" }).getAttribute("href"))!).searchParams;
     expect(g.get("dates")).toBe("20261214/20261215");
     // Separate article rows avoid nested links while exposing all calendar choices.
-    await expect(page.locator("a.event-list-item", { hasText: "Christmas Fayre" }).getByRole("link", { name: "Google (opens in a new tab)" })).toHaveCount(0);
   });
 
   test("all-day events download a whole-day UK calendar entry", async ({ page }) => {

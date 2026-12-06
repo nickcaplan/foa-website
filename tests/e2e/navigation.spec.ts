@@ -181,8 +181,8 @@ test.describe("mobile navigation", () => {
 
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(navigation.getByRole("link"))
-      .toHaveText(["Home", "Newsletter", "What's On", "Christmas Fayre", "Fundraising", "Uniform", "Contact Us"]);
-    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(6);
+      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Uniform", "Contact Us"]);
+    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(5);
     for (const arrow of await navigation.locator(".mobile-menu-arrow").all()) {
       await expect(arrow).toHaveAttribute("aria-hidden", "true");
     }
@@ -193,11 +193,6 @@ test.describe("mobile navigation", () => {
     expect(typography.mainSize).toBe("22px");
     await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "104px");
 
-    await navigation.getByRole("link", { name: "Christmas Fayre", exact: true }).click();
-    await expect(page).toHaveURL(/\/events\/christmas-fayre-2026\/$/);
-    await expect(page.locator("[data-mobile-menu]")).toHaveAttribute("aria-hidden", "true");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Christmas Fayre", exact: true })).toHaveAttribute("aria-current", "page");
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Uniform" }).click();
     await expect(page).toHaveURL(/\/uniform\/$/);
     await expect(page.locator("[data-mobile-menu]")).toHaveAttribute("aria-hidden", "true");

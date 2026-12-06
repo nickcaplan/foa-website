@@ -7,8 +7,7 @@ import { ordinalDateFormatter, formatEventTimeRange, timeRangeSeparator } from "
 const events = await getCollection("events");
 const fireworks = events.find(({ id }) => id === "fireworks-2026")?.data;
 const uniform = events.find(({ id }) => id === "uniform-december-2026")?.data;
-const christmas = events.find(({ id }) => id === "christmas-fayre-2026")?.data;
-if (!fireworks?.schedule || !fireworks.volunteerRoles || !uniform || !christmas?.helpAreas) {
+if (!fireworks?.schedule || !fireworks.volunteerRoles || !uniform) {
   throw new Error("Reps Hub event content is missing");
 }
 const dateFormatter = ordinalDateFormatter({ weekday: "long", timeZone: "Europe/London" });
@@ -70,17 +69,6 @@ const messageList: {
     timing: uniform,
     href: "/uniform/",
     linkLabel: "Prices, donations and how to reserve uniform",
-  },
-  {
-    title: christmas.title,
-    reviewed: "2026-11-10",
-    paragraphs: [
-      `The ${christmas.title} is on ${dateFormatter(christmas.start)} ${timeRange(christmas)} at ${christmas.location}, led by ${christmas.lead}.`,
-      `Helpers from across the school cover every area: the ${list(christmas.helpAreas.map(({ name }) => name))}. Details are on the Christmas Fayre page.`,
-    ],
-    timing: christmas,
-    href: christmas.path!,
-    linkLabel: "Christmas Fayre details",
   },
 ];
 const builtAt = Date.now();

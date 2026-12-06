@@ -1,15 +1,12 @@
 ---
+import { getCollection } from "astro:content";
 import HomepageThankYou from "../components/HomepageThankYou.astro";
 import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
 import EventVisibilityInit from "../components/EventVisibilityInit.astro";
-import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FundraisingSummary from "../components/FundraisingSummary.astro";
 import { withBase } from "../lib/urls";
-const events = await getCollection("events");
 const christmasPreview = Astro.props.christmasPreview === true;
-const event = events.find(({ id }) => id === "christmas-fayre-2026")?.data;
-if (!event?.contactEmail) throw new Error("Homepage Christmas Fayre content is missing");
 const latestNewsletter = (await getCollection("newsletters"))
   .filter(({ data }) => data.published)
   .sort((a, b) => b.data.published!.getTime() - a.data.published!.getTime())[0]?.data;

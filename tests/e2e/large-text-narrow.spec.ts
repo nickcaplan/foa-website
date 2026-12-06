@@ -152,16 +152,7 @@ for (const theme of ["day", "night"] as const) {
       expect(spill, "text that runs past the parchment edge").toEqual([]);
     });
 
-    test("Christmas Fayre When, Where and Led by rows wrap instead of clipping", async ({ page }) => {
-      await page.goto("/events/christmas-fayre-2026/");
-      await useLargeText(page);
-      const rights = await page.locator(".xmas-facts dd, .xmas-facts dd *").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
-      expect(Math.max(...rights)).toBeLessThanOrEqual(320);
-      const button = page.locator(".xmas-actions .button").first();
-      const radius = await button.evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
-      const height = await button.evaluate((element) => element.getBoundingClientRect().height);
-      expect(radius, "a button that wraps onto several lines is a rounded box, not an oval").toBeLessThan(height / 2);
-    });
+
 
     test("About panel and its buttons stay inside the panel without breaking words", async ({ page }) => {
       await page.goto("/about/");
