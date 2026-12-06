@@ -4,6 +4,9 @@ import {test,expect} from '@playwright/test';
 const heroRoutes=['/events/christmas-fayre-2026/','/christmas-fayre-supporters/'];
 const navRoutes=heroRoutes;
 for(const width of [320,390,768,1024,1440]) for(const scale of [1,2]) for(const theme of ['day','night']) test(`Fayre shared frame ${width}/${scale}/${theme}`,async({page})=>{
+ // Measure the designed Fayre-day frame: the Event guide pill hides itself on its
+ // 6 December expiry, which would shrink the event hero below the 10% band.
+ await page.clock.setFixedTime(new Date('2026-12-05T12:00:00Z'));
  await page.setViewportSize({width,height:1000});
  const sizes:{width:number,height:number}[]=[];
  for(const route of heroRoutes){

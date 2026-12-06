@@ -1,16 +1,10 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-test('Christmas Fayre page links to the official Zeffy raffle page in a new tab',async()=>{
- const html=await readFile('dist/events/christmas-fayre-2026/index.html','utf8');
- const link=html.match(/<a[^>]*href="(https:\/\/www\.zeffy\.com\/en-GB\/ticketing\/the-friends-of-ashleys-christmas-raffle--2026)"[^>]*>/);
- assert.ok(link,'raffle link present');
- assert.match(link[0],/target="_blank"/);assert.match(link[0],/rel="noopener noreferrer"/);
- assert.ok(html.includes('Our online Christmas raffle is open now and closes on Saturday 5th December at 7pm'));
- assert.ok(html.includes('(opens in a new tab)'));
-});
-test('Christmas Fayre page carries the raffle prices and prizes and no Art Competition section',async()=>{
- const html=await readFile('dist/events/christmas-fayre-2026/index.html','utf8');
- for(const text of ['over 40 prizes worth over £2,600','family days out','dining vouchers','fitness passes','beauty treatments','£2 each, 5 for £8, 10 for £15 or 20 for £25','All of the money from every ticket goes to The Friends of Ashley'])assert.ok(html.includes(text),text);
- assert.ok(!html.includes('id="xmas-art-title"'));
+test('the closed raffle is gone from the Fayre page and the homepage',async()=>{
+ for(const page of ['dist/events/christmas-fayre-2026/index.html','dist/index.html']){
+  const html=await readFile(page,'utf8');
+  assert.ok(!html.includes('zeffy.com'),`${page}: no Zeffy link`);
+  assert.ok(!html.includes('xmas-raffle-title'),`${page}: no raffle section`);
+ }
 });
 test('homepage thank-you hero has no raffle or Art Competition button',async()=>{
  const html=await readFile('dist/index.html','utf8');

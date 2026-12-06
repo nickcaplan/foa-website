@@ -20,7 +20,7 @@ test("the Fayre page lists the six day-of timings from the newsletter, in order"
   assert.doesNotMatch(section, /Heathside/);
 });
 
-test("the timeline sits before the Raffle section", async () => {
+test("the timeline sits before the help areas section", async () => {
   const html = await readFile(new URL("../dist/events/christmas-fayre-2026/index.html", import.meta.url), "utf8");
-  assert.ok(html.indexOf('aria-labelledby="xmas-timeline-title"') < html.indexOf('aria-labelledby="xmas-raffle-title"'));
+  assert.ok(html.indexOf('aria-labelledby="xmas-timeline-title"') < html.indexOf('aria-labelledby="xmas-areas-title"'));
 });
