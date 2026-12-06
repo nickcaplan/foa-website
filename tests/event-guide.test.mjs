@@ -15,7 +15,7 @@ test("Fayre page hero has a Event guide button that links to the PDF and expires
   const html = await readFile("dist/events/christmas-fayre-2026/index.html", "utf8");
   const hero = html.slice(html.indexOf('<div class="narnia-landscape__actions"'));
   const actions = hero.slice(0, hero.indexOf("</div>"));
-  assert.equal((actions.match(/<a /g) ?? []).length, 2);
+  assert.equal((actions.match(/<a /g) ?? []).length, 1);
   const link = guideLink(actions);
   assert.ok(link, "guide button present");
   assert.match(link, /christmas-fayre-2026-event-guide\.pdf/);
