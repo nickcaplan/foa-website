@@ -12,10 +12,9 @@ test('Christmas Fayre page carries the raffle prices and prizes and no Art Compe
  for(const text of ['over 40 prizes worth over £2,600','family days out','dining vouchers','fitness passes','beauty treatments','£2 each, 5 for £8, 10 for £15 or 20 for £25','All of the money from every ticket goes to The Friends of Ashley'])assert.ok(html.includes(text),text);
  assert.ok(!html.includes('id="xmas-art-title"'));
 });
-test('homepage hero swaps the Art Competition button for the Zeffy raffle page in a new tab',async()=>{
+test('homepage thank-you hero has no raffle or Art Competition button',async()=>{
  const html=await readFile('dist/index.html','utf8');
- const hero=html.slice(html.indexOf('<div class="narnia-landscape__actions"'));
- const link=hero.match(/<a[^>]*href="https:\/\/www\.zeffy\.com\/en-GB\/ticketing\/the-friends-of-ashleys-christmas-raffle--2026"[^>]*>/);
- assert.ok(link,'hero raffle link present');assert.match(link[0],/target="_blank"/);assert.match(link[0],/rel="noopener noreferrer"/);
- assert.ok(!hero.slice(0,hero.indexOf('</div>')).includes('Art Competitio'));
+ const hero=html.match(/<section class="thanks-hero"[\s\S]*?<\/section>/)?.[0];
+ assert.ok(hero,'thank-you hero present');
+ assert.ok(!hero.includes('zeffy.com'));assert.ok(!hero.includes('Art Competitio'));
 });

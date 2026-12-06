@@ -25,16 +25,8 @@ test("Fayre page hero has a Event guide button that links to the PDF and expires
   assert.doesNotMatch(link, /target=/, "opens in place so iPhone Safari shows its PDF viewer");
 });
 
-test("homepage has the guide as a link row (replacing Get involved), not a hero button", async () => {
+test("homepage no longer carries the expired guide row or a hero guide button", async () => {
   const html = await readFile("dist/index.html", "utf8");
-  const hero = html.slice(html.indexOf('<div class="narnia-landscape__actions"'));
-  assert.ok(!hero.slice(0, hero.indexOf("</div>")).includes("data-event-guide"));
-  const link = guideLink(html);
-  assert.ok(link, "guide row present");
-  assert.match(link, /class="quick-row"/);
-  assert.match(link, /Fayre guide/);
-  assert.doesNotMatch(html.slice(html.indexOf('class="quick-list hero-links"'), html.indexOf('</section>', html.indexOf('class="quick-list hero-links"'))), /Get <span/, "Get involved row is replaced by the guide");
-  assert.match(link, /data-expires-on="2026-12-06"/);
-  const links = html.slice(html.indexOf('class="quick-list hero-links"'));
-  assert.ok(links.indexOf("data-event-guide") < links.search(/href="[^"]*\/newsletter\/"/), "guide row comes before the newsletter row");
+  assert.ok(!guideLink(html), "guide row removed once the Fayre has ended");
+  assert.doesNotMatch(html, /data-event-guide/);
 });

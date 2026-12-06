@@ -70,7 +70,7 @@ test("the homepage retains desktop branding and uses the shared inline mobile lo
     const main = visibleHtml.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main);
   assert.match(main, /class="homepage-mobile-identity"/);
-  assert.match(main, /<h1[^>]*>Christmas <span class="hero-title-line">Fayre<\/span><\/h1>/);
+  assert.match(main, /<h1[^>]*>A magical <span class="thanks-hero__nowrap">afternoon<\/span><\/h1>/);
   assert.doesNotMatch(main, /mobile-home-introduction|class="home-introduction"|Ashley C of E Primary School PTA/);
   assert.doesNotMatch(main, /Parent-led\. Child-focused\. All welcome\.|class="eyebrow">Parent-led/);
 });
@@ -109,8 +109,8 @@ test("every public page embeds one mobile home-linked logo beside its heading", 
     // These approved routes use the landscape hero instead of
     // the standard logo-beside-heading template. Their geometry, menu and home
     // link are covered in narnia-hero.spec.ts.
-    if (main.includes('class="narnia-landscape"')) {
-      assert.match(main, /class="narnia-landscape"/);
+    if (main.includes('class="narnia-landscape"') || main.includes("data-homepage-thanks")) {
+      assert.match(main, /class="narnia-landscape"|data-homepage-thanks/);
       assert.equal(main.match(/<h1\b/g)?.length, 1, path.pathname);
       if (path.pathname.includes("christmas-fayre-2026")) {
         assert.match(main, /class="homepage-mobile-identity"/, path.pathname);
