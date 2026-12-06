@@ -300,24 +300,17 @@ test("the homepage thanks the community after the Fayre without reviving the old
   }
   assert.ok(!hero.includes("giardina"), "the thanks hero omits Giardina");
   const polaroids = hero.match(/<ul class="thanks-hero__photos"[\s\S]*?<\/ul>/)?.[0] ?? "";
-  const photos = [...polaroids.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
-  assert.equal(photos.length, 4);
+  const photos = [...polaroids.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  // Six approved photos, no repeats (Nick, 6 Dec 2026): one even desktop grid
+  // of three columns and two rows; the last two hide on phones.
+  assert.equal(photos.length, 6);
+  const srcs = new Set();
   for (const tag of photos) {
     assert.match(tag, /\swidth="720"/);
-    assert.match(tag, /\sheight="900"/);
     assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
-  }
-  // The swipeable strip (Nick, 6 Dec 2026): only photos that are not already
-  // in the polaroids - no photo appears twice on the homepage at any width.
-  const strip = hero.match(/<ul class="thanks-hero__strip"[\s\S]*?<\/ul>/)?.[0] ?? "";
-  const stripImgs = [...strip.matchAll(/<img\b/g)];
-  assert.equal(stripImgs.length, 2, "the strip shows the two photos not in the polaroids");
-  for (const tag of [...strip.matchAll(/<img[^>]*>/g)].map((m) => m[0])) {
-    assert.match(tag, /\salt="[^"]{20,}"/, "each strip photo has descriptive alt text");
-  }
-  const polaroidSrcs = new Set([...polaroids.matchAll(/\ssrc="([^"]+)"/g)].map((m) => m[1]));
-  for (const m of strip.matchAll(/<img[^>]*\ssrc="([^"]+)"[^>]*>/g)) {
-    assert.ok(!polaroidSrcs.has(m[1]), `strip photo ${m[1]} is not repeated from the polaroids`);
+    const src = tag.match(/\ssrc="([^"]+)"/)?.[1];
+    assert.ok(src && !srcs.has(src), `no photo repeats on the homepage (${src})`);
+    srcs.add(src);
   }
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });

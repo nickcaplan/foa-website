@@ -5,18 +5,15 @@ import { supporters } from "../lib/supporters";
 // The hero strip omits Giardina: the logo file is not their actual logo (removed at the project owner's word).
 const heroSupporters = supporters.filter((supporter) => supporter.id !== "giardina");
 
+// Six approved photos from the day, no repeats (Nick, 6 Dec 2026). Desktop
+// shows one even grid: three columns, two rows of three. Below 768px the
+// last two hide so the mobile homepage keeps two photo rows; all six stay
+// on the Fayre page gallery. No other shots without the project owner's word.
 const photos = [
-  { file: "joy-letters", caption: "Joy at the Fayre", alt: "Decoupage Joy letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes." },
-  { file: "dioramas", caption: "Narnia dioramas", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth." },
-  { file: "narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost." },
-  { file: "narnia-welcome", caption: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
-];
-
-// The swipeable strip (Nick, 6 Dec 2026): only photos not already in the
-// polaroids above - no photo appears twice on the homepage at any width.
-// Hidden on phones so the homepage keeps at most two rows of photos. No
-// shots beyond the approved four without the project owner's word.
-const stripPhotos = [
+  { src: "thanks-joy-letters", caption: "Joy at the Fayre", alt: "Decoupage Joy letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes.", width: 720, height: 900 },
+  { src: "thanks-dioramas", caption: "Narnia dioramas", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth.", width: 720, height: 900 },
+  { src: "thanks-narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost.", width: 720, height: 900 },
+  { src: "thanks-narnia-welcome", caption: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind.", width: 720, height: 900 },
   { src: "fayre-gift-room", caption: "The Gift Room", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables.", width: 720, height: 405 },
   { src: "fayre-craft-table", caption: "The Beaver’s Lodge Craft Workshop", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table.", width: 720, height: 405 },
 ];
@@ -30,24 +27,9 @@ const stripPhotos = [
         <li>
           <figure>
             <img
-              src={withBase(`/events/thanks-${photo.file}-720.webp`)}
-              srcset={`${withBase(`/events/thanks-${photo.file}-400.webp`)} 400w, ${withBase(`/events/thanks-${photo.file}-720.webp`)} 720w`}
-              sizes="(min-width: 48rem) 15rem, 45vw"
-              width="720" height="900" loading="lazy" decoding="async" alt={photo.alt}
-            />
-            <figcaption>{photo.caption}</figcaption>
-          </figure>
-        </li>
-      ))}
-    </ul>
-    <ul class="thanks-hero__strip" aria-label="Swipe for more photos from the day" tabindex="0">
-      {stripPhotos.map((photo) => (
-        <li>
-          <figure>
-            <img
               src={withBase(`/events/${photo.src}-720.webp`)}
               srcset={`${withBase(`/events/${photo.src}-400.webp`)} 400w, ${withBase(`/events/${photo.src}-720.webp`)} 720w`}
-              sizes="(min-width: 48rem) 15rem, 70vw"
+              sizes="(min-width: 48rem) 19rem, 45vw"
               width={photo.width} height={photo.height} loading="lazy" decoding="async" alt={photo.alt}
             />
             <figcaption>{photo.caption}</figcaption>
@@ -82,16 +64,13 @@ const stripPhotos = [
 .thanks-hero__photos li:nth-child(2) figure{transform:rotate(.8deg)}
 .thanks-hero__photos li:nth-child(3) figure{transform:rotate(-.6deg)}
 .thanks-hero__photos li:nth-child(4) figure{transform:rotate(1.4deg)}
+.thanks-hero__photos li:nth-child(5) figure{transform:rotate(-.9deg)}
+.thanks-hero__photos li:nth-child(6) figure{transform:rotate(.7deg)}
+/* Nick, 6 Dec 2026: even rows on desktop (three columns, two rows of
+   three); on phones the last two photos hide, keeping two photo rows. */
+@media (max-width:47.99rem){.thanks-hero__photos li:nth-child(n+5){display:none}}
 .thanks-hero__photos img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:#dcd6c8}
 .thanks-hero__photos figure{display:flex;flex-direction:column}.thanks-hero__photos figcaption{display:flex;flex-direction:column;justify-content:center;height:calc(10em - 110px);/* hold 1 line at 100% text, up to 4 lines at 200% (320px); em grows with text zoom, px does not. Wider frames wrap less: height steps down at 21rem */padding:.45rem 0;font-family:Georgia,serif;font-style:italic;font-size:.9rem;line-height:1.25;text-align:center;overflow:hidden;overflow-wrap:break-word}
-.thanks-hero__strip{list-style:none;display:flex;gap:12px;margin:1rem auto 0;padding:0 2px .6rem;max-width:100%;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.thanks-hero__strip li{flex:0 0 auto;width:min(70vw,15rem);scroll-snap-align:start}
-.thanks-hero__strip figure{display:flex;flex-direction:column;margin:0;padding:6px 5px 4px;background:#fff;color:#1c2a30;border-radius:3px;box-shadow:0 6px 14px #0006}
-.thanks-hero__strip img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#dcd6c8}
-.thanks-hero__strip figcaption{padding:.4rem .2rem 0;font-family:Georgia,serif;font-style:italic;font-size:.85rem;line-height:1.25;text-align:center;overflow-wrap:break-word}
-.thanks-hero__strip:focus-visible{outline:3px solid #fff3d5;outline-offset:3px}
-@media (max-width:47.99rem){.thanks-hero__strip{display:none}}
-@media (prefers-reduced-motion:reduce){.thanks-hero__strip{scroll-snap-type:none}}
 .thanks-hero__thanks{margin:.9rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
 .thanks-hero__thanks strong{font-style:italic}
 .thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:.9rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
@@ -112,6 +91,6 @@ const stripPhotos = [
 @media (max-width:26rem){.thanks-hero .thanks-hero__actions{display:grid;grid-auto-rows:1fr}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:2rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.6rem}}
 @media (max-width:23rem){.thanks-hero__body{padding-inline:6px}.thanks-hero .thanks-hero__actions{display:grid;justify-items:stretch;grid-auto-rows:1fr;width:calc(100% + 12px);margin-inline:-6px}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:0 1.75rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.3rem;inset-inline-end:.3rem!important}}
 @media (min-width:21rem){.thanks-hero__photos figcaption{height:calc(7.75em - 76px)}}
-@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
+@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}.thanks-hero__photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}}
 @media (prefers-reduced-motion:reduce){.thanks-hero__photos figure{transform:none}}
 </style>

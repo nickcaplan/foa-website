@@ -91,12 +91,15 @@ for (const theme of ["day", "night"] as const) {
       }
     });
 
-    test("homepage photo strip stays hidden on phones, keeping two photo rows", async ({ page }) => {
+    test("homepage photo grid keeps two rows on phones", async ({ page }) => {
       await page.goto("/");
       await useLargeText(page);
       // Nick, 6 Dec 2026: at most two photo rows on the mobile homepage - the
-      // swipeable strip hides below 768px, leaving the two polaroid rows.
-      await expect(page.locator(".thanks-hero__strip")).toBeHidden();
+      // 5th and 6th photos hide below 768px, leaving two polaroid rows.
+      const lis = page.locator(".thanks-hero__photos li");
+      await expect(lis).toHaveCount(6);
+      await expect(lis.nth(4)).toBeHidden();
+      await expect(lis.nth(5)).toBeHidden();
     });
 
     test("footer links stay on screen and the columns stack when they cannot sit side by side", async ({ page }) => {
