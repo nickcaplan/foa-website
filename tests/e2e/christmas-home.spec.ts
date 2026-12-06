@@ -13,8 +13,17 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  const photos=hero.locator('.thanks-hero__photos img');
  await expect(photos).toHaveCount(4);
  for(const img of await photos.all()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}
+ const strip=hero.locator('.thanks-hero__strip');
+ const stripImgs=strip.locator('img');
+ await expect(stripImgs).toHaveCount(4);
+ for(const img of await stripImgs.all()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}
+ const stripGeom=await strip.evaluate(el=>({sw:el.scrollWidth,cw:el.clientWidth}));
+ if(width<=768)expect(stripGeom.sw).toBeGreaterThan(stripGeom.cw);
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
- const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});
+ // The strip scrolls horizontally by design: its off-screen items measure
+ // past the hero frame, so containment is judged on the strip's own frame and
+ // on every other element, not on the strip's scrolled-out children.
+ const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].filter(k=>!k.closest('.thanks-hero__strip')).every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});const strip=el.querySelector('.thanks-hero__strip')!.getBoundingClientRect();const stripContained=strip.left>=r.left-1&&strip.right<=r.right+1;return{contained:kids&&stripContained,overflow:document.documentElement.scrollWidth-innerWidth}});
  expect(geometry).toEqual({contained:true,overflow:0});
  await hero.getByRole('link',{name:'Christmas Fayre supporters'}).click();await expect(page).toHaveURL(/\/events\/christmas-fayre-2026\/#fayre-supporters$/);
 });

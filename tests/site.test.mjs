@@ -299,12 +299,20 @@ test("the homepage thanks the community after the Fayre without reviving the old
     assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
   }
   assert.ok(!hero.includes("giardina"), "the thanks hero omits Giardina");
-  const photos = [...hero.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
+  const polaroids = hero.match(/<ul class="thanks-hero__photos"[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const photos = [...polaroids.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
   assert.equal(photos.length, 4);
   for (const tag of photos) {
     assert.match(tag, /\swidth="720"/);
     assert.match(tag, /\sheight="900"/);
     assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
+  }
+  // The swipeable strip (Nick, 6 Dec 2026): the four approved day photos.
+  const strip = hero.match(/<ul class="thanks-hero__strip"[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const stripImgs = [...strip.matchAll(/<img\b/g)];
+  assert.equal(stripImgs.length, 4, "the strip shows the four approved photos");
+  for (const tag of [...strip.matchAll(/<img[^>]*>/g)].map((m) => m[0])) {
+    assert.match(tag, /\salt="[^"]{20,}"/, "each strip photo has descriptive alt text");
   }
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });
