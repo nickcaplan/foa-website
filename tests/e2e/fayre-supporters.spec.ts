@@ -86,6 +86,9 @@ test("each supporter links out to its own site, opening safely in a new tab", as
 
 test("every supporter logo renders with its alt text", async ({ page }) => {
   await page.goto(route);
+  // The section sits below the fold on the event page; its lazy logos only
+  // request once scrolled into view.
+  await page.locator("#fayre-supporters").scrollIntoViewIfNeeded();
   for (const alt of [
     "Martin Flashman and Co",
     "Ottershaw Christmas Tree Farm",
@@ -94,9 +97,9 @@ test("every supporter logo renders with its alt text", async ({ page }) => {
   ]) {
     const logo = page.locator(`img[alt="${alt}"]`).first();
     await expect(logo).toBeVisible();
-    expect(
-      await logo.evaluate((img: HTMLImageElement) => img.naturalWidth),
-    ).toBeGreaterThan(0);
+    await expect
+      .poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
   }
 });
 

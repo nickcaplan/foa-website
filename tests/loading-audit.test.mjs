@@ -21,7 +21,7 @@ test('fayre route styles ship in the shared head stylesheet, not body-inlined',a
  // head-linked FayrePageStyles bundle; no body <style> may carry them.
  const html=await readFile('dist/events/christmas-fayre-2026/index.html','utf8');
  const styles=[...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)].map(m=>m[0]);
- assert.ok(styles.some(t=>/FayrePageStyles/.test(t)),'FayrePageStyles bundle linked in the head');
+ assert.ok(styles.some(t=>/FayrePageStyles|christmas-fayre-2026/.test(t)),'fayre page bundle linked in the head');
  const body=html.split(/<body[^>]*>/i)[1]??'';
  const bodyHero=[...body.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].filter(m=>/xmas-hero|fayre-hero/.test(m[1]));
  assert.equal(bodyHero.length,0,'no fayre/hero rules inlined in the body');

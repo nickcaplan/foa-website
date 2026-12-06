@@ -475,7 +475,9 @@ test("the Christmas Fayre page shows the date, place and lead from the event rec
   assert.doesNotMatch(html, /<iframe|Design preview only|Compare sign-up/);
   assert.doesNotMatch(html, /name="robots" content="noindex/);
 
-  assert.doesNotMatch(html, /With thanks to/);
+  // The supporters section merged into this page (6 Dec 2026); its thanks
+  // heading must still appear exactly once, not be repeated.
+  assert.equal([...html.matchAll(/With thanks to/g)].length, 1);
 });
 
 test("retired volunteering redirects rather than serving booking roles", async () => {

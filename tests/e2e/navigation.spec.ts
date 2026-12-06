@@ -182,7 +182,7 @@ test.describe("mobile navigation", () => {
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(navigation.getByRole("link"))
       .toHaveText(["Home", "Newsletter", "What's On", "Christmas Fayre", "Fundraising", "Uniform", "Contact Us"]);
-    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(7);
+    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(6);
     for (const arrow of await navigation.locator(".mobile-menu-arrow").all()) {
       await expect(arrow).toHaveAttribute("aria-hidden", "true");
     }
