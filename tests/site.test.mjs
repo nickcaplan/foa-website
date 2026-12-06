@@ -51,6 +51,11 @@ test("the retired Art Competition URL redirects to the Christmas Fayre page", as
   for (const route of ["/christmas-fayre-art-competition", "/christmas-fayre-art-competition/", "/christmas-fayre-art-competition/index.html"]) assert.ok(rules.includes(`${route} /events/christmas-fayre-2026/ 301!`), route);
 });
 
+test("the retired Fayre Supporters URL redirects to the Christmas Fayre page", async () => {
+  const rules = await readFile(path.join(dist, "_redirects"), "utf8");
+  for (const route of ["/christmas-fayre-supporters", "/christmas-fayre-supporters/", "/christmas-fayre-supporters/index.html"]) assert.ok(rules.includes(`${route} /events/christmas-fayre-2026/ 301!`), route);
+});
+
 test("the four changed pages use compact purpose-made social cards", async () => {
   const cards={"":"home","whats-on":"whats-on","events/christmas-fayre-2026":"christmas-fayre"};
   for(const [route,name] of Object.entries(cards)) {
@@ -163,7 +168,7 @@ test("navigation exposes the menu on Home and both menus on interior pages", asy
       const destinations = [...nav.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
       const expected = ["/", "/newsletter/", "/whats-on/", "/fundraising/", "/get-involved/", "/uniform/"];
       if (label === "Mobile navigation") {
-        expected.splice(3, 0, "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/");
+        expected.splice(3, 0, "/events/christmas-fayre-2026/");
         expected.splice(expected.indexOf("/get-involved/"), 1);
         expected.push("/contact/");
       }
@@ -304,12 +309,12 @@ test("the homepage thanks the community after the Fayre without reviving the old
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });
 
-test("the homepage thanks hero and the Supporters page thank the same supporters", async () => {
+test("the homepage thanks hero and the Fayre page thank the same supporters", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
-  const supportersPage = await readFile(path.join(dist, "christmas-fayre-supporters", "index.html"), "utf8");
+  const fayrePage = await readFile(path.join(dist, "events", "christmas-fayre-2026", "index.html"), "utf8");
   for (const supporter of supporters) {
     if (supporter.id !== "giardina") assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
-    assert.ok(supportersPage.includes(supporter.logo.src), `Supporters page shows ${supporter.id}`);
+    assert.ok(fayrePage.includes(supporter.logo.src), `Fayre page shows ${supporter.id}`);
   }
 });
 

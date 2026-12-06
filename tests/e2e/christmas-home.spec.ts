@@ -16,7 +16,7 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
  const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});
  expect(geometry).toEqual({contained:true,overflow:0});
- await hero.getByRole('link',{name:'Christmas Fayre supporters'}).click();await expect(page).toHaveURL(/\/christmas-fayre-supporters\/$/);
+ await hero.getByRole('link',{name:'Christmas Fayre supporters'}).click();await expect(page).toHaveURL(/\/events\/christmas-fayre-2026\/#fayre-supporters$/);
 });
 
 for(const width of [320,390,768])for(const large of [false,true])test(`homepage identity ${width} enlarged=${large}`,async({page})=>{
