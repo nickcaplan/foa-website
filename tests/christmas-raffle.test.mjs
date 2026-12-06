@@ -6,3 +6,9 @@ test('the closed raffle is gone from the Fayre page and the homepage',async()=>{
   assert.ok(!html.includes('xmas-raffle-title'),`${page}: no raffle section`);
  }
 });
+test('homepage thank-you hero has no raffle or Art Competition button',async()=>{
+ const html=await readFile('dist/index.html','utf8');
+ const hero=html.match(/<section class="thanks-hero"[\s\S]*?<\/section>/)?.[0];
+ assert.ok(hero,'thank-you hero present');
+ assert.ok(!hero.includes('zeffy.com'));assert.ok(!hero.includes('Art Competitio'));
+});
