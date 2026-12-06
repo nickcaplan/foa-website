@@ -34,6 +34,12 @@ const overflowing = (page: Page) =>
       // an accessible name.
       const scroller = element.closest(".fundraising-sources-frame, .fundraising-last-total");
       if (scroller && scroller !== element) continue;
+      // The homepage photo strip (Nick, 6 Dec 2026) scrolls sideways by design.
+      // Only its CONTENTS are skipped - the strip frame stays bounds-checked
+      // below, and the strip test asserts it is keyboard-focusable with an
+      // accessible name and actually scrolls.
+      const photoStrip = element.closest(".thanks-hero__strip");
+      if (photoStrip && photoStrip !== element) continue;
       if (getComputedStyle(element).position === "fixed") continue;
       const box = element.getBoundingClientRect();
       if (box.width > 0 && box.right > limit) found.push(`${element.tagName.toLowerCase()}.${element.className} ends at ${Math.round(box.right)}px`);
@@ -89,6 +95,26 @@ for (const theme of ["day", "night"] as const) {
         expect(box.tabindex, `${box.cls} is keyboard focusable`).toBe("0");
         expect(box.name.length, `${box.cls} has an accessible name`).toBeGreaterThan(0);
       }
+    });
+
+    test("homepage photo strip stays on screen and is keyboard reachable", async ({ page }) => {
+      await page.goto("/");
+      await useLargeText(page);
+      const box = await page.locator(".thanks-hero__strip").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left,
+          right: r.right,
+          tabindex: el.getAttribute("tabindex"),
+          name: el.getAttribute("aria-label") ?? "",
+          scrolls: el.scrollWidth > el.clientWidth + 1,
+        };
+      });
+      expect(box.left, "strip starts on screen").toBeGreaterThanOrEqual(0);
+      expect(box.right, "strip ends on screen").toBeLessThanOrEqual(320.5);
+      expect(box.tabindex, "strip is keyboard focusable").toBe("0");
+      expect(box.name.length, "strip has an accessible name").toBeGreaterThan(0);
+      expect(box.scrolls, "strip actually scrolls sideways at 200% text").toBe(true);
     });
 
     test("footer links stay on screen and the columns stack when they cannot sit side by side", async ({ page }) => {
