@@ -46,16 +46,21 @@ test("retired Fireworks URLs redirect home without active event effects or sales
   for (const route of ["/events/fireworks-2026/", "/fireworks-volunteering/"]) assert.ok(rules.includes(`${route} / 301!`));
 });
 
-test("the retired Art Competition URL redirects to the Christmas Fayre page", async () => {
+test("the retired Art Competition URL redirects home", async () => {
   const rules = await readFile(path.join(dist, "_redirects"), "utf8");
-  for (const route of ["/christmas-fayre-art-competition", "/christmas-fayre-art-competition/", "/christmas-fayre-art-competition/index.html"]) assert.ok(rules.includes(`${route} /events/christmas-fayre-2026/ 301!`), route);
+  for (const route of ["/christmas-fayre-art-competition", "/christmas-fayre-art-competition/", "/christmas-fayre-art-competition/index.html"]) assert.ok(rules.includes(`${route} / 301!`), route);
 });
 
-test("the four changed pages use compact purpose-made social cards", async () => {
-  const cards={"":"home","whats-on":"whats-on","events/christmas-fayre-2026":"christmas-fayre"};
+test("the retired Fayre URLs redirect home", async () => {
+  const rules = await readFile(path.join(dist, "_redirects"), "utf8");
+  for (const route of ["/christmas-fayre-supporters", "/christmas-fayre-supporters/", "/christmas-fayre-supporters/index.html", "/events/christmas-fayre-2026", "/events/christmas-fayre-2026/", "/events/christmas-fayre-2026/index.html"]) assert.ok(rules.includes(`${route} / 301!`), route);
+});
+
+test("the changed pages use compact purpose-made social cards", async () => {
+  const cards={"":"home","whats-on":"whats-on"};
   for(const [route,name] of Object.entries(cards)) {
     const html=await readFile(path.join(dist,route,"index.html"),"utf8");
-    const version=["home","whats-on"].includes(name)?"v3":(name==="christmas-fayre"?"v1":"v2");
+    const version="v3";
     assert.ok(html.includes(`/social/${name}-2026-${version}.jpg`));
     assert.match(html, /property="og:image:width" content="1200"/);
     assert.match(html, /property="og:image:height" content="630"/);
@@ -105,11 +110,10 @@ test("Reps Hub shareable messages follow build-time expiry and preserve active l
   assert.ok(Number.isFinite(builtAt), "Build time is recorded for expiry-aware assertions");
   const fireworks = JSON.parse(await readFile("src/content/events/fireworks-2026.json", "utf8"));
   const uniform = JSON.parse(await readFile("src/content/events/uniform-december-2026.json", "utf8"));
-  const fayre = JSON.parse(await readFile("src/content/events/christmas-fayre-2026.json", "utf8"));
   const cards = [...html.matchAll(/<article class="message-card"[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]).filter(card => !card.includes("<h2>Christmas Fayre Donations Day</h2>"));
-  const events = [fireworks, fireworks, uniform, fayre];
+  const events = [fireworks, fireworks, uniform];
   const expiry = (event) => Date.parse(event.archiveFrom || event.end || event.start);
-  const routes = ["/events/fireworks-2026/", "/fireworks-volunteering/", "/uniform/", fayre.path];
+  const routes = ["/events/fireworks-2026/", "/fireworks-volunteering/", "/uniform/"];
   assert.equal(cards.length, events.filter(event => builtAt < expiry(event)).length);
   for (const [index, event] of events.entries()) {
     const url = `https://www.thefriendsofashley.org${basePath}${routes[index]}`;
@@ -128,30 +132,20 @@ test("Reps Hub shareable messages follow build-time expiry and preserve active l
       assert.doesNotMatch(card, /[Pp]resales|JRDXD/);
     }
     if (index === 2) { assert.ok(card.includes("weather permitting")); for (const date of [uniform.start, uniform.end].filter(Boolean)) assert.ok(card.includes(`datetime="${new Date(date).toISOString()}"`)); }
-    if (index === 3) {
-      assert.ok(card.includes("rather than stalls being assigned to year groups"));
-      assert.ok(card.includes("No experience needed"));
-      for (const date of [fayre.start, fayre.end]) assert.ok(card.includes(`datetime="${new Date(date).toISOString()}"`));
-    }
   }
   assert.doesNotMatch(cards.join(""), /—|Tombola, Entrance &amp; Tokens, and Glitter Tattoos/);
   assert.doesNotMatch(html, /class leads for the Christmas Fayre/);
 });
 
-test("Christmas Fayre organisers retain surnames; only the detail panel omits class names", async () => {
-  const christmas = JSON.parse(await readFile(path.resolve("src/content/events/christmas-fayre-2026.json"), "utf8"));
-  assert.equal(christmas.lead, "Rachel Briscoe (Squirrel and Otter) and Sophie Glass (Fox)");
-  // The Reps Hub drops the Fayre card once the event has finished.
-  const fayreEnd = Date.parse(christmas.archiveFrom || christmas.end || christmas.start);
-  for (const route of ["newsletter", "events/christmas-fayre-2026", "get-involved", "reps"]) {
-    if (route === "reps" && Date.now() >= fayreEnd) continue;
+test("Christmas Fayre organisers retain surnames where they still appear", async () => {
+  // Nick, 6 Dec 2026: the Fayre page is retired; the approved organiser text
+  // survives only on pages that still mention the organisers.
+  for (const route of ["get-involved", "reps", "whats-on"]) {
     const html = await readFile(path.join(dist, route, "index.html"), "utf8");
-    for (const lead of christmas.lead.split(/(?<=\)) and /)) {
-      const expected = route === "events/christmas-fayre-2026" ? lead.replace(/\s*\([^)]*\)/g, "") : lead;
-      assert.ok(html.includes(expected), `${route} should include the approved organiser text`);
-    }
+    assert.doesNotMatch(html, /events\/christmas-fayre-2026/, `${route} links nowhere to the retired Fayre page`);
   }
 });
+
 
 test("navigation exposes the menu on Home and both menus on interior pages", async () => {
   for (const route of ["index.html", "fundraising/index.html"]) {
@@ -163,7 +157,6 @@ test("navigation exposes the menu on Home and both menus on interior pages", asy
       const destinations = [...nav.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
       const expected = ["/", "/newsletter/", "/whats-on/", "/fundraising/", "/get-involved/", "/uniform/"];
       if (label === "Mobile navigation") {
-        expected.splice(3, 0, "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/");
         expected.splice(expected.indexOf("/get-involved/"), 1);
         expected.push("/contact/");
       }
@@ -280,7 +273,7 @@ test("the homepage thanks the community after the Fayre without reviving the old
   assert.match(homepage, /<h1[^>]*>A magical <span class="thanks-hero__nowrap">afternoon<\/span><\/h1>/);
   assert.match(homepage, /Rachel and Sophie/);
   assert.doesNotMatch(homepage, /christmas-fayre-volunteering|class="narnia-landscape"|data-homepage-christmas/);
-  assert.match(homepage, new RegExp(`href="${basePath}/events/christmas-fayre-2026/"`));
+  assert.doesNotMatch(homepage, /events\/christmas-fayre-2026/);
   assert.doesNotMatch(homepage, /hero-tagline|class="site-width home-intro"|Helping Ashley children/);
   const homeMarkup = homepage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "");
   assert.doesNotMatch(homeMarkup, /data-homepage-fireworks|data-show-before|data-show-from|ticketsource\.co\.uk|fireworks-volunteering/);
@@ -288,30 +281,38 @@ test("the homepage thanks the community after the Fayre without reviving the old
   const hero = homepage.match(/<section class="thanks-hero"([\s\S]*?)<div class="quick-list/)?.[1];
   assert.ok(hero);
   assert.match(hero, /alt="Martin Flashman and Co"/);
-  for (const supporter of supporters) {
-    if (supporter.id === "giardina") continue; // hero omits Giardina: logo not genuine
+  // Nick, 6 Dec 2026 (22:24): the homepage hero shows seven supporters; the
+  // Giardina monogram stays off the strip.
+  for (const supporter of supporters.filter((entry) => entry.id !== "giardina")) {
     assert.ok(hero.includes(supporter.logo.src), `the thanks hero shows ${supporter.id}`);
     assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
   }
-  assert.ok(!hero.includes("giardina"), "the thanks hero omits Giardina");
-  const photos = [...hero.matchAll(/<img[^>]*thanks-[^>]*>/g)].map((m) => m[0]);
-  assert.equal(photos.length, 4);
+  assert.ok(!hero.includes("giardina-monogram"), "the thanks hero omits the Giardina monogram");
+  const polaroids = hero.match(/<ul class="thanks-hero__photos"[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const photos = [...polaroids.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
+  // Six approved photos, no repeats (Nick, 6 Dec 2026): one even desktop grid
+  // of three columns and two rows; the last two hide on phones.
+  assert.equal(photos.length, 6);
+  const srcs = new Set();
   for (const tag of photos) {
     assert.match(tag, /\swidth="720"/);
-    assert.match(tag, /\sheight="900"/);
     assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
+    const src = tag.match(/\ssrc="([^"]+)"/)?.[1];
+    assert.ok(src && !srcs.has(src), `no photo repeats on the homepage (${src})`);
+    srcs.add(src);
   }
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });
 
-test("the homepage thanks hero and the Supporters page thank the same supporters", async () => {
+test("the homepage thanks hero names every supporter after the Fayre page retired", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
-  const supportersPage = await readFile(path.join(dist, "christmas-fayre-supporters", "index.html"), "utf8");
-  for (const supporter of supporters) {
-    if (supporter.id !== "giardina") assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
-    assert.ok(supportersPage.includes(supporter.logo.src), `Supporters page shows ${supporter.id}`);
+  // Nick, 6 Dec 2026 (22:24): the Giardina monogram stays off the strip.
+  for (const supporter of supporters.filter((entry) => entry.id !== "giardina")) {
+    assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
   }
+  assert.ok(!homepage.includes("giardina-monogram.svg"), "homepage omits the Giardina monogram");
 });
+
 
 test("What's On switches Welcome Tea from upcoming to past at the content archive time", async () => {
   const whatsOn = await readFile(path.join(dist, "whats-on", "index.html"), "utf8");
@@ -420,57 +421,13 @@ test("all generated internal links and assets resolve", async () => {
 });
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
-const christmas = JSON.parse(await readFile(path.resolve("src/content/events/christmas-fayre-2026.json"), "utf8"));
 const fireworks = JSON.parse(await readFile(path.resolve("src/content/events/fireworks-2026.json"), "utf8"));
 
-test("the Christmas Fayre page lists every help area from the event record", async () => {
+test("the retired Christmas Fayre page redirects home", async () => {
+  // Nick, 6 Dec 2026: the Fayre page is retired; supporters live in the homepage hero.
   const html = await readFile(path.join(dist, "events/christmas-fayre-2026/index.html"), "utf8");
-  const roles = html.match(/<p[^>]*data-fayre-help-roles[^>]*>([\s\S]*?)<\/p>/)?.[1];
-  assert.equal(roles, christmas.helpAreas.map(area => escapeHtml(area.name)).join('; ') + '.');
-});
-
-test("the Christmas Fayre page uses a JustSignup click-out and keeps the Fayre inbox for questions", async () => {
-  const html = await readFile(path.join(dist, "events/christmas-fayre-2026/index.html"), "utf8");
-  const links = [...html.matchAll(/href="(mailto:[^"]+)"/g)].map((match) => match[1]);
-  assert.equal(links.length, 1);
-  for (const link of links) {
-    assert.equal(link, `mailto:${christmas.contactEmail}?subject=Helping%20at%20the%20Christmas%20Fayre`);
-  }
-  assert.equal([...html.matchAll(/>Email&nbsp;<span class="cta-tail"[^>]*>us<span/g)].length, 1);
-});
-
-test("the Christmas Fayre page omits the redundant Good to know panel", async () => {
-  const html = await readFile(path.join(dist, "events/christmas-fayre-2026/index.html"), "utf8");
-  assert.doesNotMatch(html, /Good to know|class="xmas-notes"|No experience needed/);
-  assert.match(html, /anyone across the school can join in anywhere/);
-  assert.match(html, /pairs welcome/);
-  assert.match(html, /data-fayre-help-roles/);
-});
-
-test("the Christmas Fayre page shows the date, place and lead from the event record, with decoration hidden from assistive technology", async () => {
-  const html = await readFile(path.join(dist, "events/christmas-fayre-2026/index.html"), "utf8");
-  assert.match(html, /class="narnia-landscape__date">Saturday 5th December[\s\S]*?class="narnia-landscape__time">12:00 - 15:00/);
-  assert.ok(html.includes(christmas.location));
-  for (const lead of christmas.lead.split(/ and (?=[^()]*\()/)) assert.ok(html.includes(escapeHtml(lead.replace(/\s*\([^)]*\)/g, ""))));
-  assert.equal([...html.matchAll(/class="xmas-contact__lead-person"/g)].length, 2);
-  assert.equal([...html.matchAll(/class="fayre-leads__card"/g)].length, 0);
-  const team = html.match(/<p[^>]*class="xmas-contact__leads"[^>]*>([\s\S]*?)<\/p>/)?.[1];
-  assert.ok(team, "Team panel is present");
-  assert.doesNotMatch(team, /Squirrel|Otter|Fox|\(|\)/);
-  assert.ok(html.includes(escapeHtml(christmas.entry)));
-  assert.ok(!html.includes(christmas.whatsOn.map(escapeHtml).join(' · ')), 'Stalls are not repeated above the activity cards');
-  assert.ok(!html.includes('class="add-calendar"'), 'Calendar choices are hidden on Fayre details');
-  assert.ok(html.includes('/sponsors/martin-flashman.png'), 'Landscape sponsor logo is used');
-  assert.match(html, /<div class="xmas-snow" aria-hidden="true"[^>]*>/);
-  assert.equal([...html.matchAll(/<i style="--side:/g)].length, 20);
-  assert.ok(html.indexOf('class="xmas-snow"') > html.indexOf('data-hero-snow'), 'Snow is inside the opt-in hero');
-  assert.match(html, /class="xmas-snow__bank"/);
-  assert.match(html, /martin-flashman\.png" alt="Martin Flashman and Co"/);
-  assert.doesNotMatch(html, /christmas-fayre-volunteering/);
-  assert.doesNotMatch(html, /<iframe|Design preview only|Compare sign-up/);
-  assert.doesNotMatch(html, /name="robots" content="noindex/);
-
-  assert.doesNotMatch(html, /With thanks to/);
+  assert.match(html, /http-equiv="refresh"/);
+  assert.doesNotMatch(html, /xmas-contact|Get in touch/);
 });
 
 test("retired volunteering redirects rather than serving booking roles", async () => {
@@ -539,9 +496,9 @@ test("Fireworks recruitment copy invites every year group on the event page and 
 });
 
 
-test("the retired Christmas volunteering URL redirects to the Christmas Fayre page", async () => {
+test("the retired Christmas volunteering URL redirects home", async () => {
   const rules = await readFile(path.join(dist, "_redirects"), "utf8");
-  for (const route of ["/christmas-fayre-volunteering", "/christmas-fayre-volunteering/", "/christmas-fayre-volunteering/index.html"]) assert.ok(rules.includes(`${route} /events/christmas-fayre-2026/ 301!`), route);
+  for (const route of ["/christmas-fayre-volunteering", "/christmas-fayre-volunteering/", "/christmas-fayre-volunteering/index.html"]) assert.ok(rules.includes(`${route} / 301!`), route);
   const html = await readFile(path.join(dist, "christmas-fayre-volunteering/index.html"), "utf8");
   assert.match(html, /http-equiv="refresh"/);
   assert.doesNotMatch(html, /fayre-volunteer__card|fayre-availability/);

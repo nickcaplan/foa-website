@@ -20,7 +20,7 @@ test("all pages share the larger desktop introduction/navigation row and an inde
   assert.match(homeHeader, /class="home-introduction"/);
   assert.equal(homepage.match(/class="home-introduction"/g)?.length, 1);
 
-  for (const route of ["uniform/index.html", "events/christmas-fayre-2026/index.html"]) {
+  for (const route of ["uniform/index.html", "whats-on/index.html"]) {
     const html = await readFile(new URL(`../dist/${route}`, import.meta.url), "utf8");
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0];
     assert.ok(header, route);
@@ -30,7 +30,8 @@ test("all pages share the larger desktop introduction/navigation row and an inde
     assert.equal(html.match(/\bdata-theme-toggle(?=[\s=>])/g)?.length, 2, route);
     assert.match(html, /class="mobile-menu-theme"[\s\S]*?data-theme-toggle/, route);
     assert.match(html, /<a class="mobile-menu-home" href="\/(?:foa-website\/)?" aria-label="The Friends of Ashley home">/, route);
-    assert.match(html.slice(menuStartCheck(html)), /href="\/(?:foa-website\/)?events\/christmas-fayre-2026\/"[\s\S]*?aria-label="Christmas Fayre pages"[\s\S]*?href="\/(?:foa-website\/)?christmas-fayre-supporters\/"/, route);
+    // Nick, 6 Dec 2026: the Fayre page is retired; no menu links to it remain.
+    assert.doesNotMatch(html.slice(menuStartCheck(html)), /events\/christmas-fayre-2026/, route);
     assert.doesNotMatch(html.slice(menuStartCheck(html)), /christmas-fayre-art-competition/, route);
     const menuStart = html.indexOf('id="mobile-menu"');
     assert.ok(menuStart > html.indexOf("</header>"), route);

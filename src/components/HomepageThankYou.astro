@@ -2,14 +2,21 @@
 import { withBase } from "../lib/urls";
 import { supporters } from "../lib/supporters";
 
-// The hero strip omits Giardina: the logo file is not their actual logo (removed at the project owner's word).
+// Nick, 6 Dec 2026 (22:24): the homepage hero carries seven supporters; the
+// Giardina monogram stays off the strip (his earlier word, reconfirmed).
 const heroSupporters = supporters.filter((supporter) => supporter.id !== "giardina");
 
+// Six approved photos from the day, no repeats (Nick, 6 Dec 2026). Desktop
+// shows one even grid: three columns, two rows of three. Below 768px the
+// last two hide so the mobile homepage keeps two photo rows; all six stay
+// on the Fayre page gallery. No other shots without the project owner's word.
 const photos = [
-  { file: "joy-letters", caption: "JOY at the Fayre", alt: "Decoupage JOY letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes." },
-  { file: "dioramas", caption: "Narnia dioramas", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth." },
-  { file: "narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost." },
-  { file: "narnia-welcome", caption: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
+  { src: "thanks-joy-letters", caption: "Joy at the Fayre", alt: "Decoupage Joy letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes.", width: 720, height: 900 },
+  { src: "thanks-dioramas", caption: "Narnia dioramas", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth.", width: 720, height: 900 },
+  { src: "thanks-narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost.", width: 720, height: 900 },
+  { src: "thanks-narnia-welcome", caption: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind.", width: 720, height: 900 },
+  { src: "fayre-gift-room", caption: "The Gift Room", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables.", width: 720, height: 405 },
+  { src: "fayre-craft-table", caption: "The Beaver’s Lodge Craft Workshop", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table.", width: 720, height: 405 },
 ];
 ---
 <section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
@@ -21,10 +28,10 @@ const photos = [
         <li>
           <figure>
             <img
-              src={withBase(`/events/thanks-${photo.file}-720.webp`)}
-              srcset={`${withBase(`/events/thanks-${photo.file}-400.webp`)} 400w, ${withBase(`/events/thanks-${photo.file}-720.webp`)} 720w`}
-              sizes="(min-width: 48rem) 15rem, 45vw"
-              width="720" height="900" loading="lazy" decoding="async" alt={photo.alt}
+              src={withBase(`/events/${photo.src}-720.webp`)}
+              srcset={`${withBase(`/events/${photo.src}-400.webp`)} 400w, ${withBase(`/events/${photo.src}-720.webp`)} 720w`}
+              sizes="(min-width: 48rem) 19rem, 45vw"
+              width={photo.width} height={photo.height} loading="lazy" decoding="async" alt={photo.alt}
             />
             <figcaption>{photo.caption}</figcaption>
           </figure>
@@ -32,7 +39,7 @@ const photos = [
       ))}
     </ul>
     <p class="thanks-hero__thanks">A massive thank you to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
-    <div class="thanks-hero__actions"><a class="button thanks-hero__cta" href="https://www.instagram.com/thefriendsofashley/" target="_blank" rel="noopener noreferrer"><span class="cta-label"><span class="cta-word">Follow us on Instagra<span class="cta-tail">m<span class="external-link-icon cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></span></span></span><span class="visually-hidden"> (opens in a new tab)</span></a><a class="button thanks-hero__cta thanks-hero__secondary" href={withBase("/christmas-fayre-supporters/")}><span class="cta-label"><span class="cta-word">Christmas Fayre supporter<span class="cta-tail">s<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a></div>
+    <div class="thanks-hero__actions"><a class="button thanks-hero__cta" href="https://www.instagram.com/thefriendsofashley/" target="_blank" rel="noopener noreferrer"><span class="cta-label"><span class="cta-word">Follow us on Instagra<span class="cta-tail">m<span class="external-link-icon cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></span></span></span><span class="visually-hidden"> (opens in a new tab)</span></a></div>
     <div class="thanks-hero__sponsors">
       <p class="thanks-hero__sponsors-heading">With thanks to our supporters</p>
       <div class="thanks-hero__footer"><span class="sponsor-ribbon"><img src={withBase("/sponsors/martin-flashman.png")} alt="Martin Flashman and Co" width="1280" height="96" loading="lazy" decoding="async" /></span></div>
@@ -58,6 +65,11 @@ const photos = [
 .thanks-hero__photos li:nth-child(2) figure{transform:rotate(.8deg)}
 .thanks-hero__photos li:nth-child(3) figure{transform:rotate(-.6deg)}
 .thanks-hero__photos li:nth-child(4) figure{transform:rotate(1.4deg)}
+.thanks-hero__photos li:nth-child(5) figure{transform:rotate(-.9deg)}
+.thanks-hero__photos li:nth-child(6) figure{transform:rotate(.7deg)}
+/* Nick, 6 Dec 2026: even rows on desktop (three columns, two rows of
+   three); on phones the last two photos hide, keeping two photo rows. */
+@media (max-width:47.99rem){.thanks-hero__photos li:nth-child(n+5){display:none}}
 .thanks-hero__photos img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;background:#dcd6c8}
 .thanks-hero__photos figure{display:flex;flex-direction:column}.thanks-hero__photos figcaption{display:flex;flex-direction:column;justify-content:center;height:calc(10em - 110px);/* hold 1 line at 100% text, up to 4 lines at 200% (320px); em grows with text zoom, px does not. Wider frames wrap less: height steps down at 21rem */padding:.45rem 0;font-family:Georgia,serif;font-style:italic;font-size:.9rem;line-height:1.25;text-align:center;overflow:hidden;overflow-wrap:break-word}
 .thanks-hero__thanks{margin:.9rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
@@ -80,6 +92,6 @@ const photos = [
 @media (max-width:26rem){.thanks-hero .thanks-hero__actions{display:grid;grid-auto-rows:1fr}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:2rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.6rem}}
 @media (max-width:23rem){.thanks-hero__body{padding-inline:6px}.thanks-hero .thanks-hero__actions{display:grid;justify-items:stretch;grid-auto-rows:1fr;width:calc(100% + 12px);margin-inline:-6px}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:0 1.75rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.3rem;inset-inline-end:.3rem!important}}
 @media (min-width:21rem){.thanks-hero__photos figcaption{height:calc(7.75em - 76px)}}
-@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}.thanks-hero__photos{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem}}
+@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}.thanks-hero__photos{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}}
 @media (prefers-reduced-motion:reduce){.thanks-hero__photos figure{transform:none}}
 </style>

@@ -11,12 +11,26 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(hero.getByText('Rachel and Sophie')).toBeVisible();
  await expect(page.locator('.sponsor-ribbon img')).toHaveAttribute('alt','Martin Flashman and Co');
  const photos=hero.locator('.thanks-hero__photos img');
- await expect(photos).toHaveCount(4);
- for(const img of await photos.all()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}
+ await expect(photos).toHaveCount(6);
+ const photoLis=hero.locator('.thanks-hero__photos li');
+ if(width<768){
+  // Nick, 6 Dec 2026: two photo rows on mobile - the 5th and 6th photos hide.
+  await expect(photoLis.nth(4)).toBeHidden();
+  await expect(photoLis.nth(5)).toBeHidden();
+ }else{
+  // Nick, 6 Dec 2026: even rows on desktop - three columns, two rows of three.
+  await expect(photoLis.nth(4)).toBeVisible();
+  await expect(photoLis.nth(5)).toBeVisible();
+ }
+ for(const img of await photos.all()){if(await img.isVisible()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}}
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
- const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});
+ // Every visible hero element stays inside the hero frame and nothing widens the page.
+ // Hidden photos (5th and 6th below 768px) measure zero rects and are skipped.
+ const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].filter(k=>k.getClientRects().length>0).every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});
  expect(geometry).toEqual({contained:true,overflow:0});
- await hero.getByRole('link',{name:'Christmas Fayre supporters'}).click();await expect(page).toHaveURL(/\/christmas-fayre-supporters\/$/);
+ // Nick, 6 Dec 2026: the supporters live in the homepage hero; the Fayre page is retired.
+ // Seven logos: the Giardina monogram stays off the strip (Nick, 6 Dec 22:24).
+ await expect(hero.locator('.thanks-hero__sponsor-strip img')).toHaveCount(7);
 });
 
 for(const width of [320,390,768])for(const large of [false,true])test(`homepage identity ${width} enlarged=${large}`,async({page})=>{

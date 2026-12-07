@@ -33,8 +33,8 @@ test.describe("without JavaScript", () => {
     await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(main.getByRole("heading", { level: 1 })).toHaveText("A magical afternoon");
     await expect(main.getByRole("heading", { name: "Welcome Tea" })).toHaveCount(0);
-    await expect(main.getByRole("link", { name: "Christmas Fayre supporters", exact: true })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Christmas Fayre supporters", exact: true })).toHaveAttribute("href", "/christmas-fayre-supporters/");
+    // Nick, 6 Dec 2026: the supporters strip lives in the homepage hero.
+    await expect(main.locator(".thanks-hero__sponsor-strip img")).toHaveCount(7);
     await expect(main.getByRole("link", { name: /Fayre guide download/ })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Get Involved", exact: true })).toHaveAttribute("href", "/get-involved/");
   });

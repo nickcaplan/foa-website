@@ -181,26 +181,18 @@ test.describe("mobile navigation", () => {
 
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(navigation.getByRole("link"))
-      .toHaveText(["Home", "Newsletter", "What's On", "Christmas Fayre", "Fayre Supporters", "Fundraising", "Uniform", "Contact Us"]);
-    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(7);
+      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Uniform", "Contact Us"]);
+    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(5);
     for (const arrow of await navigation.locator(".mobile-menu-arrow").all()) {
       await expect(arrow).toHaveAttribute("aria-hidden", "true");
     }
     const typography = await navigation.evaluate((element) => {
       const main = getComputedStyle(element.querySelector("a")!);
-      const event = getComputedStyle(element.querySelector(".mobile-menu-events a")!);
-      return { mainSize: main.fontSize, eventSize: event.fontSize, mainFont: main.fontFamily, eventFont: event.fontFamily };
+      return { mainSize: main.fontSize, mainFont: main.fontFamily };
     });
     expect(typography.mainSize).toBe("22px");
-    expect(typography.eventSize).toBe("21px");
-    expect(typography.eventFont).toBe(typography.mainFont);
     await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "104px");
 
-    await navigation.getByRole("link", { name: "Fayre Supporters", exact: true }).click();
-    await expect(page).toHaveURL(/\/christmas-fayre-supporters\/$/);
-    await expect(page.locator("[data-mobile-menu]")).toHaveAttribute("aria-hidden", "true");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Fayre Supporters", exact: true })).toHaveAttribute("aria-current", "page");
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Uniform" }).click();
     await expect(page).toHaveURL(/\/uniform\/$/);
     await expect(page.locator("[data-mobile-menu]")).toHaveAttribute("aria-hidden", "true");

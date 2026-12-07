@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 
 const load = (name: string) => JSON.parse(readFileSync(new URL(`../../src/content/events/${name}.json`, import.meta.url), "utf8"));
 // Use a still-listed event to test archive transitions; Fireworks is permanently excluded.
-const event = load("christmas-fayre-2026");
+const event = load("uniform-november-2026");
+// Two uniform sales share this title; pin the November one by its expiry.
+const eventExpiry = `${event.end.replace("+00:00", ".000Z")}`;
 const boundary = Date.parse(event.end);
 const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: "Europe/London" }).format(new Date(event.start));
 
@@ -146,9 +148,9 @@ for (const width of [390, 1440]) {
     await page.goto("/whats-on/");
     await expect(page.locator(".term-earlier")).toHaveAttribute("open", "");
     const archive = page.locator("[data-yearview-earlier]");
-    const archivedEvent = archive.locator(".event-list-item:not([hidden])").and(page.locator(`[data-event-title="${event.title}"]`));
+    const archivedEvent = archive.locator(".event-list-item:not([hidden])").and(page.locator(`[data-event-title="${event.title}"][data-show-from="${eventExpiry}"]`));
     await expect(archivedEvent).toHaveCount(1);
-    await expect(archive.locator("[data-earlier-month]").filter({has: page.locator(`[data-event-title="${event.title}"]`)}).locator(".term-month-heading")).toHaveText(monthLabel);
+    await expect(archive.locator("[data-earlier-month]").filter({has: page.locator(`[data-event-title="${event.title}"][data-show-from="${eventExpiry}"]`)}).locator(".term-month-heading")).toHaveText(monthLabel);
     const link = archivedEvent.getByRole("link", { name: event.title });
     await link.focus();
     const inventory = () => archive.locator(".event-list-item:not([hidden])").allTextContents();
@@ -168,8 +170,8 @@ for (const width of [390, 1440]) {
 test("an event crossing its end switches once without dropping or duplicating visible events", async ({ page }) => {
   await page.clock.install({ time: new Date(boundary - 30_000) });
   await page.goto("/whats-on/");
-  const upcoming = page.locator('[data-past="false"]').and(page.locator(`[data-event-title="${event.title}"]`));
-  const archived = page.locator('[data-past="true"]').and(page.locator(`[data-event-title="${event.title}"]`));
+  const upcoming = page.locator('[data-past="false"]').and(page.locator(`[data-event-title="${event.title}"][data-expires-at="${eventExpiry}"]`));
+  const archived = page.locator('[data-past="true"]').and(page.locator(`[data-event-title="${event.title}"][data-show-from="${eventExpiry}"]`));
   await expect(upcoming).toHaveJSProperty("hidden", false);
   await expect(archived).toHaveJSProperty("hidden", true);
   const count = await page.locator(".event-list-item:not([hidden])").count();
@@ -198,7 +200,7 @@ test("upcoming actions and information survive refreshes and narrow enlarged tex
   await page.clock.install({ time: new Date("2026-10-18T12:00:00Z") });
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/whats-on/");
-  await expect(page.locator('[data-event-title="Christmas Fayre"][data-past="false"]').filter({ hasText: "Event details" })).toBeVisible();
+  await expect(page.locator('[data-event-title="Pre-loved uniform and Christmas jumper sale"][data-past="false"]').filter({ hasText: "Uniform details" })).toBeVisible();
   await page.getByText("What are Happy Bags?", { exact: true }).first().click();
   const info = page.locator(".event-list-info").first();
   await page.clock.runFor(60_000);

@@ -91,6 +91,17 @@ for (const theme of ["day", "night"] as const) {
       }
     });
 
+    test("homepage photo grid keeps two rows on phones", async ({ page }) => {
+      await page.goto("/");
+      await useLargeText(page);
+      // Nick, 6 Dec 2026: at most two photo rows on the mobile homepage - the
+      // 5th and 6th photos hide below 768px, leaving two polaroid rows.
+      const lis = page.locator(".thanks-hero__photos li");
+      await expect(lis).toHaveCount(6);
+      await expect(lis.nth(4)).toBeHidden();
+      await expect(lis.nth(5)).toBeHidden();
+    });
+
     test("footer links stay on screen and the columns stack when they cannot sit side by side", async ({ page }) => {
       await page.goto("/");
       await useLargeText(page);
@@ -141,16 +152,7 @@ for (const theme of ["day", "night"] as const) {
       expect(spill, "text that runs past the parchment edge").toEqual([]);
     });
 
-    test("Christmas Fayre When, Where and Led by rows wrap instead of clipping", async ({ page }) => {
-      await page.goto("/events/christmas-fayre-2026/");
-      await useLargeText(page);
-      const rights = await page.locator(".xmas-facts dd, .xmas-facts dd *").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
-      expect(Math.max(...rights)).toBeLessThanOrEqual(320);
-      const button = page.locator(".xmas-actions .button").first();
-      const radius = await button.evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
-      const height = await button.evaluate((element) => element.getBoundingClientRect().height);
-      expect(radius, "a button that wraps onto several lines is a rounded box, not an oval").toBeLessThan(height / 2);
-    });
+
 
     test("About panel and its buttons stay inside the panel without breaking words", async ({ page }) => {
       await page.goto("/about/");

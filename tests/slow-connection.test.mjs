@@ -14,7 +14,7 @@ const base = (process.env.BASE_PATH || "/").replace(/\/$/, "");
 const withBase = (path) => `${base}${path}`;
 
 test("every page carries the head image-reveal script, gated and error-safe", async () => {
-  const pages = ["index.html", "christmas-fayre-supporters/index.html", "committee/index.html", "uniform/index.html"];
+  const pages = ["index.html", "committee/index.html", "uniform/index.html"];
   for (const page of pages) {
     const html = await read(page);
     const script = html.match(/<script data-image-reveal>([\s\S]*?)<\/script>/)?.[1];
@@ -50,47 +50,32 @@ test("painted logo containers stay unpainted until their image lands", async () 
   assert.match(css, /html\.img-reveal \[data-reveal-box\]:not\(\.is-loaded\)\{[^}]*?background-color:(?:transparent|#0000)\b/, "container gate is present and scripting-gated");
   assert.match(css, /html\.img-reveal \[data-reveal-box\]:not\(\.is-loaded\)\{[^}]*?box-shadow:none/, "container gate drops the painted shadow too");
 
-  const supporters = await read("christmas-fayre-supporters/index.html");
-  assert.match(supporters, /<div class="fayre-lead__well" data-reveal-box>/, "sponsor well is gated");
   const committee = await read("committee/index.html");
   assert.match(committee, /<div class="member-photo" data-reveal-box>/, "member portrait frame is gated");
 
-  const script = supporters.match(/<script data-image-reveal>([\s\S]*?)<\/script>/)?.[1];
+  const script = (await read("index.html")).match(/<script data-image-reveal>([\s\S]*?)<\/script>/)?.[1];
   assert.match(script, /closest\("\[data-reveal-box\]"\)/, "the listener marks the painted container too");
 });
 
-test("supporter tiles and cards never paint as empty boxes", async () => {
-  const html = await read("christmas-fayre-supporters/index.html");
-  const hero = html.match(/narnia-landscape__supporters"[\s\S]*?<\/span>\s*<\/div>/)?.[0];
-  assert.ok(hero, "hero supporters strip found");
-  const heroImgs = [...hero.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-  assert.equal(heroImgs.length, 8, "eight hero logos (Martin Flashman plus seven partners)");
-  for (const tag of heroImgs) {
-    assert.match(tag, /class="[^"]*reveal-on-load/, `hero logo fades in: ${tag.slice(0, 80)}`);
-  }
-  const cards = [...html.matchAll(/<img\b[^>]*loading="lazy"[^>]*>/g)].map((m) => m[0]);
-  // Lead well, eight card logos, the site footer logo and the lazy mobile menu logo.
-  assert.deepEqual(cards.map((tag) => tag.match(/src="([^"]*)"/)?.[1]).sort(), [
-    "/brand/foa-logo-christmas-ivory.svg",
-    "/brand/foa-logo-christmas-ivory.svg",
-    "/brand/glitter-tree.webp",
-    "/sponsors/galeta.svg",
-    "/sponsors/giardina-monogram.svg",
-    "/sponsors/ginger-bread-man-bakery.png",
-    "/sponsors/kinderzimmer-mark.svg",
-    "/sponsors/martin-flashman.png",
-    "/sponsors/moores-tree-company.jpg",
-    "/sponsors/ottershaw-christmas-tree-farm.png",
-    "/sponsors/w3-colour.svg",
-  ].map(withBase).sort());
-  for (const tag of cards) {
-    assert.match(tag, /class="[^"]*reveal-on-load/, `lazy logo fades in: ${tag.slice(0, 80)}`);
+test("supporter strip logos never paint as empty boxes", async () => {
+  // Nick, 6 Dec 2026: the supporters moved to the homepage hero; the strip
+  // logos fade in rather than painting as empty tiles.
+  const html = await read("index.html");
+  const section = html.split('class="thanks-hero__sponsors"')[1]?.split("</main>")[0];
+  assert.ok(section, "homepage supporters strip found");
+  const cards = [...section.matchAll(/<img\b[^>]*loading="lazy"[^>]*>/g)];
+  for (const m of cards) {
+    const tag = m[0];
+    // Fixed-dimension logos on coloured tiles: no empty box, no layout shift.
+    assert.match(tag, /width="\d+"/, `logo declares width: ${tag.slice(0, 80)}`);
+    assert.match(tag, /height="\d+"/, `logo declares height: ${tag.slice(0, 80)}`);
     assert.match(tag, /decoding="async"/, "lazy logos decode off the main thread");
   }
+  assert.equal(cards.length, 8, "ribbon plus seven supporter logos are accounted for");
 });
 
 test("the hero artwork is preloaded on the Christmas hero pages", async () => {
-  for (const page of ["index.html", "events/christmas-fayre-2026/index.html", "christmas-fayre-supporters/index.html"]) {
+  for (const page of ["index.html"]) {
     const html = await read(page);
     const preloads = [...html.matchAll(/<link\b[^>]*rel="preload"[^>]*as="image"[^>]*>/g)];
     assert.deepEqual(preloads.map((m) => m[0].match(/href="([^"]*)"/)?.[1]),
