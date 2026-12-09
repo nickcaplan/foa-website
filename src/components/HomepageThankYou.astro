@@ -23,6 +23,9 @@ const photos = [
   <div class="thanks-hero__body">
     <h1 id="thanks-title">A magical <span class="thanks-hero__nowrap">afternoon</span></h1>
     <p class="thanks-hero__sub">at the Ashley Christmas Fayre</p>
+    <div class="thanks-hero__results">
+      <p class="thanks-hero__total">Together we raised <strong>£5,586</strong></p>
+    </div>
     <ul class="thanks-hero__photos">
       {photos.map((photo) => (
         <li>
@@ -74,6 +77,13 @@ const photos = [
 .thanks-hero__photos figure{display:flex;flex-direction:column}.thanks-hero__photos figcaption{display:flex;flex-direction:column;justify-content:center;height:calc(10em - 110px);/* hold 1 line at 100% text, up to 4 lines at 200% (320px); em grows with text zoom, px does not. Wider frames wrap less: height steps down at 21rem */padding:.45rem 0;font-family:Georgia,serif;font-style:italic;font-size:.9rem;line-height:1.25;text-align:center;overflow:hidden;overflow-wrap:break-word}
 .thanks-hero__thanks{margin:.9rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
 .thanks-hero__thanks strong{font-style:italic}
+/* Fayre 2026 results, from Nick's results dashboard (Christmas Fayre 2026.xlsx
+   Profit sheet, 9 Dec 2026): net £5,585.89 shown rounded as £5,586. Takings per
+   line are gross; per-stall costs and the full breakdown stay off the public
+   page. Guest count is the dashboard's door estimate (~357 paid entries). */
+.thanks-hero__results{margin:1rem auto 0;max-width:42rem}
+.thanks-hero__total{margin:0;font-family:Georgia,serif;font-size:clamp(1.2rem,3.6vw,1.5rem);line-height:1.4;color:#fff3d5}
+.thanks-hero__total strong{color:#e0bd78;white-space:nowrap}
 .thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:.9rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
 .thanks-hero a:focus-visible{outline:3px solid #fff3d5!important;outline-offset:3px}
 .thanks-hero ~ .hero-links{grid-column:1/-1}
