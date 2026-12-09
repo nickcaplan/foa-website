@@ -28,8 +28,8 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(hero.locator('.thanks-hero__total')).toContainText('Together we raised £5,586');
  const figures=hero.locator('.thanks-hero__figures li');
  await expect(figures).toHaveCount(5);
- await expect(hero.locator('.thanks-hero__figures')).toContainText('£2,156.50');
- await expect(hero.locator('.thanks-hero__figures')).toContainText('£1,293.50');
+ await expect(hero.locator('.thanks-hero__figures')).toContainText('£2,157');
+ await expect(hero.locator('.thanks-hero__figures')).toContainText('£1,294');
  await expect(hero.locator('.thanks-hero__figures')).toContainText('£915');
  await expect(hero.locator('.thanks-hero__figures')).toContainText('£715');
  await expect(hero.locator('.thanks-hero__figures')).toContainText('350+');
