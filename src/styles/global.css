@@ -3727,6 +3727,29 @@ body.menu-open .cookie-banner {
   font-weight: 700;
 }
 
+.uniform-raised {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  margin: 1.5rem 0 0.3rem;
+  color: var(--heading);
+}
+
+.uniform-raised strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 6vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.uniform-raised span {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
 .fundraising-support-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
