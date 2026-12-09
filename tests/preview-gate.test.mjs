@@ -49,7 +49,7 @@ for (const latest of [pr(),pr(['preview','netlify']),pr(['preview','render-previ
  test('consent/head changes during API calls prevent publication',async()=>{const h=harness(pr(['preview']),[],latest);await h.run();assert.deepEqual(h.writes.map(x=>x[0]),['commit']);});
 }
 test('workflow uses trusted code, pinned actions and serial per-PR execution',()=>{
- const s=readFileSync('.github/workflows/preview-on-label.yml','utf8');assert.match(s,/pull_request_target:/);assert.match(s,/persist-credentials: false/);assert.match(s,/cancel-in-progress: false/);assert.doesNotMatch(s,/ref:.*head|git push|--force/);assert.equal((s.match(/uses: .*@[a-f0-9]{40}/g)||[]).length,2);
+ const s=readFileSync('.github/workflows/preview-on-label.yml','utf8');assert.match(s,/pull_request:/);assert.doesNotMatch(s,/^\s+pull_request_target:/m);assert.match(s,/ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);assert.match(s,/persist-credentials: false/);assert.match(s,/cancel-in-progress: false/);assert.doesNotMatch(s,/ref:.*head|git push|--force/);assert.equal((s.match(/uses: .*@[a-f0-9]{40}/g)||[]).length,2);
 });
 test('retired router cannot amend, force-push or change labels',()=>{
  const s=readFileSync('scripts/preview-route.mjs','utf8');assert.doesNotMatch(s,/--amend|--force|fetch\(|alignPreviewLabel|NETLIFY_TOKEN/);assert.match(s,/startsWith\('\[CF-Pages-Skip\]'\)/);

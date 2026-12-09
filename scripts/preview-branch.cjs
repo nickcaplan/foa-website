@@ -1,4 +1,5 @@
-// Loaded only from the trusted base checkout by pull_request_target.
+// Loaded only from the trusted base checkout: the preview workflow pins
+// actions/checkout to the pull request base SHA, so no pull-request code runs.
 module.exports = async ({github, context, core}) => {
   const {owner, repo} = context.repo;
   const number = context.payload.pull_request.number;
