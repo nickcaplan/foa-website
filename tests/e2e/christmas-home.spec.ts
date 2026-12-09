@@ -24,14 +24,10 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  }
  for(const img of await photos.all()){if(await img.isVisible()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}}
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
- // Fayre 2026 results (Nick, 9 Dec 2026): net total plus headline takings; costs stay private.
+ // Fayre 2026 results (Nick, 9 Dec 2026): net total and guest count only, no breakdown; costs stay private.
  await expect(hero.locator('.thanks-hero__total')).toContainText('Together we raised £5,586');
  const figures=hero.locator('.thanks-hero__figures li');
- await expect(figures).toHaveCount(5);
- await expect(hero.locator('.thanks-hero__figures')).toContainText('£2,157');
- await expect(hero.locator('.thanks-hero__figures')).toContainText('£1,294');
- await expect(hero.locator('.thanks-hero__figures')).toContainText('£915');
- await expect(hero.locator('.thanks-hero__figures')).toContainText('£715');
+ await expect(figures).toHaveCount(1);
  await expect(hero.locator('.thanks-hero__figures')).toContainText('350+');
  // Every visible hero element stays inside the hero frame and nothing widens the page.
  // Hidden photos (5th and 6th below 768px) measure zero rects and are skipped.
