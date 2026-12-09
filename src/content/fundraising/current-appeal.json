@@ -2,12 +2,12 @@
   "title": "Fundraising 2026/27",
   "target": 25000,
   "sources": [
-    { "label": "Uniform Sales", "amount": 210 },
+    { "label": "Uniform Sales", "amount": 525 },
     { "label": "Happy Bags", "amount": 220 },
     { "label": "Art Projects for Schools", "amount": 1027 }
   ],
   "donateUrl": "https://www.justgiving.com/charity/Friends-of-Ashley",
-  "updated": "2026-10-05",
+  "updated": "2026-12-09",
   "previousYear": {
     "year": "2025/26",
     "raised": 25730,
