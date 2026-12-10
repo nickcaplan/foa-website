@@ -86,9 +86,11 @@ test("the newsletter page presents the latest issue first and archives the rest"
   assert.ok(latestStart !== -1 && archiveStart > latestStart, "latest section should come before the archive");
 
   const escape = (text) => text.replaceAll("&", "&amp;");
-  // The page h1 names the latest issue; every paper sheet also carries its
+  // The page h1 names the latest issue. From 10 Dec 2026 the Christmas issue
+  // keeps its short title in the hero with a non-breaking hyphen and does not
+  // repeat it on the paper (Nick's approved mock); other papers carry their
   // original collection title beneath the letterhead.
-  const heroTitle = (title) => escape(`${title.replace(/\s+News$/, "").trim()} Newsletter`);
+  const heroTitle = (title) => title === "Christmas Round-up" ? "Christmas Round\u2011up" : escape(`${title.replace(/\s+News$/, "").trim()} Newsletter`);
   const beforeArchive = html.slice(0, archiveStart);
   const latestSection = html.slice(latestStart, archiveStart);
   const archiveSection = html.slice(archiveStart, html.indexOf('<aside class="newsletter-issue-index"'));
@@ -97,8 +99,13 @@ test("the newsletter page presents the latest issue first and archives the rest"
     if (data.latest) {
       assert.ok(beforeArchive.includes(`<h1>${heroTitle(data.title)}</h1>`), `${id} is marked latest but its title does not name the page`);
       assert.ok(latestSection.includes("newsletter-issue newsletter-sheet"), "latest section should present the issue sheet");
-      const titleClass = id === "christmas-round-up-2026" ? "newsletter-summary-label newsletter-christmas-title" : "newsletter-summary-label";
-      assert.ok(latestSection.includes(`<p class="${titleClass}">${title}</p>`), `${id} should show its collection title on the paper`);
+      if (id === "christmas-round-up-2026") {
+        // One title only, in the hero (Nick, 10 Dec 2026): the paper must not
+        // repeat it.
+        assert.ok(!latestSection.includes('<p class="newsletter-summary-label'), `${id} should not repeat its title on the paper`);
+      } else {
+        assert.ok(latestSection.includes(`<p class="newsletter-summary-label">${title}</p>`), `${id} should show its collection title on the paper`);
+      }
       assert.ok(!archiveSection.includes(`>${title}<`), `${id} is latest but also appears in the archive`);
     } else {
       assert.ok(archiveSection.includes(title), `${id} should be in the archive`);

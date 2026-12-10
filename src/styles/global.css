@@ -1577,23 +1577,6 @@ svg.cta-icon {
   font-size: min(1.8rem, 10vw);
 }
 
-  .newsletter-sheet .newsletter-christmas-title { color: #742f3c; }
-  .newsletter-christmas-divider {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    max-width: 20rem;
-    margin: 0.35rem auto 0;
-  }
-  .newsletter-christmas-divider::before,
-  .newsletter-christmas-divider::after {
-    content: "";
-    flex: 1;
-    border-top: 1px solid #b99d52;
-  }
-  .newsletter-christmas-divider img { display: block; flex: none; }
-
 .newsletter-summary-date {
   display: block;
   margin: 0.35rem 0 0;

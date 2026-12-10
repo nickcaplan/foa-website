@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-test("the newsletter uses the standard site logo on desktop, mobile and in the menu with a festive logo only on the Christmas round-up letterhead", async () => {
+test("the newsletter uses the standard site logo on desktop, mobile and in the menu, with no logo on the Christmas round-up letterhead", async () => {
   // Approved 17th October 2026: no envelope variant anywhere on the page.
   const html = await readFile(new URL("../dist/newsletter/index.html", import.meta.url), "utf8");
   assert.doesNotMatch(html, /newsletter-logo-page/);
@@ -24,12 +24,18 @@ test("the newsletter uses the standard site logo on desktop, mobile and in the m
   assert.match(html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? "", /src="[^"]*\/brand\/foa-logo-ivory\.svg"/);
   const letterheads = html.match(/class="newsletter-letterhead"[^>]*>[\s\S]*?<\/div>/g);
   assert.ok(letterheads?.length);
-  const christmas = html.match(/id="newsletter-issue-christmas-round-up-2026"[^>]*>\s*<div class="newsletter-letterhead"[^>]*>[\s\S]*?<\/div>/)?.[0];
-  if (christmas && html.includes('class="newsletter-summary-label newsletter-christmas-title"')) {
-    assert.match(christmas, /src="[^"]*\/brand\/foa-logo-christmas\.svg"/);
+  // Nick, 10 Dec 2026: the Christmas round-up paper leads with the Fayre photo
+  // and its letterhead carries no logo at all; archived letterheads keep the
+  // standard mark.
+  const christmas = html.match(/id="newsletter-issue-christmas-round-up-2026"[^>]*>[\s\S]*?<div class="newsletter-letterhead"[^>]*>[\s\S]*?<\/div>/)?.[0];
+  if (christmas) {
+    assert.ok(christmas.includes('class="newsletter-issue-photo"'), "the Christmas round-up leads with its Fayre photo");
+    const christmasLetterhead = christmas.match(/class="newsletter-letterhead"[^>]*>[\s\S]*?<\/div>/)?.[0];
+    assert.ok(christmasLetterhead);
+    assert.doesNotMatch(christmasLetterhead, /<img/, "the Christmas round-up letterhead carries no logo");
   }
   for (const letterhead of letterheads) {
-    if (christmas?.includes(letterhead) && html.includes('class="newsletter-summary-label newsletter-christmas-title"')) continue;
+    if (christmas?.includes(letterhead)) continue;
     assert.match(letterhead, /src="[^"]*\/brand\/foa-logo\.svg"/);
   }
 });

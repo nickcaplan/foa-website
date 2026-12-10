@@ -3,13 +3,6 @@ import { withBase } from "../lib/urls";
 
 const photos = [
   {
-    slug: "thanks-joy-letters",
-    caption: "Joy at the Christmas Fayre",
-    height: 900,
-    position: "50% 80%",
-    alt: "Decorated Joy letters beside a lit wreath and printed Fayre programmes.",
-  },
-  {
     slug: "thanks-wardrobe",
     caption: "Through the wardrobe",
     height: 542,
@@ -35,7 +28,7 @@ const photos = [
 <style>
   .newsletter-fayre-photos {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(0.5rem, 2vw, 1rem);
     margin-block: 1rem 0.25rem;
   }
@@ -46,7 +39,7 @@ const photos = [
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1;
+    aspect-ratio: 2.3;
     object-fit: cover;
     border-radius: 0.2rem;
   }

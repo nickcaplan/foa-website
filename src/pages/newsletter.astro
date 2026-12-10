@@ -19,16 +19,16 @@ const previous = newsletters.filter(({ id }) => id !== latestIssue.id);
 const formatDateWithOrdinal = ordinalDateFormatter({ weekday: "long", timeZone: "UTC" });
 if (!latest.published) throw new Error("Latest newsletter publication date is missing");
 const socialTitle = `${formatDateWithOrdinal(latest.published)} Newsletter | The Friends of Ashley`;
-const newsletterName = (title: string) => `${title.replace(/\s+News$/, "").trim()} Newsletter`;
+const newsletterName = (title: string) => title === "Christmas Round-up" ? "Christmas Round\u2011up" : `${title.replace(/\s+News$/, "").trim()} Newsletter`;
 ---
 <BaseLayout title="Newsletter" description="The latest news from The Friends of Ashley and previous newsletters." socialTitle={socialTitle} socialDescription={latest.summary} image="/brand/foa-logo-newsletter-envelope-og.png" imageAlt="The Friends of Ashley logo resting on an open envelope with a heart." imageWidth={1200} imageHeight={630}>
-  <PageHero eyebrow="The FOA updates" title={newsletterName(latest.title)} intro="School and PTA news from The Friends of Ashley." />
-  <section class="content-section content-section--compact content-section--desktop-snug newsletter-reader-container"><div class="site-width newsletter-page">
+  <PageHero eyebrow="The FOA newsletter" title={newsletterName(latest.title)} />
+  <section class="content-section content-section--snug content-section--desktop-snug newsletter-reader-container"><div class="site-width newsletter-page">
     <section class="newsletter-section newsletter-board newsletter-reading-board" aria-label="Newsletter reading board">
       <article class="newsletter-issue newsletter-sheet" id={`newsletter-issue-${latestIssue.id}`} tabindex="-1">
-        <div class="newsletter-letterhead"><img class="reveal-on-load" src={withBase(christmasRoundUp ? "/brand/foa-logo-christmas.svg" : "/brand/foa-logo.svg")} alt="" width="44" height="44" decoding="async"><span>The Friends of Ashley</span>{latest.published && <time class="newsletter-letterhead-date" datetime={latest.published.toISOString()}>{formatDateWithOrdinal(latest.published)}</time>}</div>
-        <p class:list={["newsletter-summary-label", { "newsletter-christmas-title": christmasRoundUp }]}>{latest.title}</p>
-        {christmasRoundUp && <div class="newsletter-christmas-divider" aria-hidden="true"><img src={withBase("/brand/christmas-holly.svg")} alt="" width="46" height="37" /></div>}
+        {christmasRoundUp && <div class="newsletter-issue-photo"><img src={withBase("/events/thanks-joy-letters-720.webp")} alt="Decorated Joy letters and printed programmes from the Christmas Fayre." width="720" height="900" decoding="async"/></div>}
+        <div class="newsletter-letterhead">{!christmasRoundUp && <img class="reveal-on-load" src={withBase("/brand/foa-logo.svg")} alt="" width="44" height="44" decoding="async"/>}<span>The Friends of Ashley</span>{latest.published && <time class="newsletter-letterhead-date" datetime={latest.published.toISOString()}>{formatDateWithOrdinal(latest.published)}</time>}</div>
+        {!christmasRoundUp && <p class="newsletter-summary-label">{latest.title}</p>}
         {latestSections.map((section, index) => (
           <NewsletterSection section={section} lead={index === 0} internalArrows>
             {christmasRoundUp && section.title === "Christmas Fayre: thank you!" && <>
@@ -258,3 +258,8 @@ const newsletterName = (title: string) => `${title.replace(/\s+News$/, "").trim(
     });
   });
 </script>
+
+<style is:global>
+.newsletter-issue-photo{margin:0 0 .85rem}
+.newsletter-issue-photo img{width:100%;display:block;height:auto;aspect-ratio:2.3;object-fit:cover;object-position:50% 75%;border-radius:.2rem}
+</style>

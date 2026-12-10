@@ -11,14 +11,24 @@ test.describe("Newsletter expansion", () => {
     await expect(page.locator(".newsletter-issue").getByRole("heading", { name: "Christmas Fayre: thank you!", exact: true })).toBeVisible();
   });
 
-  test("the Fayre photo pair belongs to the round-up story, not the archive", async ({ page }) => {
+  test("the lead Joy photo tops the paper and the wardrobe photo stays in the round-up story, not the archive", async ({ page }) => {
     const issue = page.locator(".newsletter-issue");
+    // Nick's approved mock, 10 Dec 2026: the Joy photo leads the paper directly
+    // above the letterhead, without a caption, and is not repeated downstream.
+    const lead = issue.locator(".newsletter-issue-photo");
+    await expect(lead).toHaveCount(1);
+    const leadImage = lead.getByRole("img");
+    await expect(leadImage).toHaveCount(1);
+    await expect(leadImage).toHaveAttribute("alt", /Joy letters/);
+    await expect(lead.locator("figcaption")).toHaveCount(0);
+    await expect(issue.getByRole("img", { name: /Joy letters/ })).toHaveCount(1);
+    expect(await lead.evaluate((el) => el.nextElementSibling?.classList.contains("newsletter-letterhead") ?? false)).toBe(true);
     const story = issue.locator("section", { has: page.getByRole("heading", { name: "Christmas Fayre: thank you!", exact: true }) });
     const photos = story.locator(".newsletter-fayre-photos figure");
-    await expect(photos).toHaveCount(2);
-    await expect(photos.locator("figcaption")).toHaveText(["Joy at the Christmas Fayre", "Through the wardrobe"]);
+    await expect(photos).toHaveCount(1);
+    await expect(photos.locator("figcaption")).toHaveText(["Through the wardrobe"]);
     const images = photos.getByRole("img");
-    await expect(images).toHaveCount(2);
+    await expect(images).toHaveCount(1);
     for (const image of await images.all()) {
       await expect(image).toHaveAttribute("loading", "lazy");
       await expect(image).toHaveAttribute("alt", /\S/);
@@ -221,8 +231,14 @@ test.describe("Newsletter reading room", () => {
     const latest = page.locator(".newsletter-issue");
     const width = (await latest.boundingBox())!.width;
     const latestName = await links.first().locator("strong").innerText().then(text => text.replace(/^Latest\s*/i, ""));
-    await expect(latest.locator(".newsletter-summary-label")).toHaveText(latestName);
-    const heroName = (title: string) => title.replace(/\s+News$/, "").trim() + " Newsletter";
+    // Nick's approved mock, 10 Dec 2026: the Christmas issue keeps one title,
+    // in the hero with a non-breaking hyphen, and drops the paper title.
+    if (latestName === "Christmas Round-up") {
+      await expect(latest.locator(".newsletter-summary-label")).toHaveCount(0);
+    } else {
+      await expect(latest.locator(".newsletter-summary-label")).toHaveText(latestName);
+    }
+    const heroName = (title: string) => title === "Christmas Round-up" ? "Christmas Round\u2011up" : title.replace(/\s+News$/, "").trim() + " Newsletter";
     // The hero names the issue on the board (QA, 10 Dec 2026).
     await expect(page.locator(".view-hero h1")).toHaveText(heroName(latestName));
     // Latest starts fully open: every section renders without a toggle.
@@ -440,7 +456,9 @@ test.describe("Newsletter reading room", () => {
             };
           });
           const rootSize = enlarged ? 32 : 16;
-          const expectedGap = width < 768 || width >= 1024 ? 2.25 * rootSize : Math.max(2.5 * rootSize, Math.min(width * 0.06, 4.5 * rootSize));
+          // The approved 10 Dec 2026 layout uses the site's snug section scale
+          // (clamp 1.25rem, 3vw, 2.25rem) between the hero and the board.
+          const expectedGap = Math.max(1.25 * rootSize, Math.min(width * 0.03, 2.25 * rootSize));
           expect(spacing.gap, "gap from title panel to cork board").toBeCloseTo(expectedGap, 0);
           expect(spacing.paddingBottom, "matching gap before footer").toBeCloseTo(expectedGap, 0);
           if (spacing.indexTop !== null) expect(spacing.indexTop).toBeCloseTo(spacing.boardTop, 0);
@@ -473,7 +491,11 @@ test.describe("11 December newsletter is the latest issue", () => {
     await page.goto("/newsletter/");
     const sheet = page.locator("#newsletter-issue-christmas-round-up-2026");
     await expect(sheet).toBeVisible();
-    await expect(sheet.locator(".newsletter-summary-label")).toHaveText("Christmas Round-up");
+    // One title only, in the hero (Nick's approved mock, 10 Dec 2026); the
+    // paper leads with the Fayre photo and the letterhead carries the date.
+    await expect(sheet.locator(".newsletter-summary-label")).toHaveCount(0);
+    await expect(page.locator(".view-hero h1")).toHaveText("Christmas Round\u2011up");
+    await expect(sheet.locator(".newsletter-letterhead")).toContainText("The Friends of Ashley");
     await expect(sheet.getByRole("heading", { name: "Santa's Grotto: Monday 14th December" })).toBeVisible();
     await expect(sheet.locator(".newsletter-sign-off")).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
