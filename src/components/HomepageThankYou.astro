@@ -24,7 +24,7 @@ const photos = [
     <h1 id="thanks-title">A magical <span class="thanks-hero__nowrap">afternoon</span></h1>
     <p class="thanks-hero__sub">at the Ashley Christmas Fayre</p>
     <div class="thanks-hero__results">
-      <p class="thanks-hero__total">Together we raised <strong>£5,586</strong></p>
+      <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Together we raised</span> <strong>£5,586</strong></p>
     </div>
     <ul class="thanks-hero__photos">
       {photos.map((photo) => (
@@ -57,7 +57,7 @@ const photos = [
   </div>
 </section>
 <style is:global>
-.thanks-hero{grid-column:1/-1;width:100%;max-width:72rem;margin:0 auto 1rem;border:1px solid #b99a5b;border-radius:10px;overflow:hidden;background:#102d38;color:#fff3d5;box-shadow:0 12px 30px #102d3825;text-align:center}
+.thanks-hero{--thanks-hero-gold:#e0bd78;grid-column:1/-1;width:100%;max-width:72rem;margin:0 auto 1rem;border:1px solid #b99a5b;border-radius:10px;overflow:hidden;background:#102d38;color:#fff3d5;box-shadow:0 12px 30px #102d3825;text-align:center}
 .thanks-hero__body{padding:1.1rem 16px 1rem}
 .thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.55rem,6.5vw,2.9rem);line-height:1.12;overflow-wrap:normal}
 .thanks-hero__nowrap{white-space:nowrap}
@@ -81,9 +81,15 @@ const photos = [
    Profit sheet, 9 Dec 2026): net £5,585.89 shown rounded as £5,586. Takings per
    line are gross; per-stall costs and the full breakdown stay off the public
    page. Guest count is the dashboard's door estimate (~357 paid entries). */
-.thanks-hero__results{margin:1rem auto 0;max-width:42rem}
-.thanks-hero__total{margin:0;font-family:Georgia,serif;font-size:clamp(1.2rem,3.6vw,1.5rem);line-height:1.4;color:#fff3d5}
-.thanks-hero__total strong{color:#e0bd78;white-space:nowrap}
+.thanks-hero__results{margin:1rem auto 0}
+/* 10 Dec 2026 (Nick + design agent): the total becomes a full-bleed gold band.
+   Negative inline margins match the body padding (16px; 6px below 23rem) so
+   the band reaches the section edges. */
+.thanks-hero__total{margin:1.25rem -16px 2rem;padding:1.1rem 2rem 1.25rem;background:#e0bd78;color:#102d38;text-align:center}
+.thanks-hero__total-lead{font-family:var(--font-body);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.04em;color:#102d38}
+.thanks-hero__total strong{display:block;margin:.25rem 0 0;font-family:Georgia,serif;color:#102d38;font-size:clamp(2.75rem,9vw,4.25rem);line-height:1.05;font-weight:700;white-space:nowrap}
+@media (min-width:48rem){.thanks-hero__total{margin-inline:-32px}}
+@media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}}
 .thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:.9rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
 .thanks-hero a:focus-visible{outline:3px solid #fff3d5!important;outline-offset:3px}
 .thanks-hero ~ .hero-links{grid-column:1/-1}
