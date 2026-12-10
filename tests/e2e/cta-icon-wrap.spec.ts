@@ -38,7 +38,7 @@ const strandedIcons = (page: Page) =>
       const lastLine = lines.reduce((lowest, rect) => (rect.top > lowest.top ? rect : lowest));
       const iconBox = icon.getBoundingClientRect();
       const isPill = cta.matches("a.button, .event-list-cta--button");
-      const structured = isPill || !!icon.closest(".button,.event-list-cta,.quick-row,.mobile-menu nav a");
+      const structured = isPill || !!icon.closest(".button,.event-list-cta,.quick-row,.mobile-menu nav a,.mobile-menu-donate");
       if (!structured) {
         const sameLine = iconBox.top < lastLine.bottom - 1 && iconBox.bottom > lastLine.top + 1;
         const gap = (iconBox.left - lastLine.right) / parseFloat(getComputedStyle(label).fontSize);
@@ -171,8 +171,8 @@ for (const width of [390,1440]) test(`paired CTA consistency and short labels at
 
 for (const width of [320,390]) test(`open menu shares arrow geometry at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.goto('/');await page.getByRole('button',{name:'Open menu'}).click();
- // Five arrows since the Christmas Fayre link left the menu (6 Dec 2026).
- await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(5);
+ // Eight arrows: eight flat menu items since the 10 Dec 2026 menu update.
+ await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(8);
  expect(await strandedIcons(page)).toEqual([]);
 });
 

@@ -1,32 +1,32 @@
 import { expect, test } from "@playwright/test";
 
 for (const theme of ["day", "night"]) {
-  test(`320px menu pills keep wide-font labels beside their icons in ${theme} mode`, async ({ page }) => {
+  // 10 Dec 2026: menu socials are icon-only circles (aria-labels name each
+  // service), so the two circles must stay on one row, 44px+, icon centred.
+  test(`320px menu social circles stay on one row in ${theme} mode`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 667 });
     await page.addInitScript((theme) => {
       localStorage.setItem("foa-theme", theme);
       localStorage.setItem("foa-cookie-preferences", "essential");
     }, theme);
     await page.goto("/contact/");
-    await page.addStyleTag({ content: ".mobile-menu-follow { font-family: Verdana, sans-serif; }" });
     await page.getByRole("button", { name: "Open menu" }).click();
     const pills = await page.locator(".mobile-menu-follow a").evaluateAll((links) => links.map((link) => {
       const pill = link.getBoundingClientRect();
-      const label = link.querySelector("span")!.getBoundingClientRect();
+      const label = link.querySelector("span")!;
       const icon = link.querySelector("svg")!.getBoundingClientRect();
       return { left: pill.left, right: pill.right, top: pill.top, height: pill.height,
-        labelLeft: label.left, labelRight: label.right, labelTop: label.top, labelBottom: label.bottom,
-        iconRight: icon.right, iconTop: icon.top, iconBottom: icon.bottom };
+        labelHidden: getComputedStyle(label).display === "none",
+        iconLeft: icon.left, iconRight: icon.right, iconTop: icon.top, iconBottom: icon.bottom };
     }));
     expect(pills).toHaveLength(2);
     expect(pills[0].top).toBeCloseTo(pills[1].top, 1);
     for (const pill of pills) {
       expect(pill.height).toBeGreaterThanOrEqual(44);
-      expect(pill.iconRight).toBeLessThanOrEqual(pill.labelLeft);
-      expect(pill.iconBottom).toBeGreaterThan(pill.labelTop);
-      expect(pill.labelBottom).toBeGreaterThan(pill.iconTop);
-      expect(pill.labelLeft).toBeGreaterThanOrEqual(pill.left);
-      expect(pill.labelRight).toBeLessThanOrEqual(pill.right);
+      expect(pill.labelHidden).toBe(true);
+      expect(pill.iconLeft).toBeGreaterThanOrEqual(pill.left);
+      expect(pill.iconRight).toBeLessThanOrEqual(pill.right);
+      expect(Math.abs((pill.left + pill.right) / 2 - (pill.iconLeft + pill.iconRight) / 2)).toBeLessThan(1);
     }
   });
 }
@@ -46,13 +46,16 @@ for (const width of [390, 768, 1024]) {
         const layout = await page.locator(".mobile-menu-follow").evaluate((group) => {
           const contact = document.querySelector(".mobile-menu-cta")!.getBoundingClientRect();
           const separator = group.getBoundingClientRect();
-          const firstPill = group.querySelector("a")!.getBoundingClientRect();
-          return { beforeRule: separator.top - contact.bottom, afterRule: firstPill.top - separator.top,
-            pillLeft: firstPill.left, contactLeft: contact.left, fontSize: parseFloat(getComputedStyle(group).fontSize) };
+          const links = [...group.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
+          return { beforeRule: separator.top - contact.bottom, afterRule: links[0].top - separator.top,
+            rowLeft: separator.left, rowRight: separator.right, firstLeft: links[0].left, lastRight: links[links.length - 1].right,
+            fontSize: parseFloat(getComputedStyle(group).fontSize) };
         });
-        expect(layout.beforeRule).toBeCloseTo(0.75 * layout.fontSize, 1);
-        expect(layout.afterRule).toBeCloseTo(0.75 * layout.fontSize + 1, 1);
-        expect(layout.pillLeft).toBeCloseTo(layout.contactLeft, 1);
+        // 10 Dec 2026: tightened to .5rem above the rule and .5rem + 1px below
+        // so the longer menu fits a 667px phone; circles centre in the panel.
+        expect(layout.beforeRule).toBeCloseTo(0.5 * layout.fontSize, 1);
+        expect(layout.afterRule).toBeCloseTo(0.5 * layout.fontSize + 1, 1);
+        expect((layout.firstLeft + layout.lastRight) / 2).toBeCloseTo((layout.rowLeft + layout.rowRight) / 2, 1);
       });
     }
   }
@@ -130,20 +133,22 @@ for (const width of [320, 390, 768, 1024]) {
           contactBottom: document.querySelector(".mobile-menu-cta")!.getBoundingClientRect().bottom,
         }));
         expect(order.top).toBeGreaterThan(order.contactBottom);
+        // 10 Dec 2026: icon-only circles - the span labels are display:none,
+        // so check circle geometry and that the icon stays centred inside.
         const pills = await group.getByRole("link").evaluateAll((links) => links.map((link) => {
           const pill = link.getBoundingClientRect();
           const icon = link.querySelector("svg")!.getBoundingClientRect();
-          const label = link.querySelector("span")!.getBoundingClientRect();
+          const label = link.querySelector("span")!;
           return { top: pill.top, bottom: pill.bottom, left: pill.left, right: pill.right,
-            iconRight: icon.right, labelLeft: label.left };
+            iconLeft: icon.left, iconRight: icon.right,
+            labelHidden: getComputedStyle(label).display === "none" };
         }));
-        if (!enlarged) {
-          expect(pills[0].top).toBeCloseTo(pills[1].top, 1);
-          expect(pills[0].bottom).toBeCloseTo(pills[1].bottom, 1);
-          expect(pills[0].right).toBeLessThan(pills[1].left);
-          for (const pill of pills) expect(pill.iconRight).toBeLessThanOrEqual(pill.labelLeft);
-        } else if (width <= 390) {
-          expect(pills[1].top).toBeGreaterThanOrEqual(pills[0].bottom);
+        expect(pills[0].top).toBeCloseTo(pills[1].top, 1);
+        expect(pills[0].bottom).toBeCloseTo(pills[1].bottom, 1);
+        expect(pills[0].right).toBeLessThan(pills[1].left);
+        for (const pill of pills) {
+          expect(pill.labelHidden).toBe(true);
+          expect(Math.abs((pill.left + pill.right) / 2 - (pill.iconLeft + pill.iconRight) / 2)).toBeLessThan(1);
         }
         for (const link of await group.getByRole("link").all()) {
           await link.scrollIntoViewIfNeeded();
@@ -151,15 +156,22 @@ for (const width of [320, 390, 768, 1024]) {
           await expect(link).toHaveAttribute("target", "_blank");
           const fits = await link.evaluate((element) => {
             const pill = element.getBoundingClientRect();
-            const label = element.querySelector("span")!.getBoundingClientRect();
-            return label.left >= pill.left && label.right <= pill.right && pill.height >= 44;
+            const icon = element.querySelector("svg")!.getBoundingClientRect();
+            return icon.left >= pill.left && icon.right <= pill.right && pill.height >= 44;
           });
           expect(fits).toBe(true);
         }
         const facebook = group.getByRole("link", { name: /Facebook/ });
+        const donate = menu.getByRole("link", { name: /Donate via JustGiving/ });
         await facebook.focus();
+        // 10 Dec 2026: the Donate action sits below the social row, so the Tab
+        // order runs Facebook -> Donate -> home logo.
+        await page.keyboard.press("Tab");
+        await expect(donate).toBeFocused();
         await page.keyboard.press("Tab");
         await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
+        await page.keyboard.press("Shift+Tab");
+        await expect(donate).toBeFocused();
         await page.keyboard.press("Shift+Tab");
         await expect(facebook).toBeFocused();
         await page.keyboard.press("Escape");
