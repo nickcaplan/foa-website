@@ -381,7 +381,7 @@ a {
   width: min(88vw, 25rem);
   min-width: 0;
   height: 100%;
-  padding: 0.75rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  padding: 0.75rem 1.25rem max(0.375rem, env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface);
@@ -440,8 +440,9 @@ a {
 }
 
 .mobile-menu-logo {
-  width: var(--menu-logo-size);
-  height: var(--menu-logo-size);
+  /* 10 Dec 2026: 56px so the longer menu (8 items + Donate) fits 667px. */
+  width: 3.5rem;
+  height: 3.5rem;
   border-radius: 50%;
   object-fit: cover;
   margin-top: var(--menu-touch-target);
@@ -468,8 +469,8 @@ a {
 }
 
 .mobile-menu-name span {
-  color: var(--ink-soft);
-  font-size: 0.8rem;
+  /* 10 Dec 2026: descriptor dropped in the menu to keep the panel no-scroll. */
+  display: none;
 }
 
 .menu-close {
@@ -2145,8 +2146,8 @@ svg.cta-icon {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   flex-shrink: 0;
   gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
   border-top: 1px solid var(--line);
   color: var(--heading);
 }
@@ -2154,6 +2155,68 @@ svg.cta-icon {
 .mobile-menu-follow .social-link {
   padding-inline: 0.125rem;
   column-gap: 0.125rem;
+}
+
+/* 10 Dec 2026: icon-only circles in the menu so the longer list fits 667px;
+   the aria-labels still name each service. */
+.mobile-menu-follow {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.mobile-menu-follow .social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.mobile-menu-follow .social-link span {
+  display: none;
+}
+
+/* 10 Dec 2026: full-width gold Donate action below the social row (Nick); kept
+   visually distinct from the green Contact Us pill above it. */
+.mobile-menu-donate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 2.5rem;
+  border-radius: 999px;
+  background: #e0bd78;
+  color: #193127;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mobile-menu-donate:hover {
+  background: #d3a962;
+}
+
+.mobile-menu-donate .mobile-menu-donate__icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 1.05rem;
+  display: flex;
+  align-items: center;
+  margin: 0 !important;
+}
+
+.mobile-menu-donate .mobile-menu-donate__icon svg {
+  display: block;
+}
+
+.mobile-menu-donate:focus-visible {
+  outline: 3px solid var(--heading);
+  outline-offset: 3px;
 }
 
 .footer-bottom {

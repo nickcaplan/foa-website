@@ -17,10 +17,11 @@ const primary = [
 ];
 const desktop = [primary[0], { href: "/newsletter/", label: "Newsletter" }, ...primary.slice(1)];
 const menuEvents: { href: string; label: string }[] = [];
-// Get Involved leaves the phone menu only (Nick, 19 Nov 2026): the Christmas Fayre
-// subgroup grew the panel past the no-scroll fit at 667px. Desktop keeps it;
-// on phones it stays reachable from the homepage quick rows and the footer.
-const mobile = [...desktop.slice(0, 3), ...menuEvents.slice(0, 1), ...desktop.slice(3).filter((item) => item.href !== "/get-involved/")];
+// Phone menu (Nick, 10 Dec 2026): Get Involved returns after its 19 Nov removal,
+// with Committee and About the FOA closing the list; Meeting Minutes and Reps Hub
+// stay out. The panel is compacted (smaller logo, no descriptor line) so the
+// longer list still fits at 667px without scrolling.
+const mobile = [...desktop.slice(0, 3), ...menuEvents.slice(0, 1), ...desktop.slice(3), { href: "/committee/", label: "Committee" }, { href: "/about/", label: "About the FOA" }];
 const menuSubEvents = menuEvents.slice(1);
 const mobileOnly = [
   { href: "/contact/", label: "Contact Us" },
@@ -74,6 +75,7 @@ const isCurrent = (href: string) =>
       {mobileOnly.map((item) => <a class="button button--primary mobile-menu-cta" href={withBase(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
     </nav>
     <SocialLinks class="mobile-menu-follow" />
+    <a class="mobile-menu-donate" href="https://www.justgiving.com/charity/Friends-of-Ashley" target="_blank" rel="noopener noreferrer" aria-label="Donate via JustGiving (opens in a new tab)"><span>Donate via JustGiving</span><span class="external-link-icon mobile-menu-donate__icon" aria-hidden="true"><svg data-cta-arrow="external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></a>
   </div>
 </div>
 

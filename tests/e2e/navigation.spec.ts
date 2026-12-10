@@ -65,9 +65,9 @@ test.describe("mobile menu touch journeys", () => {
     expect(errors).toEqual([]);
   });
 
-  // Get Involved is not in the phone menu (Nick, 19 Nov 2026); phones reach it
-  // from the homepage quick row and the footer.
-  test("Get Involved stays reachable from the homepage and footer on phones", async ({ page }) => {
+  // Get Involved returned to the phone menu on 10 Dec 2026 (Nick); phones can
+  // also still reach it from the homepage quick row and the footer.
+  test("Get Involved stays reachable from the homepage, footer and menu on phones", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Get involved" }).first().click();
     await expect(page).toHaveURL(/\/get-involved\/$/);
@@ -78,7 +78,7 @@ test.describe("mobile menu touch journeys", () => {
     await expect(page.locator("main h1:visible")).toBeVisible();
     await page.getByRole("button", { name: "Open menu" }).click();
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
-    await expect(navigation.getByRole("link", { name: "Get Involved", exact: true })).toHaveCount(0);
+    await expect(navigation.getByRole("link", { name: "Get Involved", exact: true })).toHaveCount(1);
   });
 });
 
@@ -181,8 +181,9 @@ test.describe("mobile navigation", () => {
 
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(navigation.getByRole("link"))
-      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Uniform", "Contact Us"]);
-    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(5);
+      // Nick, 10 Dec 2026: Get Involved returns, Committee and About join; Minutes and Reps Hub stay out.
+      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Get Involved", "Uniform", "Committee", "About the FOA", "Contact Us"]);
+    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(8);
     for (const arrow of await navigation.locator(".mobile-menu-arrow").all()) {
       await expect(arrow).toHaveAttribute("aria-hidden", "true");
     }
@@ -191,7 +192,8 @@ test.describe("mobile navigation", () => {
       return { mainSize: main.fontSize, mainFont: main.fontFamily };
     });
     expect(typography.mainSize).toBe("22px");
-    await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "104px");
+    // 10 Dec 2026: logo compacted to 56px so the longer menu fits 667px.
+    await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "56px");
 
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Uniform" }).click();
     await expect(page).toHaveURL(/\/uniform\/$/);
