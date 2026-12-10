@@ -14,7 +14,11 @@ const inline = (value: string) => renderInline(value, withBase, { internalArrows
 <section class:list={["newsletter-summary-section", { "newsletter-summary-section--heading": section.heading }]}>
   {section.title && <h3>{section.title}</h3>}
   {(section.paragraphs ?? []).map((paragraph, index) => <p class:list={{ "newsletter-intro": lead && index === 0 }} set:html={inline(paragraph)} />)}
-  {section.list && <ul class="newsletter-list">{section.list.map((item) => <li set:html={inline(item)} />)}</ul>}
+  {/* role=list/listitem: the phone styles use list-style:none with a custom
+      gutter marker, and Safari/VoiceOver drops the list semantics without an
+      explicit role (QA, 10 Dec 2026). */}
+  {section.list && <ul class="newsletter-list" role="list">{section.list.map((item) => <li role="listitem" set:html={inline(item)} />)}</ul>}
   {section.copyCode && <p class="newsletter-copy-code"><button class="button button--secondary" type="button" data-newsletter-copy-code={section.copyCode}><span class="cta-label" data-copy-label>Copy&nbsp;code<span class="cta-icon" aria-hidden="true"><Fragment set:html={copyIcon} /></span></span><span class="visually-hidden"> {section.copyCode} to the clipboard</span></button><span class="visually-hidden" role="status" aria-live="polite" data-copy-feedback></span></p>}
   {section.closing?.map((line) => <p set:html={inline(line)} />)}
+  <slot />
 </section>

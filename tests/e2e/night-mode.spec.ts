@@ -231,9 +231,9 @@ for (const width of [390, 1440]) {
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       await closeMenu(page);
       if (route === "/newsletter/") {
-        for (const id of ["newsletter-latest-more", "newsletter-back-to-school-2026-more"]) {
-          if (width === 1440 && id !== "newsletter-latest-more") {
-            await page.getByRole("navigation", { name: "Newsletter issues" }).locator('a[href="#newsletter-issue-back-to-school-2026"]').click();
+        for (const id of ["newsletter-christmas-fayre-2026-more", "newsletter-back-to-school-2026-more"]) {
+          if (width === 1440) {
+            await page.getByRole("navigation", { name: "Newsletter issues" }).locator(`a[href="#newsletter-issue-${id.slice("newsletter-".length, -"-more".length)}"]`).click();
           }
           await page.locator(`[aria-controls="${id}"]`).click();
         }

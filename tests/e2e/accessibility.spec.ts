@@ -44,7 +44,7 @@ test("the skip link moves focus to the main landmark", async ({ page }) => {
 test("expanded newsletters have no serious or critical accessibility violations", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.goto("/newsletter/");
-  for (const id of ["newsletter-latest-more", "newsletter-back-to-school-2026-more"]) {
+  for (const id of ["newsletter-christmas-fayre-2026-more", "newsletter-back-to-school-2026-more"]) {
     await page.locator(`[aria-controls="${id}"]`).click();
   }
   await expect(page.getByRole("button", { name: /Show less/ })).toHaveCount(2);

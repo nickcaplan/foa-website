@@ -97,7 +97,8 @@ test("the newsletter page presents the latest issue first and archives the rest"
     if (data.latest) {
       assert.ok(beforeArchive.includes(`<h1>${heroTitle(data.title)}</h1>`), `${id} is marked latest but its title does not name the page`);
       assert.ok(latestSection.includes("newsletter-issue newsletter-sheet"), "latest section should present the issue sheet");
-      assert.ok(latestSection.includes(`<p class="newsletter-summary-label">${title}</p>`), `${id} should show its collection title on the paper`);
+      const titleClass = id === "christmas-round-up-2026" ? "newsletter-summary-label newsletter-christmas-title" : "newsletter-summary-label";
+      assert.ok(latestSection.includes(`<p class="${titleClass}">${title}</p>`), `${id} should show its collection title on the paper`);
       assert.ok(!archiveSection.includes(`>${title}<`), `${id} is latest but also appears in the archive`);
     } else {
       assert.ok(archiveSection.includes(title), `${id} should be in the archive`);
@@ -154,22 +155,32 @@ test("newsletter links to our pages stay internal while ticket links remain exte
   assert.match(ticketLink[2], /external-link-icon/);
 });
 
-test("newsletter expansion offers an inert faded peek and a clear primary action", async () => {
+test("newsletter expansion: latest starts fully open, archived issues collapse behind a clear primary action", async () => {
   const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
   const newsletters = await loadCollection("newsletters");
-  const expandableCount = newsletters.filter(({ data }) => (data.sections?.length ?? 0) > (data.latest ? 3 : 1)).length;
-  const peeks = [...html.matchAll(/<div class="newsletter-peek"([^>]*)>/g)];
-  assert.equal(peeks.length, expandableCount);
-  for (const [, attributes] of peeks) {
-    assert.match(attributes, /aria-hidden="true"/);
-    assert.match(attributes, /\binert\b/);
-  }
+  // The latest issue renders in full; archived issues collapse to title, date
+  // and summary behind a Read in full toggle (design review, 10 Dec 2026).
+  assert.ok(!html.includes('class="newsletter-peek"'), "no faded peeks remain");
+  const expandableCount = newsletters.filter(({ data }) => !data.latest && (data.sections?.length ?? 0) > 0).length;
   const buttons = [...html.matchAll(/<button class="button button--primary newsletter-read-more"[^>]*>([\s\S]*?)<\/button>/g)];
   assert.equal(buttons.length, expandableCount);
   assert.ok(buttons.every(([, content]) => content.replace(/<[^>]+>/g, "").includes("Read in full")));
-  const latestPeek = html.slice(html.indexOf('class="newsletter-peek"'), html.indexOf('id="newsletter-latest-more"'));
-  assert.ok(latestPeek.includes("Pre-loved Uniform"));
-  assert.ok(latestPeek.includes("wherever you are"), "the fade continues into the following section rather than leaving blank space");
+  const latestArticle = html.slice(html.indexOf('<article class="newsletter-issue newsletter-sheet"'), html.indexOf('<section class="newsletter-section newsletter-board newsletter-archive"'));
+  assert.ok(latestArticle.includes("Funds raised this term"));
+  assert.ok(latestArticle.includes("priorities"), "the latest issue renders every section in full");
+  assert.ok(!latestArticle.includes("newsletter-read-more"), "the latest issue starts fully open, with no toggle");
+  // Collapsed archive cards show the summary and keep the letterhead inside the expanded region.
+  const archive = html.slice(html.indexOf("Previous newsletters"), html.indexOf('<aside class="newsletter-issue-index"'));
+  const cards = [...archive.matchAll(/<article class="newsletter-summary newsletter-sheet"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.ok(cards.length >= 2);
+  for (const [, card] of cards) {
+    assert.ok(card.includes("newsletter-summary-excerpt"), "collapsed card shows the summary");
+    assert.ok(!card.includes("newsletter-peek"), "collapsed card has no faded excerpt");
+    const more = card.indexOf('class="newsletter-more"');
+    const letterhead = card.indexOf("newsletter-letterhead");
+    assert.ok(more >= 0 && letterhead > more, "the letterhead stays inside the expanded region");
+    assert.ok(card.indexOf("newsletter-read-more") < more, "the issue opens below the toggle, keeping its place");
+  }
 });
 
 test("committee entries have unique display order, names, roles and existing portraits", async () => {
