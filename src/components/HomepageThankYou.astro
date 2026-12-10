@@ -13,7 +13,7 @@ const heroSupporters = supporters.filter((supporter) => supporter.id !== "giardi
 const photos = [
   { src: "thanks-joy-letters", caption: "Joy at the Fayre", alt: "Decoupage Joy letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes.", width: 720, height: 900 },
   { src: "thanks-dioramas", caption: "Narnia dioramas", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth.", width: 720, height: 900 },
-  { src: "thanks-narnia-entrance", caption: "Narnia entrance", alt: "A path through rows of Christmas trees in the school playground, leading to a Narnia signpost.", width: 720, height: 900 },
+  { src: "thanks-wardrobe", caption: "Through the wardrobe", alt: "The entrance to the Fayre: wardrobe-style doors opening under a canopy with a Welcome to Narnia banner, flanked by decorated gates.", width: 720, height: 542, position: "50% 50%" },
   { src: "thanks-narnia-welcome", caption: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind.", width: 720, height: 900 },
   { src: "fayre-gift-room", caption: "The Gift Room", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables.", width: 720, height: 405 },
   { src: "fayre-craft-table", caption: "The Beaver’s Lodge Craft Workshop", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table.", width: 720, height: 405 },
@@ -35,6 +35,7 @@ const photos = [
               srcset={`${withBase(`/events/${photo.src}-400.webp`)} 400w, ${withBase(`/events/${photo.src}-720.webp`)} 720w`}
               sizes="(min-width: 48rem) 19rem, 45vw"
               width={photo.width} height={photo.height} loading="lazy" decoding="async" alt={photo.alt}
+              style={photo.position ? `object-position:${photo.position}` : undefined}
             />
             <figcaption>{photo.caption}</figcaption>
           </figure>
