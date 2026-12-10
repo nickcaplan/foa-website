@@ -2,13 +2,13 @@
   "title": "Fundraising 2026/27",
   "target": 25000,
   "sources": [
-    { "label": "Fireworks", "amount": 3500 },
+    { "label": "Fireworks", "amount": 3684 },
     { "label": "Christmas Fayre", "amount": 5586 },
     { "label": "Happy Bags", "amount": 220 },
     { "label": "Pre-loved uniform sales", "amount": 435 }
   ],
   "donateUrl": "https://www.justgiving.com/charity/Friends-of-Ashley",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "previousYear": {
     "year": "2025/26",
     "raised": 25730,
