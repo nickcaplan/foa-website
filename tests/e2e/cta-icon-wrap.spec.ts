@@ -108,16 +108,16 @@ test.describe("Wrapping stays inside the neighbouring content column", () => {
   for (const width of [320, 768, 1280, 1366, 1440]) {
     for (const night of [false, true]) {
       for (const textSize of ["normal", "200% per-element", "200% root"]) {
-        for (const path of ["/newsletter/", "/uniform/"]) {
+        for (const path of ["/newsletter/autumn-term-2026/", "/uniform/"]) {
           test(`${path} ${width}px ${night ? "Night" : "Day"} ${textSize}`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.emulateMedia({ reducedMotion: "reduce" });
             await page.addInitScript((theme) => localStorage.setItem("foa-theme", theme), night ? "night" : "day");
-            await page.goto(path === "/newsletter/" ? `${path}#newsletter-issue-autumn-term-2026` : path);
+            await page.goto(path);
             if (textSize === "200% per-element") await useLargeText(page);
             if (textSize === "200% root") await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
             // Reproduce the wider fallback fonts used by Linux CI, not only macOS fonts.
-            await page.addStyleTag({ content: ".cta-label, .newsletter-more a { font-family: Verdana, sans-serif !important; }" });
+            await page.addStyleTag({ content: ".cta-label, .newsletter-issue a { font-family: Verdana, sans-serif !important; }" });
             await page.evaluate(async () => {
               await document.fonts.ready;
               // Let font/text/style changes finish a rendered layout before
@@ -129,14 +129,13 @@ test.describe("Wrapping stays inside the neighbouring content column", () => {
               await expect(page.locator('.content-section a')).toHaveCount(2);
               for(const link of await page.locator('.content-section a').all())expect(await link.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
             }
-            if (path === "/newsletter/") {
-              await page.locator("#newsletter-issue-autumn-term-2026 .newsletter-read-more").click();
-              await expect(page.locator('.newsletter-more a[href="https://www.ashleyschool.org.uk/practical-information/term-dates-and-calendar"]')).toBeVisible();
+            if (path === "/newsletter/autumn-term-2026/") {
+              await expect(page.locator('.newsletter-issue a[href="https://www.ashleyschool.org.uk/practical-information/term-dates-and-calendar"]')).toBeVisible();
             }
             expect(await strandedIcons(page)).toEqual([]);
             expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-            const overflow = await page.locator(path === "/fireworks-volunteering/" ? ".content-section a:visible" : ".newsletter-more a:visible, .uniform-action").evaluateAll((links) => links.flatMap((link) => {
-              const column = link.closest("p, li, .newsletter-more, .vol-card, .view-hero-action, .uniform-cta")!.getBoundingClientRect();
+            const overflow = await page.locator(path === "/fireworks-volunteering/" ? ".content-section a:visible" : ".newsletter-issue a:visible, .uniform-action").evaluateAll((links) => links.flatMap((link) => {
+              const column = link.closest("p, li, .newsletter-issue, .vol-card, .view-hero-action, .uniform-cta")!.getBoundingClientRect();
               const range = document.createRange();
               const rects = [...link.querySelectorAll(".cta-icon, .external-link-icon")].map((icon) => icon.getBoundingClientRect());
               const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);

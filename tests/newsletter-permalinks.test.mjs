@@ -21,7 +21,7 @@ test('every published newsletter has a complete standalone route and its existin
     assert(article, id);
     assert.equal((article.match(/<section class="newsletter-summary-section\b/g) ?? []).length, sections.length, id);
     assert(article.includes(`datetime="${new Date(published).toISOString()}"`), id);
-    assert(!article.includes('newsletter-read-more'), id);
+    assert(!article.includes('newsletter-archive-link'), id);
     assert(hub.includes(`href="#newsletter-issue-${id}"`), id);
     assert(hub.includes(`href="${url}"`), id);
     assert(html.includes(`<link rel="canonical" href="${site}${url}">`), id);

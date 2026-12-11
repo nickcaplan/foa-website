@@ -70,12 +70,10 @@ for (const theme of ["day", "night"] as const) {
   }
 }
 
-// Design review, 10 Dec 2026: archived issues start collapsed, so the sponsor
-// names are only measured once the issue is actually opened. Expand the
-// 27 Nov issue at 200% text, then apply the same no-mid-word-split rule.
+// Apply the archived sponsor wrapping and list-marker checks to the full 27 Nov issue.
 for (const theme of ["day", "night"] as const) {
   for (const width of [320, 390]) {
-    test.describe(`expanded archive, ${theme} mode, ${width}px wide, 200% text`, () => {
+    test.describe(`standalone archived issue, ${theme} mode, ${width}px wide, 200% text`, () => {
       test.use({ viewport: { width, height: 850 } });
       test.beforeEach(async ({ page }) => {
         await page.addInitScript((mode) => {
@@ -84,13 +82,12 @@ for (const theme of ["day", "night"] as const) {
         }, theme);
       });
       test("sponsor names never split mid-word once the issue is opened", async ({ page }) => {
-        await page.goto("/newsletter/");
+        await page.goto("/newsletter/christmas-fayre-2026/");
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.evaluate(() => {
           document.documentElement.style.fontSize = "32px";
         });
-        await page.locator('[aria-controls="newsletter-christmas-fayre-2026-more"]').click();
-        await expect(page.locator("#newsletter-christmas-fayre-2026-more")).toBeVisible();
+        await expect(page.locator("#newsletter-issue-christmas-fayre-2026")).toBeVisible();
         await page.evaluate(async () => {
           await document.fonts.ready;
           await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -100,7 +97,7 @@ for (const theme of ["day", "night"] as const) {
         // The list marker stays on the item's first line (design review,
         // 10 Dec 2026): absolutely placed in the card gutter, never orphaned.
         const marker = await page.evaluate(() => {
-          const li = [...document.querySelectorAll("#newsletter-christmas-fayre-2026-more .newsletter-list li")].find((el) => el.textContent?.includes("Kinderzimmer"))!;
+          const li = [...document.querySelectorAll("#newsletter-issue-christmas-fayre-2026 .newsletter-list li")].find((el) => el.textContent?.includes("Kinderzimmer"))!;
           const style = getComputedStyle(li, "::before");
           const link = li.querySelector("a")!;
           const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);

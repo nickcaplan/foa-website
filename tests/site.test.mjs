@@ -477,8 +477,8 @@ test("current event displays use a plain hyphen, preserving original newsletter 
   }
 });
 
-test("published newsletter retains its original time-range prose", async () => {
-  const html = await readFile(path.join(dist, "newsletter/index.html"), "utf8");
+test("the permanent archived issue retains its original time-range prose", async () => {
+  const html = await readFile(path.join(dist, "newsletter/autumn-term-2026/index.html"), "utf8");
   assert.match(html, /16:30 to 18:30/);
 });
 

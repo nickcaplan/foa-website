@@ -63,9 +63,11 @@ test.describe("Newsletter expansion", () => {
   });
 
   test("every issue ends with the Instagram and Facebook group sign-off", async ({ page }) => {
-    const issues = page.locator(".newsletter-sheet");
-    expect(await issues.count()).toBeGreaterThan(1);
-    for (const issue of await issues.all()) {
+    const archivePaths = await page.locator(".newsletter-archive-link").evaluateAll(links => links.map(link => link.getAttribute("href")!));
+    expect(archivePaths.length).toBeGreaterThan(1);
+    for (const issuePath of ["/newsletter/", ...archivePaths]) {
+      await page.goto(issuePath, { waitUntil: "domcontentloaded" });
+      const issue = page.locator(".newsletter-issue");
       const signOff = issue.locator(".newsletter-sign-off");
       await expect(signOff).toHaveCount(1);
       const instagram = signOff.getByRole("link", { name: "Follow us on Instagram", includeHidden: true });
@@ -91,7 +93,7 @@ test.describe("Newsletter expansion", () => {
         await expect(icon).toHaveAttribute("aria-hidden", "true");
       }
       // The sign-off comes after the issue's last section.
-      expect(await signOff.evaluate((el) => !el.nextElementSibling || el.nextElementSibling.matches(".newsletter-expansion-actions"))).toBe(true);
+      expect(await signOff.evaluate((el) => !el.nextElementSibling)).toBe(true);
     }
   });
 
@@ -143,35 +145,27 @@ test.describe("Newsletter expansion", () => {
     }
   }
 
-  test("collapsed and expanded newsletters fit a 320px screen", async ({ page }) => {
+  test("archive and every full newsletter fit a 320px screen", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(await overflow()).toBeLessThanOrEqual(0);
-    for (const trigger of await page.locator(".newsletter-read-more").all()) {
-      await trigger.click();
+    const paths = await page.locator(".newsletter-archive-link").evaluateAll(links => links.map(link => link.getAttribute("href")!));
+    expect(paths.length).toBeGreaterThan(1);
+    for (const path of paths) {
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".newsletter-issue .newsletter-sign-off")).toBeVisible();
       expect(await overflow()).toBeLessThanOrEqual(0);
     }
-  });
-
-  test("reduced motion expands an archived issue immediately", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    const more = page.locator("#newsletter-christmas-fayre-2026-more");
-    const trigger = page.locator('[aria-controls="newsletter-christmas-fayre-2026-more"]');
-    await trigger.click();
-    await expect(more).toBeVisible();
-    expect(await more.evaluate((element) => element.getAnimations().length)).toBe(0);
-    // Reduced-motion CSS still permits near-instant focus/hover transitions.
-    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
-    await trigger.click();
-    await expect(more).toBeHidden();
-    await expect(trigger).toBeFocused();
   });
 
   for (const width of [390, 1024]) {
     test(`newsletter introductions match body text size at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      for (const sheet of await page.locator(".newsletter-sheet").all()) {
+      const paths = await page.locator(".newsletter-archive-link").evaluateAll(links => links.map(link => link.getAttribute("href")!));
+      for (const path of ["/newsletter/", ...paths]) {
+        await page.goto(path, { waitUntil: "domcontentloaded" });
+        const sheet = page.locator(".newsletter-issue");
         const introSize = await sheet.locator(".newsletter-intro").evaluate((element) => getComputedStyle(element).fontSize);
         const bodySize = await sheet.locator(".newsletter-summary-section p:not(.newsletter-intro)").first().evaluate((element) => getComputedStyle(element).fontSize);
         expect(introSize).toBe(bodySize);
@@ -193,40 +187,29 @@ test.describe("Newsletter expansion", () => {
     // Design review, 10 Dec 2026: the latest issue renders every section on
     // load, with no toggle and no faded peek.
     const latest = page.locator(".newsletter-issue");
-    await expect(latest.locator(".newsletter-read-more")).toHaveCount(0);
+    await expect(latest.locator(".newsletter-archive-link")).toHaveCount(0);
     await expect(latest.locator("[data-newsletter-peek]")).toHaveCount(0);
     await expect(latest.getByText("Santa's Grotto: Monday 14th December").first()).toBeVisible();
     await expect(latest.locator(".newsletter-sign-off")).toBeVisible();
   });
 
-  for (const [name, bodyId, hiddenText] of [
-    ["previous issue", "newsletter-autumn-term-2026-more", "Committee & Volunteer Shout-Outs: Could you be our Co-Secretary?"],
-    ["archive", "newsletter-back-to-school-2026-more", "AGM: Come Along & Have Your Say!"],
+  for (const [id, bodyText] of [
+    ["autumn-term-2026", "Committee & Volunteer Shout-Outs: Could you be our Co-Secretary?"],
+    ["back-to-school-2026", "AGM: Come Along & Have Your Say!"],
   ] as const) {
-    test(`${name} newsletter hides the rest until Read more is used`, async ({ page }) => {
-      await expect(page.locator(`#${bodyId}`)).toBeHidden();
-      const trigger = page.locator(`[aria-controls="${bodyId}"]`);
-      await expect(trigger).toHaveAttribute("aria-expanded", "false");
-      await expect(trigger).toContainText("Read in full");
-      // Design review, 10 Dec 2026: archived cards show only title, date and summary.
-      await expect(trigger.locator("xpath=ancestor::article[1]").locator(".newsletter-summary-excerpt")).toBeVisible();
-    });
-
-    test(`${name} newsletter expands and collapses in place`, async ({ page }) => {
-      const more = page.locator(`#${bodyId}`);
-      const trigger = page.locator(`[aria-controls="${bodyId}"]`);
-      await trigger.click();
-
-      await expect(more.getByText(hiddenText).first()).toBeVisible();
-      await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      await expect(trigger).toContainText("Show less");
-
-      await trigger.click();
-      await expect(more).toBeHidden();
-      await expect(trigger).toHaveAttribute("aria-expanded", "false");
-      await expect(trigger).toContainText("Read in full");
+    test(`${id} has one same-tab archive action and opens the full issue`, async ({ page }) => {
+      const card = page.locator(`#newsletter-issue-${id}`);
+      const link = card.getByRole("link", { name: /^Read in full:/ });
+      await expect(card.locator(".newsletter-summary-excerpt")).toBeVisible();
+      await expect(card.getByRole("link")).toHaveCount(1);
+      await expect(card.getByRole("button")).toHaveCount(0);
+      await expect(card.getByText(bodyText)).toHaveCount(0);
+      await expect(link).toHaveAttribute("href", `/newsletter/${id}/`);
+      await Promise.all([page.waitForURL(`**/newsletter/${id}/`, { waitUntil: "domcontentloaded" }), link.click()]);
+      await expect(page.locator(".newsletter-issue").getByText(bodyText).first()).toBeVisible();
     });
   }
+
 });
 
 test.describe("Newsletter reading room", () => {
@@ -237,7 +220,7 @@ test.describe("Newsletter reading room", () => {
     await page.getByRole("button", { name: "Reject analytics cookies" }).click();
   });
 
-  test("every issue uses the same reading width and preserves expansion state", async ({ page }) => {
+  test("every issue uses the same reading width and the picker preserves its selection behavior", async ({ page }) => {
     const board = page.getByRole("region", { name: "Newsletter reading board" });
     const selector = page.getByRole("navigation", { name: "Newsletter issues" });
     const links = selector.getByRole("link");
@@ -256,7 +239,7 @@ test.describe("Newsletter reading room", () => {
     await expect(page.locator(".view-hero h1")).toHaveText(heroName(latestName));
     // Latest starts fully open: every section renders without a toggle.
     expect(await latest.locator(":scope > .newsletter-summary-section").count()).toBeGreaterThan(3);
-    await expect(latest.locator(".newsletter-read-more")).toHaveCount(0);
+    await expect(latest.locator(".newsletter-archive-link")).toHaveCount(0);
     expect(width).toBeGreaterThan(650);
     const bounds = (await board.boundingBox())!;
     const paperInset = (await latest.boundingBox())!.y - bounds.y;
@@ -280,18 +263,16 @@ test.describe("Newsletter reading room", () => {
       expect((await sheet.boundingBox())!.width).toBeCloseTo(width, 0);
       expect((await sheet.boundingBox())!.y - (await board.boundingBox())!.y).toBeCloseTo(paperInset, 0);
       await expect(page.getByRole("button", { name: "Back to the latest newsletter" })).toHaveCount(0);
-      const trigger = sheet.locator(".newsletter-read-more");
+      const action = sheet.getByRole("link", { name: /^Read in full:/ });
+      await expect(action).toBeVisible();
+      await expect(sheet.getByRole("link")).toHaveCount(1);
       await expect(sheet.locator("[data-newsletter-peek]")).toHaveCount(0);
-      await trigger.click();
-      await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      await expect(sheet.locator(".newsletter-more .newsletter-summary-section").first()).toBeVisible();
       await links.nth(0).click();
       await expect(latest).toBeVisible();
-      // Returning to the latest issue restores it fully open.
       await expect(latest.locator(".newsletter-sign-off")).toBeVisible();
-      await expect(latest.locator(".newsletter-read-more")).toHaveCount(0);
+      await expect(latest.locator(".newsletter-archive-link")).toHaveCount(0);
       await links.nth(issue).click();
-      await expect(board.getByRole("button", { name: "Show less" })).toBeVisible();
+      await expect(action).toBeVisible();
       await links.first().focus();
       await page.keyboard.press("Enter");
       await expect(latest).toBeFocused();
@@ -313,20 +294,18 @@ test.describe("Newsletter reading room", () => {
   test("returning to stacked layouts restores all issues and keyboard focus", async ({ page }) => {
     const links = page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link");
     await links.nth(1).click();
-    const trigger = page.locator(".newsletter-reading-board article:visible .newsletter-read-more");
-    await trigger.click();
-    const id = await trigger.getAttribute("aria-controls");
+    const href = await page.locator(".newsletter-reading-board article:visible .newsletter-archive-link").getAttribute("href");
     await links.nth(1).focus();
     await page.setViewportSize({ width: 390, height: 900 });
     await expect(page.locator(".newsletter-issue-index")).toBeHidden();
     await expect(page.locator(".newsletter-archive article")).toHaveCount(5);
     const previous = page.locator(".newsletter-archive article").first();
     await expect(previous).toBeFocused();
-    await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator(`.newsletter-archive-link[href="${href}"]`)).toBeVisible();
     await expect(page.locator(".newsletter-issue")).toBeVisible();
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator(".newsletter-reading-board article:visible")).toBeFocused();
-    await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator(`.newsletter-archive-link[href="${href}"]`)).toBeVisible();
   });
 
   for (const night of [false, true]) {
@@ -402,46 +381,20 @@ test.describe("Newsletter reading room", () => {
     expect(await page.evaluate(() => scrollY)).toBe(position);
   });
 
-  test("switching issues during collapse settles the animation without leaving a scroll loop", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    const selector = page.getByRole("navigation", { name: "Newsletter issues" });
-    await selector.getByRole("link").nth(1).click();
-    const trigger = page.locator(".newsletter-reading-board article:visible .newsletter-read-more");
-    await trigger.click();
-    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
-    await page.evaluate(() => {
-      document.querySelector<HTMLButtonElement>(".newsletter-reading-board article:not([hidden]) .newsletter-read-more")!.click();
-      document.querySelector<HTMLAnchorElement>(".newsletter-issue-index a")!.click();
-    });
-    await expect(page.locator(".newsletter-issue")).toBeVisible();
-    await selector.getByRole("link").nth(1).click();
-    await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator(".newsletter-reading-board article:visible .newsletter-summary-excerpt")).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
-    const top = await page.evaluate(() => {
-      window.scrollTo({ top: 600, behavior: "instant" });
-      return scrollY;
-    });
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    expect(await page.evaluate(() => scrollY)).toBe(top);
-  });
-
-  test("without JavaScript all issues and their full text remain readable", async ({ browser }) => {
+  test("without JavaScript every archive card links to readable full text", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
-    const page = await context.newPage();
-    await page.goto("/newsletter/");
-    await expect(page.locator(".newsletter-issue-index")).toBeHidden();
-    for (const issue of await page.locator(".newsletter-sheet").all()) {
-      await expect(issue).toBeVisible();
-      if (await issue.locator(".newsletter-read-more").count()) {
-        await expect(issue.locator(".newsletter-more")).toBeVisible();
-        await expect(issue.locator(".newsletter-read-more")).toBeHidden();
-      } else {
-        // The latest issue renders in full without a toggle.
-        await expect(issue.locator(".newsletter-sign-off")).toBeVisible();
+    try {
+      const page = await context.newPage();
+      await page.goto("/newsletter/", { waitUntil: "domcontentloaded" });
+      await expect(page.locator(".newsletter-issue-index")).toBeHidden();
+      await expect(page.locator(".newsletter-issue .newsletter-sign-off")).toBeVisible();
+      const paths = await page.locator(".newsletter-archive-link").evaluateAll(links => links.map(link => link.getAttribute("href")!));
+      expect(paths.length).toBeGreaterThan(1);
+      for (const path of paths) {
+        await page.goto(path, { waitUntil: "domcontentloaded" });
+        await expect(page.locator(".newsletter-issue .newsletter-sign-off")).toBeVisible();
       }
-    }
-    await context.close();
+    } finally { await context.close(); }
   });
 
   for (const width of [320, 390, 768, 1024, 1280, 1440]) {
@@ -482,17 +435,24 @@ test.describe("Newsletter reading room", () => {
             await expect(index).toBeHidden();
             await expect(page.locator(".newsletter-archive")).toBeVisible();
           }
-          const trigger = page.locator(".newsletter-sheet:visible .newsletter-read-more").first();
-          await trigger.click();
-          await expect(trigger).toHaveAttribute("aria-expanded", "true");
+          const action = page.locator(".newsletter-sheet:visible .newsletter-archive-link").first();
+          await expect(action).toBeVisible();
           expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
           const overflow = await page.locator(".newsletter-page p:visible, .newsletter-page h2:visible, .newsletter-page h3:visible, .newsletter-page a:visible, .newsletter-page button:visible").evaluateAll(elements => elements.filter(element => element.scrollWidth > element.clientWidth + 1).map(element => element.textContent));
           expect(overflow).toEqual([]);
           // Leave room for platform-dependent emoji glyphs as well as wrapped text.
           const crampedHeadings = await page.locator(".newsletter-sheet h3:visible").evaluateAll(elements => elements.filter(element => element.clientWidth < 1.5 * parseFloat(getComputedStyle(element).fontSize)).map(element => element.textContent));
           expect(crampedHeadings).toEqual([]);
-          await trigger.click();
-          await expect(trigger).toHaveAttribute("aria-expanded", "false");
+          const issuePath = (await action.getAttribute("href"))!;
+          await page.goto(issuePath, { waitUntil: "domcontentloaded" });
+          await page.evaluate(({ night, enlarged }) => {
+            document.documentElement.dataset.theme = night ? "night" : "day";
+            document.documentElement.style.fontSize = enlarged ? "200%" : "100%";
+          }, { night, enlarged });
+          await expect(page.locator(".newsletter-issue .newsletter-sign-off")).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+          const crampedIssueHeadings = await page.locator(".newsletter-issue h3").evaluateAll(elements => elements.filter(element => element.clientWidth < 1.5 * parseFloat(getComputedStyle(element).fontSize)).map(element => element.textContent));
+          expect(crampedIssueHeadings).toEqual([]);
         });
       }
     }
@@ -599,51 +559,27 @@ test.describe("Latest newsletter Glitter Tree code", () => {
   });
 });
 
-test.describe("Read in full button stays put", () => {
+test.describe("The single Read in full action", () => {
   for (const [width, enlarged] of [[320, false], [390, true], [1024, false], [1440, false]] as const) {
-    test(`keeps its size and left edge when it flips to Show less at ${width}px${enlarged ? ", 200% text" : ""}`, async ({ page }) => {
+    test(`fits its archive card with the forward arrow at ${width}px${enlarged ? ", 200% text" : ""}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/newsletter/");
+      await page.goto("/newsletter/", { waitUntil: "domcontentloaded" });
       if (enlarged) await page.addStyleTag({ content: "html { font-size: 32px !important; }" });
-      if (width >= 1280) {
-        await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
-      }
-      const button = page.locator(".newsletter-sheet:visible .newsletter-read-more").first();
-      // rect.top is included so a hover lift (transform) also fails the check:
-      // the toggle must stay put after the click settles (design review, 10 Dec 2026).
-      const box = () => button.evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        return [rect.left, rect.top + window.scrollY, rect.width, rect.height].map((value) => Math.round(value * 2) / 2);
+      if (width >= 1280) await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
+      const card = page.locator(".newsletter-summary:visible").first();
+      const action = card.getByRole("link", { name: /^Read in full:/ });
+      await expect(card.getByRole("link")).toHaveCount(1);
+      await expect(action.locator("svg[data-cta-arrow=forward]")).toBeVisible();
+      const box = (await action.boundingBox())!, paper = (await card.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(paper.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(paper.x + paper.width);
+      const placement = await action.evaluate(el => {
+        const tail = el.querySelector(".cta-tail")!;
+        const range = document.createRange(); range.selectNodeContents(tail.firstChild!);
+        const word = range.getBoundingClientRect(), icon = tail.querySelector("svg")!.getBoundingClientRect();
+        return icon.top >= word.top - 1 && icon.top < word.bottom;
       });
-      const closed = await box();
-      await button.click();
-      await expect(button).toHaveAttribute("aria-expanded", "true");
-      await page.waitForTimeout(600);
-      expect(await box()).toEqual(closed);
-      await expect(button).toContainText("Show less");
-      const strandedGap = await button.evaluate((element) => {
-        const label = element.querySelector<HTMLElement>("[data-label-open]")!;
-        const icon = label.querySelector<HTMLElement>(".cta-icon")!;
-        const range = document.createRange();
-        range.selectNodeContents(label.firstChild!);
-        const word = range.getBoundingClientRect();
-        return Math.abs(icon.getBoundingClientRect().top - word.top);
-      });
-      expect(strandedGap, "the arrow stays on the same line as the label").toBeLessThan(16);
-      await button.click();
-      await expect(button).toHaveAttribute("aria-expanded", "false");
-      await page.waitForTimeout(600);
-      expect(await box()).toEqual(closed);
+      expect(placement, "the forward arrow stays beside ‘full’").toBe(true);
     });
   }
-
-  test("only the current label is read out", async ({ page }) => {
-    await page.goto("/newsletter/");
-    await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
-    const archiveTrigger = page.locator(".newsletter-reading-board article:visible .newsletter-read-more");
-    await expect(archiveTrigger).toBeVisible();
-    await archiveTrigger.click();
-    await expect(page.getByRole("button", { name: "Show less" }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /Read in full.*Show less|Show less.*Read in full/ })).toHaveCount(0);
-  });
 });

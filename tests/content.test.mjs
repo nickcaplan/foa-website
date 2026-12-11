@@ -116,10 +116,8 @@ test("the newsletter page presents the latest issue first and archives the rest"
 
 test("newsletter letterheads show just the publication date without an email label", async () => {
   const newsletters = await loadCollection("newsletters");
-  const fullHtml = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
-  // The inert next-issue preview has its own letterhead; only published issues are counted here.
-  const html = fullHtml;
-  const dates = [...html.matchAll(/<time class="newsletter-letterhead-date" datetime="([^"]+)">([^<]+)<\/time>/g)];
+  const pages = await Promise.all(newsletters.map(({ id }) => readFile(path.join(dist, "newsletter", id, "index.html"), "utf8")));
+  const dates = pages.flatMap(html => [...html.matchAll(/<time class="newsletter-letterhead-date" datetime="([^"]+)">([^<]+)<\/time>/g)]);
   assert.equal(dates.length, newsletters.length);
   const formatter = ordinalDateFormatter({ weekday: "long", timeZone: "UTC" });
   for (const [, datetime, label] of dates) {
@@ -128,8 +126,7 @@ test("newsletter letterheads show just the publication date without an email lab
 });
 
 test("the half term newsletter omits email-only copy and renders clean links", async () => {
-  const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
-  const latest = html.slice(html.indexOf('id="newsletter-issue-half-term-2026"'), html.indexOf('id="newsletter-issue-autumn-term-2026"'));
+  const latest = await readFile(path.join(dist, "newsletter", "half-term-2026", "index.html"), "utf8");
   assert.ok(latest.includes("Friday 16th October"));
   assert.ok(latest.includes('datetime="2026-10-16T00:00:00.000Z"'));
   assert.ok(latest.includes("two-week half term break"));
@@ -143,8 +140,8 @@ test("the half term newsletter omits email-only copy and renders clean links", a
 });
 
 test("newsletter links to our pages stay internal while ticket links remain external", async () => {
-  const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
-  const archiveBody = html.slice(html.indexOf('id="newsletter-half-term-2026-more"'), html.indexOf('id="newsletter-issue-autumn-term-2026"'));
+  const html = await readFile(path.join(dist, "newsletter", "half-term-2026", "index.html"), "utf8");
+  const archiveBody = html.slice(html.indexOf('<article class="newsletter-issue newsletter-sheet"'), html.indexOf('</article>'));
   const links = [...archiveBody.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
   for (const route of ["/events/fireworks-2026/", "/fireworks-volunteering/", "/events/christmas-fayre-2026/", "/uniform/", "/fundraising/", "/"]) {
     const link = links.find(([, attributes]) => {
@@ -162,31 +159,20 @@ test("newsletter links to our pages stay internal while ticket links remain exte
   assert.match(ticketLink[2], /external-link-icon/);
 });
 
-test("newsletter expansion: latest starts fully open, archived issues collapse behind a clear primary action", async () => {
+test("newsletter hub has a full latest issue and one same-tab action per archive card", async () => {
   const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
   const newsletters = await loadCollection("newsletters");
-  // The latest issue renders in full; archived issues collapse to title, date
-  // and summary behind a Read in full toggle (design review, 10 Dec 2026).
-  assert.ok(!html.includes('class="newsletter-peek"'), "no faded peeks remain");
-  const expandableCount = newsletters.filter(({ data }) => !data.latest && (data.sections?.length ?? 0) > 0).length;
-  const buttons = [...html.matchAll(/<button class="button button--primary newsletter-read-more"[^>]*>([\s\S]*?)<\/button>/g)];
-  assert.equal(buttons.length, expandableCount);
-  assert.ok(buttons.every(([, content]) => content.replace(/<[^>]+>/g, "").includes("Read in full")));
-  const latestArticle = html.slice(html.indexOf('<article class="newsletter-issue newsletter-sheet"'), html.indexOf('<section class="newsletter-section newsletter-board newsletter-archive"'));
-  assert.ok(latestArticle.includes("Funds raised this term"));
-  assert.ok(latestArticle.includes("priorities"), "the latest issue renders every section in full");
-  assert.ok(!latestArticle.includes("newsletter-read-more"), "the latest issue starts fully open, with no toggle");
-  // Collapsed archive cards show the summary and keep the letterhead inside the expanded region.
-  const archive = html.slice(html.indexOf("Previous newsletters"), html.indexOf('<aside class="newsletter-issue-index"'));
-  const cards = [...archive.matchAll(/<article class="newsletter-summary newsletter-sheet"[^>]*>([\s\S]*?)<\/article>/g)];
-  assert.ok(cards.length >= 2);
+  const latest = html.slice(html.indexOf('<article class="newsletter-issue newsletter-sheet"'), html.indexOf('<section class="newsletter-section newsletter-board newsletter-archive"'));
+  assert.match(latest, /Funds raised this term/);
+  assert.match(latest, /priorities/);
+  assert.doesNotMatch(latest, /newsletter-archive-link|newsletter-peek/);
+  const cards = [...html.matchAll(/<article class="newsletter-summary newsletter-sheet"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length, newsletters.filter(({ data }) => !data.latest).length);
   for (const [, card] of cards) {
-    assert.ok(card.includes("newsletter-summary-excerpt"), "collapsed card shows the summary");
-    assert.ok(!card.includes("newsletter-peek"), "collapsed card has no faded excerpt");
-    const more = card.indexOf('class="newsletter-more"');
-    const letterhead = card.indexOf("newsletter-letterhead");
-    assert.ok(more >= 0 && letterhead > more, "the letterhead stays inside the expanded region");
-    assert.ok(card.indexOf("newsletter-read-more") < more, "the issue opens below the toggle, keeping its place");
+    assert.match(card, /newsletter-summary-excerpt/);
+    assert.doesNotMatch(card, /newsletter-letterhead|newsletter-peek|Open issue page|Show less|<button|target=/);
+    assert.equal((card.match(/<a\b/g) ?? []).length, 1);
+    assert.match(card, /newsletter-archive-link[^>]* href="[^"]*\/newsletter\/[^/"]+\/" aria-label="Read in full:/);
   }
 });
 

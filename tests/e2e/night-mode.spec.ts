@@ -230,15 +230,11 @@ for (const width of [390, 1440]) {
       const toggle = await openThemeToggle(page);
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       await closeMenu(page);
-      if (route === "/newsletter/") {
-        for (const id of ["newsletter-christmas-fayre-2026-more", "newsletter-back-to-school-2026-more"]) {
-          if (width === 1440) {
-            await page.getByRole("navigation", { name: "Newsletter issues" }).locator(`a[href="#newsletter-issue-${id.slice("newsletter-".length, -"-more".length)}"]`).click();
-          }
-          await page.locator(`[aria-controls="${id}"]`).click();
+      if (route.startsWith("/newsletter/")) {
+        if (route === "/newsletter/" && width === 1440) {
+          await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
+          await expect(page.locator(".newsletter-reading-board .newsletter-archive-link")).toBeVisible();
         }
-        await expect(page.getByRole("button", { name: /Show less/ })).toHaveCount(width === 1440 ? 1 : 2);
-        await page.waitForFunction(() => document.getAnimations().length === 0);
         await expect(page.locator(".newsletter-sheet").first()).toHaveCSS("color", "rgb(25, 49, 39)");
         await expect(page.locator(".newsletter-sheet").first()).toHaveCSS("background-color", "rgb(231, 222, 204)");
       }
