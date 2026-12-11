@@ -39,12 +39,30 @@ for (const width of [320, 1440]) {
 }
 
 test("the latest permanent page keeps the full issue when JavaScript is off", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 900 } });
   try {
     const page = await context.newPage();
     await page.goto(`${baseURL}/newsletter/christmas-round-up-2026/`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1, name: "Christmas Round‑up" })).toBeVisible();
     await expect(page.getByRole("img", { name: "Martin Flashman and Co" })).toBeVisible();
     await expect(page.locator(".newsletter-issue .newsletter-summary-section")).toHaveCount(11);
+    const issueLogo = await page.locator(".mobile-page-logo img").boundingBox();
+    await page.goto(`${baseURL}/uniform/`, { waitUntil: "domcontentloaded" });
+    const standardLogo = await page.locator(".mobile-page-logo img").boundingBox();
+    expect(issueLogo).toEqual(standardLogo);
   } finally { await context.close(); }
 });
+
+for (const [width, fontSize] of [[390, "100%"], [320, "200%"]] as const) {
+  test(`November's long raw URL wraps on the standalone issue at ${width}px / ${fontSize}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/newsletter/november-2026/", { waitUntil: "domcontentloaded" });
+    await page.addStyleTag({ content: `html { font-size: ${fontSize} !important; }` });
+    const article = page.locator(".newsletter-issue");
+    const rawLink = article.getByRole("link", { name: "www.thefriendsofashley.org/events/christmas-fayre-2026/", exact: true });
+    await expect(rawLink).toHaveAttribute("href", "/events/christmas-fayre-2026/");
+    await expect(rawLink).toBeVisible();
+    expect(await rawLink.evaluate(el => Array.from(el.getClientRects()).every(rect => rect.left >= 0 && rect.right <= innerWidth))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}

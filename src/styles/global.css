@@ -1941,9 +1941,7 @@ svg.cta-icon {
 }
 
 .newsletter-route-wayfinding {
-  width: min(calc(100% - max(1rem, 2rem - 2 * (1rem - 16px))), var(--max-width));
-  margin: 0 auto 0.5rem;
-  padding-inline: clamp(0.5rem, 4vw, 3rem);
+  margin-block-start: 0.5rem;
 }
 
 .newsletter-issue-page-link {
