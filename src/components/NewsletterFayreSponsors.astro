@@ -12,7 +12,7 @@ const phoneCaption = new Set(["kinderzimmer", "ottershaw", "glitter"]);
   </figure>
   <ul class="newsletter-fayre-supporters" role="list" aria-label="Fayre supporters">
     {supporters.map(({ id, tile, logo }) => (
-      <li class:list={["newsletter-supporter", `newsletter-supporter--${tile}`]}>
+      <li class:list={["newsletter-supporter", `newsletter-supporter--${tile}`, `newsletter-supporter-logo--${id}`]}>
         {id === "giardina"
           ? <span class="newsletter-supporter-name">Giardina Family Butchers</span>
           : <>
@@ -35,6 +35,14 @@ const phoneCaption = new Set(["kinderzimmer", "ottershaw", "glitter"]);
   .newsletter-supporter--cream { background: #fff6eb; }
   .newsletter-supporter--dark { background: #102d38; }
   .newsletter-supporter img { display: block; width: 100%; height: min(2.85rem, 56px); object-fit: contain; }
+  /* Even out the perceived logo sizes; each glyph keeps its own proportions. */
+  .newsletter-supporter-logo--kinderzimmer img { height: min(2.65rem, 53px); }
+  .newsletter-supporter-logo--ottershaw img { height: min(3.25rem, 65px); }
+  .newsletter-supporter-logo--glitter img { height: min(3.45rem, 69px); }
+  .newsletter-supporter-logo--galeta img { width: 66%; max-height: min(2.6rem, 52px); }
+  .newsletter-supporter-logo--w3colour img { width: 74%; max-height: min(2.6rem, 52px); }
+  .newsletter-supporter-logo--moores img { width: 73%; max-height: min(2.4rem, 48px); }
+  .newsletter-supporter-logo--gingerbread img { width: 85%; max-height: min(2.65rem, 53px); }
   .newsletter-supporter-name { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; font: 400 min(0.78em, 4.8vw)/1.2 var(--font-body); overflow-wrap: anywhere; }
   .newsletter-supporter-name--phone { display: none; }
   @media (max-width: 47.99rem) {
