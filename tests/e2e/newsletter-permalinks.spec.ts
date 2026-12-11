@@ -36,15 +36,19 @@ for (const width of [320, 1440]) {
   });
 }
 
-for (const { width, size, issue, position } of [
-  { width: 320, size: 200, issue: "november-2026", position: "bottom" },
-  { width: 1440, size: 100, issue: "christmas-round-up-2026", position: "top" },
+for (const { width, size, issue, position, theme } of [
+  { width: 320, size: 200, issue: "november-2026", position: "bottom", theme: "night" },
+  { width: 390, size: 200, issue: "november-2026", position: "top", theme: "day" },
+  { width: 1440, size: 100, issue: "christmas-round-up-2026", position: "top", theme: "night" },
 ] as const) {
   test(`the ${position} newsletter return works by keyboard at ${width}px / ${size}%`, async ({ page, baseURL }) => {
     const origin = new URL(baseURL!).origin;
     await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+    await page.addInitScript(theme => {
+      localStorage.setItem("foa-cookie-preferences", "essential");
+      localStorage.setItem("foa-theme", theme);
+    }, theme);
     await page.goto(`/newsletter/${issue}/`, { waitUntil: "domcontentloaded" });
     if (size !== 100) await page.addStyleTag({ content: `html { font-size: ${size}% !important; }` });
     const main = page.getByRole("main");
@@ -52,11 +56,19 @@ for (const { width, size, issue, position } of [
     await expect(links).toHaveCount(2);
     const target = main.locator(`[data-newsletter-back="${position}"]`).getByRole("link");
     await expect(target).toHaveAttribute("href", "/newsletter/");
-    const support = await target.evaluate(el => {
-      const box = el.getBoundingClientRect();
-      return { contained: box.left >= 0 && box.right <= innerWidth, fits: document.documentElement.scrollWidth === innerWidth };
-    });
-    expect(support).toEqual({ contained: true, fits: true });
+    for (const link of await links.all()) {
+      const support = await link.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          contained: box.left >= 0 && box.right <= innerWidth,
+          fits: document.documentElement.scrollWidth === innerWidth,
+          tapTarget: box.height >= 44,
+          visibleBorder: parseFloat(style.borderTopWidth) >= 1 && style.borderTopStyle === "solid",
+        };
+      });
+      expect(support).toEqual({ contained: true, fits: true, tapTarget: true, visibleBorder: true });
+    }
     // Start the tab sequence at the main region (the existing skip link's target).
     await main.focus();
     await expect(main).toBeFocused();
