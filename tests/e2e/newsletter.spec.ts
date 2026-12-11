@@ -7,8 +7,46 @@ test.describe("Newsletter expansion", () => {
   });
 
   test("the latest newsletter preview shows the opening sections", async ({ page }) => {
-    await expect(page.locator(".newsletter-issue").getByRole("heading", { name: "A big thank you to our wonderful Fayre sponsors and supporters", exact: true })).toBeVisible();
-    await expect(page.locator(".newsletter-issue").getByRole("heading", { name: "Christmas Fayre: Saturday 5th December, 12pm - 3pm", exact: true })).toBeVisible();
+    await expect(page.locator(".newsletter-issue").getByRole("heading", { name: "Dear Parents, Carers and Teachers,", exact: true })).toBeVisible();
+    await expect(page.locator(".newsletter-issue").getByRole("heading", { name: "Christmas Fayre: thank you!", exact: true })).toBeVisible();
+  });
+
+  test("the lead Joy photo tops the paper and the wardrobe photo stays in the round-up story, not the archive", async ({ page }) => {
+    const issue = page.locator(".newsletter-issue");
+    // Nick's approved mock, 10 Dec 2026: the Joy photo leads the paper directly
+    // above the letterhead, without a caption, and is not repeated downstream.
+    const lead = issue.locator(".newsletter-issue-photo");
+    await expect(lead).toHaveCount(1);
+    const leadImage = lead.getByRole("img");
+    await expect(leadImage).toHaveCount(1);
+    await expect(leadImage).toHaveAttribute("alt", /Joy letters/);
+    await expect(lead.locator("figcaption")).toHaveCount(0);
+    await expect(issue.getByRole("img", { name: /Joy letters/ })).toHaveCount(1);
+    expect(await lead.evaluate((el) => el.nextElementSibling?.classList.contains("newsletter-letterhead") ?? false)).toBe(true);
+    const story = issue.locator("section", { has: page.getByRole("heading", { name: "Christmas Fayre: thank you!", exact: true }) });
+    const photos = story.locator(".newsletter-fayre-photos figure");
+    await expect(photos).toHaveCount(1);
+    await expect(photos.locator("figcaption")).toHaveText(["Through the wardrobe"]);
+    const images = photos.getByRole("img");
+    await expect(images).toHaveCount(1);
+    for (const image of await images.all()) {
+      await expect(image).toHaveAttribute("loading", "lazy");
+      await expect(image).toHaveAttribute("alt", /\S/);
+    }
+    await expect(story.locator("xpath=following-sibling::section[1]").getByRole("heading")).toHaveText("So, what did you think of the Christmas Fayre?");
+    await expect(page.locator(".newsletter-archive .newsletter-fayre-photos")).toHaveCount(0);
+  });
+
+  test("the current Fayre story credits the headline sponsor and eight supporters without a substitute logo", async ({ page }) => {
+    const block = page.locator(".newsletter-issue .newsletter-fayre-sponsors");
+    await expect(block.getByRole("img", { name: "Martin Flashman and Co" })).toHaveCount(1);
+    const list = block.getByRole("list", { name: "Fayre supporters" });
+    await expect(list.getByRole("listitem")).toHaveCount(8);
+    await expect(list.getByRole("img")).toHaveCount(7);
+    await expect(list.getByText("Giardina Family Butchers", { exact: true })).toBeVisible();
+    await expect(list.getByRole("img", { name: "Giardina Family Butchers" })).toHaveCount(0);
+    await expect(block.locator("xpath=preceding-sibling::*[1]")).toHaveClass(/newsletter-fayre-photos/);
+    await expect(page.locator(".newsletter-archive .newsletter-fayre-sponsors")).toHaveCount(0);
   });
 
   test("every issue ends with the Instagram and Facebook group sign-off", async ({ page }) => {
@@ -54,8 +92,7 @@ test.describe("Newsletter expansion", () => {
             document.documentElement.dataset.theme = night ? "night" : "day";
             document.documentElement.style.fontSize = enlarged ? "200%" : "100%";
           }, { night, enlarged });
-          await page.locator(".newsletter-issue .newsletter-read-more").click();
-          const rows = await page.locator(".newsletter-issue .newsletter-sign-off p").evaluateAll(elements => elements.map(element => {
+              const rows = await page.locator(".newsletter-issue .newsletter-sign-off p").evaluateAll(elements => elements.map(element => {
             const link = element.querySelector("a")!;
             const icon = element.querySelector("svg")!;
             const lastWord = element.querySelector(".cta-word")!;
@@ -104,40 +141,21 @@ test.describe("Newsletter expansion", () => {
     }
   });
 
-  test("reduced motion expands immediately and restores the peek on collapse", async ({ page }) => {
+  test("reduced motion expands an archived issue immediately", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const more = page.locator("#newsletter-latest-more");
-    const peek = page.locator(".newsletter-issue [data-newsletter-peek]");
-    const trigger = page.locator('[aria-controls="newsletter-latest-more"]');
+    const more = page.locator("#newsletter-christmas-fayre-2026-more");
+    const trigger = page.locator('[aria-controls="newsletter-christmas-fayre-2026-more"]');
     await trigger.click();
     await expect(more).toBeVisible();
-    await expect(peek).toBeHidden();
     expect(await more.evaluate((element) => element.getAnimations().length)).toBe(0);
     // Reduced-motion CSS still permits near-instant focus/hover transitions.
     await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
     await trigger.click();
     await expect(more).toBeHidden();
-    await expect(peek).toBeVisible();
     await expect(trigger).toBeFocused();
   });
 
   for (const width of [390, 1024]) {
-    test(`newsletter peeks fill a five-line fade at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      for (const peek of await page.locator("[data-newsletter-peek]").all()) {
-        const sizes = await peek.evaluate((element) => {
-          const style = getComputedStyle(element);
-          return {
-            height: element.getBoundingClientRect().height,
-            contentHeight: element.scrollHeight,
-            expectedHeight: 5 * parseFloat(style.lineHeight) + 3 * parseFloat(getComputedStyle(document.documentElement).fontSize),
-          };
-        });
-        expect(sizes.height).toBeCloseTo(sizes.expectedHeight, 0);
-        expect(sizes.contentHeight).toBeGreaterThan(sizes.height);
-      }
-    });
-
     test(`newsletter introductions match body text size at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       for (const sheet of await page.locator(".newsletter-sheet").all()) {
@@ -158,38 +176,42 @@ test.describe("Newsletter expansion", () => {
     });
   }
 
+  test("the latest newsletter starts fully open", async ({ page }) => {
+    // Design review, 10 Dec 2026: the latest issue renders every section on
+    // load, with no toggle and no faded peek.
+    const latest = page.locator(".newsletter-issue");
+    await expect(latest.locator(".newsletter-read-more")).toHaveCount(0);
+    await expect(latest.locator("[data-newsletter-peek]")).toHaveCount(0);
+    await expect(latest.getByText("Santa's Grotto: Monday 14th December").first()).toBeVisible();
+    await expect(latest.locator(".newsletter-sign-off")).toBeVisible();
+  });
+
   for (const [name, bodyId, hiddenText] of [
-    ["latest", "newsletter-latest-more", "Christmas gifts with The Glitter Tree: 10% off, 10% back to Ashley"],
     ["previous issue", "newsletter-autumn-term-2026-more", "Committee & Volunteer Shout-Outs: Could you be our Co-Secretary?"],
     ["archive", "newsletter-back-to-school-2026-more", "AGM: Come Along & Have Your Say!"],
-  ]) {
+  ] as const) {
     test(`${name} newsletter hides the rest until Read more is used`, async ({ page }) => {
       await expect(page.locator(`#${bodyId}`)).toBeHidden();
       const trigger = page.locator(`[aria-controls="${bodyId}"]`);
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await expect(trigger).toContainText("Read in full");
-      const peek = page.locator(`#${bodyId}`).locator("xpath=preceding-sibling::div[@data-newsletter-peek]");
-      await expect(peek).toBeVisible();
-      await expect(peek).toHaveAttribute("aria-hidden", "true");
-      await expect(peek).toHaveAttribute("inert", "");
+      // Design review, 10 Dec 2026: archived cards show only title, date and summary.
+      await expect(trigger.locator("xpath=ancestor::article[1]").locator(".newsletter-summary-excerpt")).toBeVisible();
     });
 
     test(`${name} newsletter expands and collapses in place`, async ({ page }) => {
       const more = page.locator(`#${bodyId}`);
       const trigger = page.locator(`[aria-controls="${bodyId}"]`);
-      const peek = more.locator("xpath=preceding-sibling::div[@data-newsletter-peek]");
       await trigger.click();
 
       await expect(more.getByText(hiddenText).first()).toBeVisible();
       await expect(trigger).toHaveAttribute("aria-expanded", "true");
       await expect(trigger).toContainText("Show less");
-      await expect(peek).toBeHidden();
 
       await trigger.click();
       await expect(more).toBeHidden();
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await expect(trigger).toContainText("Read in full");
-      await expect(peek).toBeVisible();
     });
   }
 });
@@ -208,8 +230,20 @@ test.describe("Newsletter reading room", () => {
     const links = selector.getByRole("link");
     const latest = page.locator(".newsletter-issue");
     const width = (await latest.boundingBox())!.width;
-    await expect(latest.locator(".newsletter-summary-label")).toHaveText(await links.first().locator("strong").innerText().then(text => text.replace(/^Latest\s*/i, "")));
-    await expect(latest.locator(":scope > .newsletter-summary-section")).toHaveCount(3);
+    const latestName = await links.first().locator("strong").innerText().then(text => text.replace(/^Latest\s*/i, ""));
+    // Nick's approved mock, 10 Dec 2026: the Christmas issue keeps one title,
+    // in the hero with a non-breaking hyphen, and drops the paper title.
+    if (latestName === "Christmas Round-up") {
+      await expect(latest.locator(".newsletter-summary-label")).toHaveCount(0);
+    } else {
+      await expect(latest.locator(".newsletter-summary-label")).toHaveText(latestName);
+    }
+    const heroName = (title: string) => title === "Christmas Round-up" ? "Christmas Round\u2011up" : title.replace(/\s+News$/, "").trim() + " Newsletter";
+    // The hero names the issue on the board (QA, 10 Dec 2026).
+    await expect(page.locator(".view-hero h1")).toHaveText(heroName(latestName));
+    // Latest starts fully open: every section renders without a toggle.
+    expect(await latest.locator(":scope > .newsletter-summary-section").count()).toBeGreaterThan(3);
+    await expect(latest.locator(".newsletter-read-more")).toHaveCount(0);
     expect(width).toBeGreaterThan(650);
     const bounds = (await board.boundingBox())!;
     const paperInset = (await latest.boundingBox())!.y - bounds.y;
@@ -220,33 +254,47 @@ test.describe("Newsletter reading room", () => {
       await links.nth(issue).focus();
       await page.keyboard.press("Enter");
       const sheet = board.locator("article:visible");
-      await expect(sheet.locator(":scope > .newsletter-summary-section")).toHaveCount(3);
+      // Archived issues show the collapsed card in the board: summary excerpt,
+      // no sections until expanded (design review, 10 Dec 2026).
+      await expect(sheet.locator(":scope > .newsletter-summary-section")).toHaveCount(0);
+      await expect(sheet.locator(".newsletter-summary-excerpt")).toBeVisible();
       await expect(sheet).toBeFocused();
-      await expect(sheet.locator(".newsletter-summary-label")).toHaveText(await links.nth(issue).locator("strong").innerText());
+      const pickedName = await links.nth(issue).locator("strong").innerText();
+      await expect(sheet.locator(".newsletter-summary-label")).toHaveText(pickedName);
+      await expect(page.locator(".view-hero h1")).toHaveText(heroName(pickedName));
       await expect(latest).toBeHidden();
       await expect(links.nth(issue)).toHaveAttribute("aria-current", "true");
       expect((await sheet.boundingBox())!.width).toBeCloseTo(width, 0);
       expect((await sheet.boundingBox())!.y - (await board.boundingBox())!.y).toBeCloseTo(paperInset, 0);
       await expect(page.getByRole("button", { name: "Back to the latest newsletter" })).toHaveCount(0);
       const trigger = sheet.locator(".newsletter-read-more");
-      const peek = sheet.locator("[data-newsletter-peek]");
-      const fade = await peek.evaluate(element => ({
-        height: element.getBoundingClientRect().height,
-        expected: 5 * parseFloat(getComputedStyle(element).lineHeight) + 3 * parseFloat(getComputedStyle(document.documentElement).fontSize),
-      }));
-      expect(fade.height).toBeCloseTo(fade.expected, 0);
+      await expect(sheet.locator("[data-newsletter-peek]")).toHaveCount(0);
       await trigger.click();
       await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      await expect(sheet.locator(".newsletter-more .newsletter-summary-section").first()).toBeVisible();
       await links.nth(0).click();
       await expect(latest).toBeVisible();
+      // Returning to the latest issue restores it fully open.
+      await expect(latest.locator(".newsletter-sign-off")).toBeVisible();
+      await expect(latest.locator(".newsletter-read-more")).toHaveCount(0);
       await links.nth(issue).click();
       await expect(board.getByRole("button", { name: "Show less" })).toBeVisible();
       await links.first().focus();
       await page.keyboard.press("Enter");
       await expect(latest).toBeFocused();
       await expect(links.first()).toHaveAttribute("aria-current", "true");
+      await expect(page.locator(".view-hero h1")).toHaveText(heroName(latestName));
     }
     await expect(page.locator("article[id^='newsletter-issue-']")).toHaveCount(await links.count());
+  });
+
+  test("section lists keep their list semantics for screen readers", async ({ page }) => {
+    // The phone styles swap the markers for a custom gutter ::before with
+    // list-style:none, which Safari/VoiceOver treats as plain text without an
+    // explicit role (QA, 10 Dec 2026).
+    const list = page.locator(".newsletter-issue .newsletter-list").first();
+    await expect(list).toHaveAttribute("role", "list");
+    await expect(list.getByRole("listitem").first()).toBeVisible();
   });
 
   test("returning to stacked layouts restores all issues and keyboard focus", async ({ page }) => {
@@ -258,7 +306,7 @@ test.describe("Newsletter reading room", () => {
     await links.nth(1).focus();
     await page.setViewportSize({ width: 390, height: 900 });
     await expect(page.locator(".newsletter-issue-index")).toBeHidden();
-    await expect(page.locator(".newsletter-archive article")).toHaveCount(4);
+    await expect(page.locator(".newsletter-archive article")).toHaveCount(5);
     const previous = page.locator(".newsletter-archive article").first();
     await expect(previous).toBeFocused();
     await expect(page.locator(`#${id}`)).toBeVisible();
@@ -355,7 +403,7 @@ test.describe("Newsletter reading room", () => {
     await expect(page.locator(".newsletter-issue")).toBeVisible();
     await selector.getByRole("link").nth(1).click();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(page.locator(".newsletter-reading-board article:visible [data-newsletter-peek]")).toBeVisible();
+    await expect(page.locator(".newsletter-reading-board article:visible .newsletter-summary-excerpt")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
     const top = await page.evaluate(() => {
       window.scrollTo({ top: 600, behavior: "instant" });
@@ -372,8 +420,13 @@ test.describe("Newsletter reading room", () => {
     await expect(page.locator(".newsletter-issue-index")).toBeHidden();
     for (const issue of await page.locator(".newsletter-sheet").all()) {
       await expect(issue).toBeVisible();
-      await expect(issue.locator(".newsletter-more")).toBeVisible();
-      await expect(issue.locator(".newsletter-read-more")).toBeHidden();
+      if (await issue.locator(".newsletter-read-more").count()) {
+        await expect(issue.locator(".newsletter-more")).toBeVisible();
+        await expect(issue.locator(".newsletter-read-more")).toBeHidden();
+      } else {
+        // The latest issue renders in full without a toggle.
+        await expect(issue.locator(".newsletter-sign-off")).toBeVisible();
+      }
     }
     await context.close();
   });
@@ -403,7 +456,9 @@ test.describe("Newsletter reading room", () => {
             };
           });
           const rootSize = enlarged ? 32 : 16;
-          const expectedGap = width < 768 || width >= 1024 ? 2.25 * rootSize : Math.max(2.5 * rootSize, Math.min(width * 0.06, 4.5 * rootSize));
+          // The approved 10 Dec 2026 layout uses the site's snug section scale
+          // (clamp 1.25rem, 3vw, 2.25rem) between the hero and the board.
+          const expectedGap = Math.max(1.25 * rootSize, Math.min(width * 0.03, 2.25 * rootSize));
           expect(spacing.gap, "gap from title panel to cork board").toBeCloseTo(expectedGap, 0);
           expect(spacing.paddingBottom, "matching gap before footer").toBeCloseTo(expectedGap, 0);
           if (spacing.indexTop !== null) expect(spacing.indexTop).toBeCloseTo(spacing.boardTop, 0);
@@ -431,22 +486,20 @@ test.describe("Newsletter reading room", () => {
   }
 });
 
-const expandLatest = async (page: import("@playwright/test").Page) => {
-  const trigger = page.locator('[aria-controls="newsletter-latest-more"]');
-  await trigger.click();
-  await expect(page.locator("#newsletter-latest-more")).toBeVisible();
-};
-
-test.describe("27 November newsletter is the latest issue", () => {
+test.describe("11 December newsletter is the latest issue", () => {
   test("shows on the default page, expands in full and is not hidden from search", async ({ page }) => {
     await page.goto("/newsletter/");
-    const sheet = page.locator("#newsletter-issue-christmas-fayre-2026");
+    const sheet = page.locator("#newsletter-issue-christmas-round-up-2026");
     await expect(sheet).toBeVisible();
-    await expect(sheet.locator(".newsletter-summary-label")).toHaveText("Christmas Fayre News");
-    await expandLatest(page);
-    await expect(sheet.getByRole("heading", { name: "Christmas Fayre Art Competition: entries in by Monday 30th November" })).toBeVisible();
+    // One title only, in the hero (Nick's approved mock, 10 Dec 2026); the
+    // paper leads with the Fayre photo and the letterhead carries the date.
+    await expect(sheet.locator(".newsletter-summary-label")).toHaveCount(0);
+    await expect(page.locator(".view-hero h1")).toHaveText("Christmas Round\u2011up");
+    await expect(sheet.locator(".newsletter-letterhead")).toContainText("The Friends of Ashley");
+    await expect(sheet.getByRole("heading", { name: "Santa's Grotto: Monday 14th December" })).toBeVisible();
     await expect(sheet.locator(".newsletter-sign-off")).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    await expect(page.locator("#newsletter-issue-christmas-fayre-2026")).toHaveCount(1);
     await expect(page.locator("#newsletter-issue-november-2026")).toHaveCount(1);
   });
 });
@@ -456,13 +509,13 @@ test.describe("Latest newsletter greeting", () => {
     for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/newsletter/");
-      const sheet = page.locator("#newsletter-issue-christmas-fayre-2026");
+      const sheet = page.locator("#newsletter-issue-christmas-round-up-2026");
       const greeting = sheet.getByRole("heading", { name: "Dear Parents, Carers and Teachers," });
       const body = sheet.locator(".newsletter-summary-section").first().locator("p").first();
       const read = (locator: typeof greeting) => locator.evaluate((el) => { const s = getComputedStyle(el); return [s.fontSize, s.fontFamily, s.fontWeight]; });
       expect(await read(greeting)).toEqual(await read(body));
       // Other section headings stay larger.
-      const other = sheet.getByRole("heading", { name: "Christmas Fayre: Saturday 5th December, 12pm - 3pm" });
+      const other = sheet.getByRole("heading", { name: "Christmas Fayre: thank you!" });
       expect(await other.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(parseFloat((await read(body))[0]));
     }
   });
@@ -473,8 +526,7 @@ test.describe("Latest newsletter Glitter Tree code", () => {
     test.skip(browserName !== "chromium", "clipboard permissions are Chromium-only here");
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/newsletter/");
-    await expandLatest(page);
-    const button = page.locator("#newsletter-issue-christmas-fayre-2026 [data-newsletter-copy-code]");
+    const button = page.locator("#newsletter-issue-christmas-round-up-2026 [data-newsletter-copy-code]");
     await expect(button).toBeVisible();
     await expect(button).toContainText("Copy code");
     const before = await button.boundingBox();
@@ -487,15 +539,14 @@ test.describe("Latest newsletter Glitter Tree code", () => {
     const after = await button.boundingBox();
     expect(Math.abs((after?.width ?? 0) - (before?.width ?? 1))).toBeLessThan(0.5);
     expect(Math.abs((after?.height ?? 0) - (before?.height ?? 1))).toBeLessThan(0.5);
-    await expect(page.locator("#newsletter-issue-christmas-fayre-2026 [data-copy-feedback]")).toHaveText("Code copied to the clipboard.");
+    await expect(page.locator("#newsletter-issue-christmas-round-up-2026 [data-copy-feedback]")).toHaveText("Code copied to the clipboard.");
   });
 
   for (const scheme of ["light", "dark"] as const) {
     test(`Copy code keeps dark ink on a light fill in ${scheme} colour scheme`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto("/newsletter/");
-      await expandLatest(page);
-      const button = page.locator("#newsletter-issue-christmas-fayre-2026 [data-newsletter-copy-code]");
+        const button = page.locator("#newsletter-issue-christmas-round-up-2026 [data-newsletter-copy-code]");
       await expect(button).toBeVisible();
       const [ink, fill] = await button.evaluate((element) => {
         const style = getComputedStyle(element);
@@ -519,9 +570,8 @@ test.describe("Latest newsletter Glitter Tree code", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto("/newsletter/");
-    await expandLatest(page);
     await page.addStyleTag({ content: "html { font-size: 32px !important; }" });
-    const button = page.locator("#newsletter-issue-christmas-fayre-2026 [data-newsletter-copy-code]");
+    const button = page.locator("#newsletter-issue-christmas-round-up-2026 [data-newsletter-copy-code]");
     await expect(button).toBeVisible();
     const size = async () => button.evaluate((element) => {
       const box = element.getBoundingClientRect();
@@ -542,10 +592,15 @@ test.describe("Read in full button stays put", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/newsletter/");
       if (enlarged) await page.addStyleTag({ content: "html { font-size: 32px !important; }" });
-      const button = page.locator(".newsletter-reading-board .newsletter-read-more").first();
+      if (width >= 1280) {
+        await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
+      }
+      const button = page.locator(".newsletter-sheet:visible .newsletter-read-more").first();
+      // rect.top is included so a hover lift (transform) also fails the check:
+      // the toggle must stay put after the click settles (design review, 10 Dec 2026).
       const box = () => button.evaluate((element) => {
         const rect = element.getBoundingClientRect();
-        return [rect.left, rect.width, rect.height].map((value) => Math.round(value * 2) / 2);
+        return [rect.left, rect.top + window.scrollY, rect.width, rect.height].map((value) => Math.round(value * 2) / 2);
       });
       const closed = await box();
       await button.click();
@@ -571,8 +626,10 @@ test.describe("Read in full button stays put", () => {
 
   test("only the current label is read out", async ({ page }) => {
     await page.goto("/newsletter/");
-    await expect(page.getByRole("button", { name: "Read in full" }).first()).toBeVisible();
-    await page.locator(".newsletter-reading-board .newsletter-read-more").first().click();
+    await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
+    const archiveTrigger = page.locator(".newsletter-reading-board article:visible .newsletter-read-more");
+    await expect(archiveTrigger).toBeVisible();
+    await archiveTrigger.click();
     await expect(page.getByRole("button", { name: "Show less" }).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /Read in full.*Show less|Show less.*Read in full/ })).toHaveCount(0);
   });

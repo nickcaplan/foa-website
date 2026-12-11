@@ -51,11 +51,14 @@ for (const width of [320, 390, 768, 1023]) {
         const introElement = panel.locator(".view-hero-copy > p");
         // Committee's mobile hero ends with the vacancy group, not a repeated intro.
         const compactCommittee = route === "/committee/" && width < 768;
+        // The newsletter hero drops the generic intro subtitle (Nick's
+        // approved mock, 10 Dec 2026); the rest of the panel checks still run.
+        const noIntro = compactCommittee || route === "/newsletter/";
         if (compactCommittee) {
           await expect(introElement).toBeHidden();
           await expect(panel.getByRole("navigation", { name: "Current role vacancies" })).toBeVisible();
         }
-        const intro = compactCommittee ? null : (await introElement.boundingBox())!;
+        const intro = noIntro ? null : (await introElement.boundingBox())!;
         if (identityBarRoute) {
           // Approved: the art competition hero carries no logo; the identity bar above it links home.
           await expect(panel.locator(".page-logo-home"), route).toHaveCount(0);
@@ -63,7 +66,7 @@ for (const width of [320, 390, 768, 1023]) {
         } else {
           await expect(panel.locator(".page-logo-home"), route).toBeVisible();
           const logo = (await panel.locator(".page-logo-home").boundingBox())!;
-          if (!compactCommittee) {
+          if (!noIntro) {
             expect(intro!.x, `${route}: introduction uses the full panel width`).toBe(logo.x);
             expect(intro!.y, `${route}: introduction sits below the logo`).toBeGreaterThanOrEqual(logoBottom);
           }

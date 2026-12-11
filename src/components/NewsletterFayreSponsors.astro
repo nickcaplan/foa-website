@@ -1,0 +1,59 @@
+---
+import { supporters } from "../lib/supporters";
+import { withBase } from "../lib/urls";
+
+const phoneCaption = new Set(["kinderzimmer", "ottershaw", "glitter"]);
+---
+<section class="newsletter-fayre-sponsors" aria-labelledby="newsletter-fayre-sponsors-heading">
+  <h4 id="newsletter-fayre-sponsors-heading">With thanks to our Fayre sponsors and supporters</h4>
+  <figure class="newsletter-headline-sponsor">
+    <img src={withBase("/sponsors/martin-flashman.png")} width="1280" height="96" alt="Martin Flashman and Co" loading="lazy" decoding="async" />
+    <figcaption>Martin Flashman and Co · Headline sponsor</figcaption>
+  </figure>
+  <ul class="newsletter-fayre-supporters" role="list" aria-label="Fayre supporters">
+    {supporters.map(({ id, tile, logo }) => (
+      <li class:list={["newsletter-supporter", `newsletter-supporter--${tile}`, `newsletter-supporter-logo--${id}`]}>
+        {id === "giardina"
+          ? <span class="newsletter-supporter-name">Giardina Family Butchers</span>
+          : <>
+              <img src={withBase(logo.src)} width={logo.width} height={logo.height} alt={logo.alt} loading="lazy" decoding="async" />
+              {phoneCaption.has(id) && <span class="newsletter-supporter-name newsletter-supporter-name--phone" aria-hidden="true">{logo.alt}</span>}
+            </>}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .newsletter-fayre-sponsors { margin-block: 1.5rem 0.5rem; text-align: center; }
+  h4 { margin: 0; color: var(--heading); font: 500 1.05em/1.25 var(--font-display); }
+  .newsletter-headline-sponsor { margin: 0.7rem auto 0.8rem; width: min(100%, 23rem); }
+  .newsletter-headline-sponsor img { box-sizing: border-box; display: block; width: 100%; height: auto; padding: 0.65rem; background: #fff; border: 1px solid #c7c5b9; border-radius: 0.3rem; }
+  figcaption { margin-top: 0.22em; font-size: 0.78em; color: var(--ink-soft); }
+  .newsletter-fayre-supporters { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: min(0.5rem, 9px); margin: 0; padding: 0; }
+  .newsletter-supporter { box-sizing: border-box; min-width: 0; min-height: min(4.1rem, 82px); display: grid; place-items: center; margin: 0; padding: min(0.45rem, 8px); background: #fff; color: #193127; border: 1px solid #c7c5b9; border-radius: 0.3rem; }
+  .newsletter-supporter--cream { background: #fff6eb; }
+  .newsletter-supporter--dark { background: #102d38; }
+  .newsletter-supporter img { display: block; width: 100%; height: min(2.85rem, 56px); object-fit: contain; }
+  /* Even out the perceived logo sizes; each glyph keeps its own proportions. */
+  .newsletter-supporter-logo--kinderzimmer img { height: min(2.65rem, 53px); }
+  .newsletter-supporter-logo--ottershaw img { height: min(3.25rem, 65px); }
+  .newsletter-supporter-logo--glitter img { height: min(3.45rem, 69px); }
+  .newsletter-supporter-logo--galeta img { width: 66%; max-height: min(2.6rem, 52px); }
+  .newsletter-supporter-logo--w3colour img { width: 74%; max-height: min(2.6rem, 52px); }
+  .newsletter-supporter-logo--moores img { width: 73%; max-height: min(2.4rem, 48px); }
+  .newsletter-supporter-logo--gingerbread img { width: 85%; max-height: min(2.65rem, 53px); }
+  .newsletter-supporter-name { display: block; box-sizing: border-box; min-width: 0; max-width: 100%; font: 400 min(0.78em, 4.8vw)/1.2 var(--font-body); overflow-wrap: anywhere; }
+  .newsletter-supporter-name--phone { display: none; }
+  @media (max-width: 47.99rem) {
+    .newsletter-fayre-supporters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .newsletter-supporter-name--phone { display: block; margin-block-start: 0.25em; }
+    .newsletter-supporter--dark .newsletter-supporter-name--phone {
+      color: #193127;
+      background: #fff;
+      border-radius: 0.2rem;
+      align-self: stretch;
+      padding: 0.2em;
+    }
+  }
+</style>

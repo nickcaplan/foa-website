@@ -1,0 +1,54 @@
+---
+import { withBase } from "../lib/urls";
+
+const photos = [
+  {
+    slug: "thanks-wardrobe",
+    caption: "Through the wardrobe",
+    height: 542,
+    position: "50% 50%",
+    alt: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates.",
+  },
+];
+---
+<div class="newsletter-fayre-photos">
+  {photos.map(({ slug, caption, height, position, alt }) => (
+    <figure>
+      <img
+        src={withBase(`/events/${slug}-400.webp`)}
+        srcset={`${withBase(`/events/${slug}-400.webp`)} 400w, ${withBase(`/events/${slug}-720.webp`)} 720w`}
+        sizes="(min-width: 48rem) 22rem, 45vw"
+        width="720" height={height} style={`object-position: ${position}`} alt={alt} loading="lazy" decoding="async"
+      />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<style>
+  .newsletter-fayre-photos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.5rem, 2vw, 1rem);
+    margin-block: 1rem 0.25rem;
+  }
+
+  figure { margin: 0; min-width: 0; }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2.3;
+    object-fit: cover;
+    border-radius: 0.2rem;
+  }
+
+  figcaption {
+    margin-block-start: 0.35em;
+    color: var(--ink-soft);
+    font-size: 0.78em;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+</style>
