@@ -1420,6 +1420,12 @@ svg.cta-icon {
   gap: 1rem;
 }
 
+/* On long issues, native keyboard focus must arrive immediately rather than
+   queue smooth scrolls through the links leading down to the return link. */
+html:has(.newsletter-standalone-page) {
+  scroll-behavior: auto;
+}
+
 .newsletter-issue-index {
   display: none;
   min-width: 0;

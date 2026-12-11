@@ -15,7 +15,7 @@ const { position } = Astro.props;
   }
 
   .newsletter-back[data-newsletter-back="top"] {
-    margin-block: 0.375rem;
+    margin-block-start: 0.375rem;
   }
 
   .newsletter-back-link {
@@ -23,11 +23,14 @@ const { position } = Astro.props;
     align-items: baseline;
     gap: 0.375rem;
     max-inline-size: 100%;
+    padding-block: 0.25rem;
     color: var(--green);
     font-size: 1rem;
     line-height: 1.45;
     text-decoration: underline;
     text-underline-offset: 0.18em;
+    /* Preserve room for the shared 3px focus ring and its 3px offset. */
+    scroll-margin-block: 0.75rem;
   }
 
   .newsletter-back-link svg {

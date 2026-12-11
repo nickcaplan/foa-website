@@ -66,6 +66,13 @@ for (const { width, size, issue, position } of [
     }
     await expect(target).toBeFocused();
     await expect(target).toHaveCSS("outline-style", "solid");
+    await expect.poll(() => target.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+      return ring > 0 && rect.left - ring >= 0 && rect.right + ring <= innerWidth &&
+        rect.top - ring >= 0 && rect.bottom + ring <= innerHeight;
+    })).toBe(true);
     await Promise.all([page.waitForURL(origin + "/newsletter/", { waitUntil: "domcontentloaded" }), page.keyboard.press("Enter")]);
     await expect(page.getByRole("link", { name: "Open issue page: Christmas Round‑up" })).toBeVisible();
   });
