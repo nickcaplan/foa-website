@@ -25,11 +25,11 @@
     },
     {
       "title": "Funds raised this term",
-      "list": [
-        "**Fireworks:** £3,684",
-        "**Christmas Fayre:** £5,586",
-        "**Pre-loved uniform and Happy Bags:** £655",
-        "**Total raised this term:** £9,925"
+      "fundsPaper": [
+        { "label": "Fireworks", "amount": 3684 },
+        { "label": "Christmas Fayre", "amount": 5586 },
+        { "label": "Happy Bags", "amount": 220 },
+        { "label": "Pre-loved uniform", "amount": 435 }
       ],
       "closing": [
         "See the full picture on our [Fundraising page](https://www.thefriendsofashley.org/fundraising/)."

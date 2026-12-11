@@ -4,7 +4,7 @@ test('11 December newsletter is the latest issue and the 27 November issue moves
  const issue=await load();
  assert.equal(issue.published,'2026-12-11');assert.equal(issue.latest,true);
  const copy=JSON.stringify(issue);
- for(const required of ['THEFRIENDSOFASHLEY',"Santa's Grotto",'Cristy','£9,925','Summer Fete'])assert.ok(copy.includes(required),required);
+ for(const required of ['THEFRIENDSOFASHLEY',"Santa's Grotto",'Cristy','Summer Fete'])assert.ok(copy.includes(required),required);
  for(const excluded of ['Hi Jennie','jratcliff@','foacommsteam','Bcc','XXX','£XXXX','Heathside'])assert.ok(!copy.includes(excluded),excluded);
  const fayre=JSON.parse(await readFile('src/content/newsletters/christmas-fayre-2026.json','utf8'));assert.equal(fayre.latest,false);
  const html=await readFile('dist/newsletter/index.html','utf8');
@@ -12,6 +12,18 @@ test('11 December newsletter is the latest issue and the 27 November issue moves
  assert.ok(html.includes('Friday 11th December'));
  const archive=html.slice(html.indexOf('Previous newsletters'),html.indexOf('<aside class="newsletter-issue-index"'));
  assert.ok(archive.includes('Christmas Fayre News'));assert.ok(archive.includes('November News'));assert.ok(!archive.includes('Christmas Round-up'));
+});
+test('11 December funds paper uses the four reconciled amounts and renders their total once',async()=>{
+ const issue=await load();
+ const exact=[['Fireworks',3684],['Christmas Fayre',5586],['Happy Bags',220],['Pre-loved uniform',435]];
+ const section=issue.sections.find(x=>x.title==='Funds raised this term');
+ assert.deepEqual(section.fundsPaper.map(({label,amount})=>[label,amount]),exact);
+ assert.equal(section.fundsPaper.reduce((sum,{amount})=>sum+amount,0),9925);
+ const html=await readFile('dist/newsletter/index.html','utf8');
+ const parts=[...html.matchAll(/<dl class="newsletter-funds-paper"[^>]*>([\s\S]*?)<\/dl>/g)];
+ assert.equal(parts.length,1);
+ for(const value of ['£3,684','£5,586','£220','£435','£9,925']) assert.ok(parts[0][1].includes(`>${value}<`),value);
+ assert.doesNotMatch(parts[0][1], /£655|>\s*\+\s*</);
 });
 test('11 December newsletter never shows a web address as link text',async()=>{
  const texts=[...JSON.stringify(await load()).matchAll(/\[([^\]]+)\]\(/g)].map(m=>m[1]);

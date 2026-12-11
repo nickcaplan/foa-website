@@ -1,0 +1,60 @@
+---
+interface Props {
+  entries: { label: string; amount: number }[];
+}
+const { entries } = Astro.props;
+const total = entries.reduce((sum, { amount }) => sum + amount, 0);
+const pounds = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+---
+<dl class="newsletter-funds-paper">
+  {entries.map(({ label, amount }) => (
+    <div><dt>{label}</dt><dd>{pounds.format(amount)}</dd></div>
+  ))}
+  <div class="newsletter-funds-paper__total"><dt>Total raised this term</dt><dd>{pounds.format(total)}</dd></div>
+</dl>
+<style>
+  @font-face {
+    font-family: 'FOA Kalam Figures';
+    src: url('../fonts/kalam/kalam-bold-figures.woff') format('woff');
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+002C, U+0030-0039, U+00A3;
+  }
+  .newsletter-funds-paper {
+    box-sizing: border-box;
+    margin: 1.1rem 0 0;
+    padding: 0.75rem;
+    border: 1px solid #a3bbb1;
+    border-radius: 0.2rem;
+    color: #183b30;
+    background-color: #f8f6e8;
+    background-image: linear-gradient(to right, #b5cbc099 1px, transparent 1px),
+      linear-gradient(to bottom, #b5cbc099 1px, transparent 1px);
+    background-size: 16px 16px;
+    box-shadow: 0 1px 4px #17392c26;
+    font: 400 0.95rem/1.3 var(--font-body);
+  }
+  .newsletter-funds-paper > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.2rem 0.55rem;
+    min-height: 2.625rem;
+  }
+  dt { max-width: 100%; overflow-wrap: anywhere; }
+  dd {
+    margin: 0 0 0 auto;
+    color: #153d52;
+    text-align: end;
+    white-space: nowrap;
+    font: 700 1.52rem/1.1 'FOA Kalam Figures', cursive;
+  }
+  .newsletter-funds-paper__total {
+    margin-top: 0.6rem;
+    border-top: 2px solid #284653;
+    padding-top: 0.45rem;
+    font-weight: 700;
+  }
+  .newsletter-funds-paper__total dd { font-size: 1.85rem; }
+</style>
