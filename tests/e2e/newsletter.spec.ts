@@ -1,5 +1,18 @@
 import { expect, test } from "@playwright/test";
 
+for (const [width, theme] of [[390, "day"], [1440, "night"]] as const) {
+  test(`the newsletter keeps Martin Flashman's dark logo at ${width}px in ${theme} mode`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript((theme) => localStorage.setItem("foa-theme", theme), theme);
+    await page.goto("/newsletter/");
+    const logo = page.locator(".newsletter-headline-sponsor").getByRole("img", { name: "Martin Flashman and Co" });
+    await logo.scrollIntoViewIfNeeded();
+    await expect(logo).toHaveAttribute("src", /\/sponsors\/martin-flashman\.png$/);
+    await expect(logo).toHaveCSS("background-color", "rgb(14, 43, 38)");
+    await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1280);
+  });
+}
+
 test.describe("Newsletter expansion", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
