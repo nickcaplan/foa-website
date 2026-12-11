@@ -1,66 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-for (const theme of ["day", "night"]) {
-  // 10 Dec 2026: menu socials are icon-only circles (aria-labels name each
-  // service), so the two circles must stay on one row, 44px+, icon centred.
-  test(`320px menu social circles stay on one row in ${theme} mode`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 667 });
-    await page.addInitScript((theme) => {
-      localStorage.setItem("foa-theme", theme);
-      localStorage.setItem("foa-cookie-preferences", "essential");
-    }, theme);
-    await page.goto("/contact/");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const pills = await page.locator(".mobile-menu-follow a").evaluateAll((links) => links.map((link) => {
-      const pill = link.getBoundingClientRect();
-      const label = link.querySelector("span")!;
-      const icon = link.querySelector("svg")!.getBoundingClientRect();
-      return { left: pill.left, right: pill.right, top: pill.top, height: pill.height,
-        labelHidden: getComputedStyle(label).display === "none",
-        iconLeft: icon.left, iconRight: icon.right, iconTop: icon.top, iconBottom: icon.bottom };
-    }));
-    expect(pills).toHaveLength(2);
-    expect(pills[0].top).toBeCloseTo(pills[1].top, 1);
-    for (const pill of pills) {
-      expect(pill.height).toBeGreaterThanOrEqual(44);
-      expect(pill.labelHidden).toBe(true);
-      expect(pill.iconLeft).toBeGreaterThanOrEqual(pill.left);
-      expect(pill.iconRight).toBeLessThanOrEqual(pill.right);
-      expect(Math.abs((pill.left + pill.right) / 2 - (pill.iconLeft + pill.iconRight) / 2)).toBeLessThan(1);
-    }
-  });
-}
-
-for (const width of [390, 768, 1024]) {
-  for (const theme of ["day", "night"]) {
-    for (const enlarged of [false, true]) {
-      test(`social links follow Contact Us without a tall-screen spacer at ${width}px, ${theme}, ${enlarged ? "200%" : "normal"} text`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await page.addInitScript((theme) => {
-          localStorage.setItem("foa-theme", theme);
-          localStorage.setItem("foa-cookie-preferences", "essential");
-        }, theme);
-        await page.goto("/contact/");
-        if (enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-        await page.getByRole("button", { name: "Open menu" }).click();
-        const layout = await page.locator(".mobile-menu-follow").evaluate((group) => {
-          const contact = document.querySelector(".mobile-menu-cta")!.getBoundingClientRect();
-          const separator = group.getBoundingClientRect();
-          const links = [...group.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
-          return { beforeRule: separator.top - contact.bottom, afterRule: links[0].top - separator.top,
-            rowLeft: separator.left, rowRight: separator.right, firstLeft: links[0].left, lastRight: links[links.length - 1].right,
-            fontSize: parseFloat(getComputedStyle(group).fontSize) };
-        });
-        // 10 Dec 2026: tightened to .5rem above the rule and .5rem + 1px below
-        // so the longer menu fits a 667px phone; circles centre in the panel.
-        expect(layout.beforeRule).toBeCloseTo(0.5 * layout.fontSize, 1);
-        expect(layout.afterRule).toBeCloseTo(0.5 * layout.fontSize + 1, 1);
-        expect((layout.firstLeft + layout.lastRight) / 2).toBeCloseTo((layout.rowLeft + layout.rowRight) / 2, 1);
-      });
-    }
-  }
-}
-
 for (const width of [320, 390, 768, 1024, 1440]) {
   for (const theme of ["day", "night"]) {
     for (const enlarged of [false, true]) {
@@ -112,11 +51,11 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   }
 }
 
-for (const width of [320, 390, 768, 1024]) {
+for (const width of [320, 375, 390, 768, 1024]) {
   for (const theme of ["day", "night"]) {
     for (const enlarged of [false, true]) {
-      test(`menu social links remain secondary and reachable at ${width}px, ${theme}, ${enlarged ? "200%" : "normal"} text`, async ({ page }) => {
-        await page.setViewportSize({ width, height: enlarged ? 480 : 667 });
+      test(`drawer actions align and stay reachable at ${width}px, ${theme}, ${enlarged ? "200%" : "normal"} text`, async ({ page }) => {
+        await page.setViewportSize({ width, height: width === 320 ? 568 : 667 });
         await page.addInitScript((theme) => {
           localStorage.setItem("foa-theme", theme);
           localStorage.setItem("foa-cookie-preferences", "essential");
@@ -125,47 +64,53 @@ for (const width of [320, 390, 768, 1024]) {
         if (enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
         await page.getByRole("button", { name: "Open menu" }).click();
         const menu = page.getByRole("dialog", { name: "Site menu" });
-        const group = menu.getByRole("group", { name: "Follow The Friends of Ashley" });
-        const contact = menu.getByRole("link", { name: "Contact Us", exact: true });
-        if (!enlarged) await expect(contact).toBeInViewport({ ratio: 1 });
-        const order = await group.evaluate((element) => ({
-          top: element.getBoundingClientRect().top,
-          contactBottom: document.querySelector(".mobile-menu-cta")!.getBoundingClientRect().bottom,
-        }));
-        expect(order.top).toBeGreaterThan(order.contactBottom);
-        // 10 Dec 2026: icon-only circles - the span labels are display:none,
-        // so check circle geometry and that the icon stays centred inside.
-        const pills = await group.getByRole("link").evaluateAll((links) => links.map((link) => {
-          const pill = link.getBoundingClientRect();
-          const icon = link.querySelector("svg")!.getBoundingClientRect();
-          const label = link.querySelector("span")!;
-          return { top: pill.top, bottom: pill.bottom, left: pill.left, right: pill.right,
-            iconLeft: icon.left, iconRight: icon.right,
-            labelHidden: getComputedStyle(label).display === "none" };
-        }));
-        expect(pills[0].top).toBeCloseTo(pills[1].top, 1);
-        expect(pills[0].bottom).toBeCloseTo(pills[1].bottom, 1);
-        expect(pills[0].right).toBeLessThan(pills[1].left);
-        for (const pill of pills) {
-          expect(pill.labelHidden).toBe(true);
-          expect(Math.abs((pill.left + pill.right) / 2 - (pill.iconLeft + pill.iconRight) / 2)).toBeLessThan(1);
-        }
-        for (const link of await group.getByRole("link").all()) {
-          await link.scrollIntoViewIfNeeded();
-          await expect(link).toBeInViewport({ ratio: 1 });
-          await expect(link).toHaveAttribute("target", "_blank");
-          const fits = await link.evaluate((element) => {
-            const pill = element.getBoundingClientRect();
-            const icon = element.querySelector("svg")!.getBoundingClientRect();
-            return icon.left >= pill.left && icon.right <= pill.right && pill.height >= 44;
-          });
-          expect(fits).toBe(true);
-        }
-        const facebook = group.getByRole("link", { name: /Facebook/ });
+        const navigation = menu.getByRole("navigation", { name: "Mobile navigation" });
+        const about = navigation.getByRole("link", { name: "About the FOA" });
+        const instagram = menu.getByRole("link", { name: /Instagram/ });
         const donate = menu.getByRole("link", { name: /Donate via JustGiving/ });
-        await facebook.focus();
-        // 10 Dec 2026: the Donate action sits below the social row, so the Tab
-        // order runs Facebook -> Donate -> home logo.
+        await expect(menu.getByRole("link", { name: /Facebook|Contact Us/ })).toHaveCount(0);
+        await expect(instagram.locator("svg rect")).toHaveCount(1);
+        await expect(donate.locator('svg[data-cta-arrow="external"]')).toHaveCount(1);
+        for (const [link, href] of [[instagram, "https://www.instagram.com/thefriendsofashley/"], [donate, "https://www.justgiving.com/charity/Friends-of-Ashley"]] as const) {
+          await expect(link).toHaveAttribute("href", href);
+          await expect(link).toHaveAttribute("target", "_blank");
+          await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+          await link.scrollIntoViewIfNeeded();
+          await expect(link).toBeInViewport({ ratio: 0.99 }); // Fractional pixels round at the clip edge.
+        }
+        const layout = await menu.evaluate((root) => {
+          const panel = root.querySelector(".mobile-menu-panel")!;
+          const nav = root.querySelector("nav")!.getBoundingClientRect();
+          const arrow = root.querySelector("nav a:last-child svg")!.getBoundingClientRect();
+          const pills = [...root.querySelectorAll(".mobile-menu-action")].map((el) => {
+            const box = el.getBoundingClientRect();
+            const icon = el.querySelector("svg")!.getBoundingClientRect();
+            const label = el.firstElementChild!.getBoundingClientRect();
+            return { box: box.toJSON(), icon: icon.toJSON(), label: label.toJSON() };
+          });
+          return { pills, nav: nav.toJSON(), arrow: arrow.toJSON(), overflow: panel.scrollWidth - panel.clientWidth };
+        });
+        const [a, b] = layout.pills;
+        expect(layout.overflow).toBeLessThanOrEqual(0);
+        expect(a.box.top - layout.nav.bottom).toBeGreaterThan(0);
+        expect(a.box.top - layout.nav.bottom).toBeLessThanOrEqual(16);
+        expect(b.box.top - a.box.bottom).toBeCloseTo(a.box.top - layout.nav.bottom, 1);
+        expect(a.box.height).toBeCloseTo(b.box.height, 1);
+        for (const { box, icon, label } of layout.pills) {
+          expect(box.left).toBeCloseTo(layout.nav.left, 1);
+          expect(box.right).toBeCloseTo(layout.nav.right, 1);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect((label.left + label.right) / 2).toBeCloseTo((box.left + box.right) / 2, 1);
+          expect(icon.left - label.right).toBeGreaterThan(0);
+          expect(icon.right).toBeLessThan(box.right);
+          expect(icon.left).toBeCloseTo(b.icon.left, 1);
+          expect(icon.width).toBeCloseTo(b.icon.width, 1);
+          expect((icon.top + icon.bottom) / 2).toBeCloseTo((box.top + box.bottom) / 2, 1);
+          expect((icon.left + icon.right) / 2).toBeCloseTo((layout.arrow.left + layout.arrow.right) / 2, 0);
+        }
+        await about.focus();
+        await page.keyboard.press("Tab");
+        await expect(instagram).toBeFocused();
         await page.keyboard.press("Tab");
         await expect(donate).toBeFocused();
         await page.keyboard.press("Tab");
@@ -173,7 +118,7 @@ for (const width of [320, 390, 768, 1024]) {
         await page.keyboard.press("Shift+Tab");
         await expect(donate).toBeFocused();
         await page.keyboard.press("Shift+Tab");
-        await expect(facebook).toBeFocused();
+        await expect(instagram).toBeFocused();
         await page.keyboard.press("Escape");
         await expect(menu).toBeHidden();
         await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();

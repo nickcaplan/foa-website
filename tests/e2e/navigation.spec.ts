@@ -43,11 +43,13 @@ test.describe("mobile menu touch journeys", () => {
 
     for (const destination of [
       { name: "Uniform", path: "/uniform/" },
-      { name: "Contact Us", path: "/contact/" },
+      { name: "Committee", path: "/committee/" },
       { name: "Home", path: "/" },
       { name: "What's On", path: "/whats-on/" },
       { name: "Fundraising", path: "/fundraising/" },
       { name: "Newsletter", path: "/newsletter/" },
+      { name: "About the FOA", path: "/about/" },
+      { name: "Get Involved", path: "/get-involved/" },
     ]) {
       await page.getByRole("button", { name: "Open menu" }).tap();
       const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
@@ -106,15 +108,17 @@ test.describe("mobile navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   for (const width of [320, 360, 390, 430]) {
-    test(`Contact Us fits without scrolling at ${width}px wide`, async ({ page }) => {
+    test(`Instagram and Donate fit without scrolling at ${width}px wide`, async ({ page }) => {
       await page.setViewportSize({ width, height: 667 });
       await page.goto("/get-involved/");
       await page.getByRole("button", { name: "Open menu" }).click();
       const panel = page.locator(".mobile-menu-panel");
       await expect(panel).toHaveJSProperty("scrollTop", 0);
-      const contact = await panel.getByRole("link", { name: "Contact Us", exact: true }).boundingBox();
-      expect(contact).not.toBeNull();
-      expect(contact!.y + contact!.height).toBeLessThanOrEqual(667 - 16);
+      // 11 Dec 2026 (Nick): Contact Us and Facebook leave the drawer; the gold
+      // Donate pill is now the last action and must fit a 667px phone.
+      const donate = await panel.getByRole("link", { name: /Donate via JustGiving/ }).boundingBox();
+      expect(donate).not.toBeNull();
+      expect(donate!.y + donate!.height).toBeLessThanOrEqual(667 - 16);
       const layout = await panel.evaluate((element) => ({
         overflow: element.scrollWidth - element.clientWidth,
         targets: [...element.querySelectorAll("nav a, button")].map((target) => target.getBoundingClientRect().height),
@@ -132,18 +136,23 @@ test.describe("mobile navigation", () => {
     });
   }
 
-  test("Contact Us remains reachable on short screens with enlarged text", async ({ page }) => {
+  test("Instagram and Donate remain reachable on short screens with enlarged text", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 480 });
     await page.goto("/");
     await page.addStyleTag({ content: "html { font-size: 200%; }" });
     await page.getByRole("button", { name: "Open menu" }).click();
     const panel = page.locator(".mobile-menu-panel");
-    const contact = panel.getByRole("link", { name: "Contact Us", exact: true });
-    await contact.scrollIntoViewIfNeeded();
-    await expect(contact).toBeInViewport({ ratio: 1 });
+    const instagram = panel.getByRole("link", { name: /Instagram/ });
+    await instagram.scrollIntoViewIfNeeded();
+    await expect(instagram).toBeInViewport({ ratio: 1 });
+    // 11 Dec 2026 approved mock: at 200% text the visible label shortens to
+    // "Donate"; the accessible name keeps the full destination.
+    const donate = panel.getByRole("link", { name: /Donate via JustGiving/ });
+    await donate.scrollIntoViewIfNeeded();
+    await expect(donate).toBeInViewport({ ratio: 1 });
+    await expect(donate.locator(".mobile-menu-action__full")).toHaveCSS("width", "0px");
+    await expect(donate).toHaveAttribute("href", "https://www.justgiving.com/charity/Friends-of-Ashley");
     expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
-    await contact.click();
-    await expect(page).toHaveURL(/\/contact\/$/);
   });
 
   test("opens with accessible state and closes by button, Escape and backdrop", async ({ page }) => {
@@ -181,8 +190,10 @@ test.describe("mobile navigation", () => {
 
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(navigation.getByRole("link"))
-      // Nick, 10 Dec 2026: Get Involved returns, Committee and About join; Minutes and Reps Hub stay out.
-      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Get Involved", "Uniform", "Committee", "About the FOA", "Contact Us"]);
+      // Nick, 10-11 Dec 2026: Get Involved returns, Committee and About join;
+      // Minutes and Reps Hub stay out, and Contact Us leaves the drawer for
+      // the Instagram and Donate pills below the list.
+      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Get Involved", "Uniform", "Committee", "About the FOA"]);
     await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(8);
     for (const arrow of await navigation.locator(".mobile-menu-arrow").all()) {
       await expect(arrow).toHaveAttribute("aria-hidden", "true");

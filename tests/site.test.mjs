@@ -158,7 +158,7 @@ test("navigation exposes the menu on Home and both menus on interior pages", asy
       const expected = ["/", "/newsletter/", "/whats-on/", "/fundraising/", "/get-involved/", "/uniform/"];
       if (label === "Mobile navigation") {
         // Nick, 10 Dec 2026: Get Involved returns, Committee and About join; Minutes and Reps Hub stay out.
-        expected.push("/committee/", "/about/", "/contact/");
+        expected.push("/committee/", "/about/");
       }
       assert.deepEqual(destinations, expected.map((destination) => `${basePath}${destination}`));
       if (route.startsWith("fundraising/")) {
@@ -250,21 +250,20 @@ test("the homepage omits the recruitment notice and every footer logo links home
   }
 });
 
-test("the footer and mobile menu share social links without adding them to primary navigation", async () => {
+test("the drawer shows Instagram and Donate only, without removing footer links", async () => {
   const html = await readFile(path.join(dist, "index.html"), "utf8");
-  const group = html.match(/<div class="social-links footer-follow" role="group" aria-label="([^"]+)">/);
-  assert.ok(group, "footer social group is present");
-  assert.equal(group[1], "Follow The Friends of Ashley");
-  for (const location of ["footer-follow", "mobile-menu-follow"]) {
-    const social = html.match(new RegExp(`<div class="social-links ${location}"[^>]*>([\\s\\S]*?)</div>`))?.[1];
-    assert.ok(social, location);
-    assert.match(social, /href="https:\/\/www\.instagram\.com\/thefriendsofashley\/" target="_blank" rel="noopener noreferrer" aria-label="[^"]*\(opens in a new tab\)"/);
-    assert.match(social, /href="https:\/\/www\.facebook\.com\/groups\/friendsofashley\/" target="_blank" rel="noopener noreferrer" aria-label="[^"]*\(opens in a new tab\)"/);
-  }
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+  const drawer = html.match(/id="mobile-menu"[\s\S]*?(?=<main\b)/)?.[0];
+  assert.ok(footer && drawer);
+  assert.match(footer, /class="social-links footer-follow" role="group" aria-label="Follow The Friends of Ashley"/);
+  assert.match(footer, /www\.instagram\.com\/thefriendsofashley\//);
+  assert.match(footer, /www\.facebook\.com\/groups\/friendsofashley\//);
+  assert.match(footer, /href="[^"]*\/contact\/"/);
+  assert.doesNotMatch(drawer, /facebook\.com|href="[^"]*\/contact\/"/);
+  assert.match(drawer, /<\/nav>\s*<a class="mobile-menu-action mobile-menu-instagram"[^>]*instagram\.com[^>]*>[\s\S]*?<svg[^>]*>[\s\S]*?<rect[\s\S]*?<\/a>\s*<a class="mobile-menu-action"[^>]*justgiving\.com[^>]*>[\s\S]*?data-cta-arrow="external"/);
   const primary = html.match(/<nav class="desktop-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
   assert.ok(primary);
-  assert.doesNotMatch(primary, /instagram|facebook/);
-  assert.match(html, /Contact Us<\/a>\s*<\/nav>\s*<div class="social-links mobile-menu-follow"/);
+  assert.doesNotMatch(primary, /instagram|facebook|justgiving/);
 });
 
 test("the homepage thanks the community after the Fayre without reviving the old introduction", async () => {
