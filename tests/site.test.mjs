@@ -470,15 +470,15 @@ test("every built footer uses the verified charity disclosure", async () => {
 
 test("current event displays use a plain hyphen, preserving original newsletter prose", async () => {
   for (const file of (await filesUnder(dist)).filter((file) => file.endsWith(".html"))) {
-    if (file === path.join(dist, "newsletter/index.html")) continue; // Published newsletter prose is historical source copy.
+    if (file.startsWith(path.join(dist, "newsletter") + path.sep)) continue; // Hub and issue routes both reproduce historical prose.
     const html = await readFile(file, "utf8");
     const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, "");
     assert.doesNotMatch(visible, /\d{1,2}:\d{2}(?:\s*[\u2013\u2014]\s*|\s+to\s+)\d{1,2}:\d{2}/, file);
   }
 });
 
-test("published newsletter retains its original time-range prose", async () => {
-  const html = await readFile(path.join(dist, "newsletter/index.html"), "utf8");
+test("the permanent archived issue retains its original time-range prose", async () => {
+  const html = await readFile(path.join(dist, "newsletter/autumn-term-2026/index.html"), "utf8");
   assert.match(html, /16:30 to 18:30/);
 });
 

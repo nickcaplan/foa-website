@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const base = (process.env.BASE_PATH || '/').replace(/\/$/, '');
+const site = (process.env.SITE_URL || 'https://www.thefriendsofashley.org').replace(/\/$/, '');
+
+test('every published newsletter has a complete standalone route and its existing hub anchor', async () => {
+  const entries = (await readdir('src/content/newsletters')).filter(file => file.endsWith('.json'));
+  const issues = await Promise.all(entries.map(async file => ({ id: file.slice(0, -5), ...JSON.parse(await readFile(`src/content/newsletters/${file}`, 'utf8')) })));
+  const hub = await readFile('dist/newsletter/index.html', 'utf8');
+  const manifest = await readFile('dist/sitemap-0.xml', 'utf8');
+  assert.equal(issues.filter(issue => issue.latest).length, 1);
+  const ordered = [...issues.filter(issue => issue.latest), ...issues.filter(issue => !issue.latest).sort((a,b) => b.published.localeCompare(a.published))];
+  const positions = ordered.map(({ id }) => hub.indexOf(`id="newsletter-issue-${id}"`));
+  assert(positions.every((position, index) => position >= 0 && (!index || position > positions[index - 1])));
+  for (const { id, sections, published } of issues) {
+    const url = `${base}/newsletter/${id}/`;
+    const html = await readFile(`dist/newsletter/${id}/index.html`, 'utf8');
+    const article = html.match(/<article class="newsletter-issue newsletter-sheet"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    assert(article, id);
+    assert.equal((article.match(/<section class="newsletter-summary-section\b/g) ?? []).length, sections.length, id);
+    assert(article.includes(`datetime="${new Date(published).toISOString()}"`), id);
+    assert(!article.includes('newsletter-archive-link'), id);
+    assert(hub.includes(`href="#newsletter-issue-${id}"`), id);
+    assert(hub.includes(`href="${url}"`), id);
+    assert(html.includes(`<link rel="canonical" href="${site}${url}">`), id);
+    const returns = [...html.matchAll(/<div class="newsletter-back" data-newsletter-back="(top|bottom)"[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>[\s\S]*?<span[^>]*>Back to all newsletters<\/span>/g)];
+    assert.deepEqual(returns.map(match => [match[1], match[2]]), [['top', `${base}/newsletter/`], ['bottom', `${base}/newsletter/`]], id);
+    assert(returns[0].index > html.indexOf('</h1>') && returns[0].index < html.indexOf('<article class="newsletter-issue newsletter-sheet"'), id);
+    assert(returns[1].index > html.lastIndexOf('</article>') && returns[1].index < html.indexOf('<footer class="site-footer'), id);
+    assert(manifest.includes(`<loc>${site}${url}</loc>`), id);
+  }
+  const autumn = await readFile('dist/newsletter/autumn-term-2026/index.html', 'utf8');
+  assert.match(autumn, /16:30 to 18:30/); // Historical copy must stay verbatim on its permanent page too.
+});

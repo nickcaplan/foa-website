@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import NewsletterArticle from "../../components/NewsletterArticle.astro";
+import NewsletterBackLink from "../../components/NewsletterBackLink.astro";
+import NewsletterCopyCode from "../../components/NewsletterCopyCode.astro";
+import { newsletterName } from "../../lib/newsletters";
+
+export const getStaticPaths = (async () => (await getCollection("newsletters"))
+  .map((issue) => ({ params: { issue: issue.id }, props: { issue } }))) satisfies GetStaticPaths;
+const { issue } = Astro.props;
+const { data } = issue;
+const title = newsletterName(data.title);
+---
+<BaseLayout title={title} description={data.summary} image="/brand/foa-logo-newsletter-envelope-og.png" imageAlt="The Friends of Ashley logo resting on an open envelope with a heart." imageWidth={1200} imageHeight={630}>
+  <PageHero eyebrow="The FOA newsletter" title={title}>
+    <NewsletterBackLink slot="summary" position="top" />
+  </PageHero>
+  <section class="content-section content-section--snug content-section--desktop-snug newsletter-reader-container"><div class:list={["site-width newsletter-page newsletter-standalone-page", { "newsletter-archived-issue-page": issue.id !== "christmas-round-up-2026" }]}>
+    <section class="newsletter-section newsletter-board newsletter-reading-board" aria-label="Newsletter reading board">
+      <NewsletterArticle issue={issue} internalArrows={issue.id === "christmas-round-up-2026"} />
+    </section>
+    <NewsletterBackLink position="bottom" />
+  </div></section>
+  <NewsletterCopyCode />
+</BaseLayout>

@@ -19,5 +19,9 @@ for(const width of [360,390,430])for(const theme of ['day','night'])for(const en
  expect(parseFloat(await date.evaluate(el=>getComputedStyle(el).fontSize))).toBeLessThan(enlarged?20:10);
  if(!enlarged){const h=(await header.boundingBox())!;expect(h.height).toBeLessThan(70);expect((await date.boundingBox())!.y).toBeLessThan(h.y+50);if(width>=390)expect((await date.boundingBox())!.y).toBeLessThan(h.y+20)}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
- await page.locator('.newsletter-archive .newsletter-read-more').first().click();await expect(page.locator('.newsletter-archive .newsletter-more').first()).toBeVisible();
+ const archive = page.locator('.newsletter-archive .newsletter-archive-link').first();
+ const issueUrl = (await archive.getAttribute('href'))!;
+ await archive.click();
+ await expect(page).toHaveURL(url => url.pathname === issueUrl);
+ await expect(page.locator('.newsletter-reading-board .newsletter-issue')).toBeVisible();
 });

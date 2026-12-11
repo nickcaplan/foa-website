@@ -41,36 +41,25 @@ test("the skip link moves focus to the main landmark", async ({ page }) => {
   expect(next.insideMain, `the next Tab stops inside main, got "${next.text}"`).toBe(true);
 });
 
-test("expanded newsletters have no serious or critical accessibility violations", async ({ page }) => {
+test("full archived issues have no serious or critical accessibility violations", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto("/newsletter/");
-  for (const id of ["newsletter-christmas-fayre-2026-more", "newsletter-back-to-school-2026-more"]) {
-    await page.locator(`[aria-controls="${id}"]`).click();
+  for (const id of ["christmas-fayre-2026", "back-to-school-2026"]) {
+    await page.goto(`/newsletter/${id}/`);
+    await expect(page.locator(".newsletter-board .newsletter-sign-off")).toBeVisible();
+    const results = await new AxeBuilder({ page }).include(".newsletter-board")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);
   }
-  await expect(page.getByRole("button", { name: /Show less/ })).toHaveCount(2);
-  await page.waitForFunction(() => document.getAnimations().length === 0);
-
-  const results = await new AxeBuilder({ page })
-    .include(".newsletter-board")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  const violations = results.violations.filter(({ impact }) =>
-    impact === "serious" || impact === "critical"
-  );
-
-  expect(violations).toEqual([]);
 });
 
-test("the reading room selector and an expanded older issue are accessible", async ({ page }) => {
+test("the reading room selector and an older issue summary are accessible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/newsletter/");
   await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
-  await page.locator(".newsletter-reading-board .newsletter-read-more:visible").click();
-  const results = await new AxeBuilder({ page })
-    .include(".newsletter-page")
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
+  await expect(page.locator(".newsletter-reading-board .newsletter-archive-link")).toBeVisible();
+  const results = await new AxeBuilder({ page }).include(".newsletter-page")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations.filter(({ impact }) => impact === "serious" || impact === "critical")).toEqual([]);
 });
 

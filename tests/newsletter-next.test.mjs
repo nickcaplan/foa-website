@@ -33,9 +33,10 @@ test('11 December newsletter never shows a web address as link text',async()=>{
 test('latest newsletter shows a forward arrow on same-site links only; archived issues are unchanged',async()=>{
  const html=await readFile('dist/newsletter/index.html','utf8');
  const split=html.indexOf('Previous newsletters');
- const latest=html.slice(0,split),rest=html.slice(split);
+ const latest=html.slice(0,split);
+ const archived=await readFile('dist/newsletter/half-term-2026/index.html','utf8');
  const internal=[...latest.matchAll(/<a class="text-link" href="\/[^"]*">(.*?)<\/a>/g)];
  assert.equal(internal.length,4,'the latest issue renders once, fully open: each same-site link appears exactly once');
  for(const [,inner] of internal)assert.ok(/<span class="cta-tail">[^<]+<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward"/.test(inner),inner);
- assert.ok(!rest.includes('data-cta-arrow="forward"'),'only the latest sheet gets same-site arrows');
+ assert.ok(!archived.split('<article class="newsletter-issue newsletter-sheet"')[1].split('</article>')[0].includes('data-cta-arrow="forward"'),'only the latest sheet gets same-site arrows');
 });

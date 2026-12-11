@@ -1416,6 +1416,16 @@ svg.cta-icon {
   overflow-anchor: none;
 }
 
+.newsletter-standalone-page {
+  gap: 1rem;
+}
+
+/* On long issues, native keyboard focus must arrive immediately rather than
+   queue smooth scrolls through the links leading down to the return link. */
+html:has(.newsletter-standalone-page) {
+  scroll-behavior: auto;
+}
+
 .newsletter-issue-index {
   display: none;
   min-width: 0;
@@ -1742,22 +1752,27 @@ svg.cta-icon {
     outline-offset: max(-0.6rem, -10px);
   }
 
-  /* The marker sits in the card's left gutter so it stays on the first
-     line of the item without taking width from the text lane (design
-     review, 10 Dec 2026). */
-  .newsletter-page .newsletter-board .newsletter-summary .newsletter-list {
+  /* Keep the archived issue marker inside the text lane at large text
+     sizes, without spending a full em on the indent. */
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list {
     padding-left: 0;
     list-style: none;
   }
 
-  .newsletter-page .newsletter-board .newsletter-summary .newsletter-list li {
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list li {
     position: relative;
+    padding-inline-start: 12px;
   }
 
-  .newsletter-page .newsletter-board .newsletter-summary .newsletter-list li::before {
-    content: "\2022";
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list li::before {
+    content: "";
     position: absolute;
-    right: calc(100% + 2px);
+    inset-inline-start: 1px;
+    inset-block-start: 0.7em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
   }
 }
 
@@ -1935,47 +1950,34 @@ svg.cta-icon {
   margin-top: 0;
 }
 
-.newsletter-expansion-actions {
+/* Leave space for the fixed 48px menu and the focus outline when older URLs
+   target either an issue card or its original “more” fragment. */
+.newsletter-page :is(.newsletter-sheet[id], .newsletter-archive-action[id]) {
+  scroll-margin-block-start: calc(max(1rem, env(safe-area-inset-top, 0px)) + 60px);
+}
+
+.newsletter-archive-action {
   margin-top: 1rem;
   text-align: center;
 }
 
-.newsletter-read-more {
+.newsletter-route-wayfinding {
+  margin-block-start: 0.5rem;
+}
+
+.newsletter-issue-page-link {
+  color: var(--green);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.newsletter-archive-link {
   max-width: 100%;
   flex-wrap: wrap;
-  padding-inline: min(1.15rem, 8%);
   font-family: var(--font-body);
 }
 
-/* Both labels share one grid cell, so the button keeps the same size and position
-   when it flips between Read in full and Show less. The inactive label is
-   hidden but still takes up its space. */
-.newsletter-read-more__labels {
-  display: inline-grid;
-  min-width: 0;
-}
-
-.newsletter-read-more__labels > span {
-  grid-area: 1 / 1;
-  align-self: center;
-}
-
-/* Nick's stable-controls rule: the archive toggle must not move when it is
-   used, so it is exempt from the standard button hover lift (design review,
-   10 Dec 2026). */
-.newsletter-read-more:hover {
-  transform: none;
-}
-
-.newsletter-read-more[aria-expanded="false"] [data-label-open],
-.newsletter-read-more[aria-expanded="true"] [data-label-closed] {
-  visibility: hidden;
-}
-
-
-.newsletter-more[hidden] {
-  display: none;
-}
 
 .newsletter-list {
   display: grid;
@@ -4733,7 +4735,7 @@ main .xmas-actions .button{font-size:min(1.05rem,7.5vw)!important}
    adds full width in the 16px gutters. Component-scoped twins of this
    rule live in FayreSupporter.astro and EventRow.astro (scoped styles
    beat globals). */
-main :is(a.button,button.button):not(.button-icon):not([href^="mailto:"]):not(.fayre-volunteer__email):not(.involved-action):not(.narnia-landscape__action):not(.fayre-volunteer__action):not(.event-volunteer-link .button):not(.fayre-supporter .button):not(.xmas-stalls-cta__button):not(.xmas-art-cta__button):not(.uniform-action):not(.fundraising-card__cta .button):not(.fayre-supporters__button):not(.newsletter-read-more):has(svg){padding-inline:calc(1.05em + max(0.9rem, 1.8rem - 1.8 * (1rem - 16px)))!important}
+main :is(a.button,button.button):not(.button-icon):not([href^="mailto:"]):not(.fayre-volunteer__email):not(.involved-action):not(.narnia-landscape__action):not(.fayre-volunteer__action):not(.event-volunteer-link .button):not(.fayre-supporter .button):not(.xmas-stalls-cta__button):not(.xmas-art-cta__button):not(.uniform-action):not(.fundraising-card__cta .button):not(.fayre-supporters__button):not(.newsletter-archive-link):has(svg){padding-inline:calc(1.05em + max(0.9rem, 1.8rem - 1.8 * (1rem - 16px)))!important}
 main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not(.fayre-volunteer__email):not(.involved-action):has(svg){
   max-width:100%;box-sizing:border-box;
   justify-content:center!important;text-align:center;column-gap:0!important;
@@ -4756,10 +4758,10 @@ main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not([href^=
 main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not(.fayre-volunteer__email):not(.involved-action):not(.committee-note>.button):not(.narnia-landscape__action){width:100%!important}
 /* Fixed 16px gutters and 12px card padding on phone, so enlarged text
    cannot balloon the em/rem spacing and squeeze buttons into breaking. */
-main :is(.fundraising-card,.message-card,.info-card,.committee-note,.involved-feature,.involved-closing,.newsletter-expansion-actions,.impact-callout,.newsletter-issue,.narnia-landscape__copy){padding-inline:12px!important}
+main :is(.fundraising-card,.message-card,.info-card,.committee-note,.involved-feature,.involved-closing,.newsletter-archive-action,.impact-callout,.newsletter-issue,.narnia-landscape__copy){padding-inline:12px!important}
 main .newsletter-issue{width:100%!important;max-width:100%!important}
 main .newsletter-board{padding-inline:max(4px,8px - 0.5 * (1rem - 16px))!important;border-width:max(2px,4px - 0.25 * (1rem - 16px))!important}
-main .newsletter-expansion-actions{padding-inline:0!important}
+main .newsletter-archive-action{padding-inline:0!important}
 main .button--large{padding-inline:max(1rem,1.75rem - (1rem - 16px))!important}
 /* Very narrow phones need the sheet's last few px for the longest word. */
 @media(max-width:23rem){
@@ -4791,10 +4793,10 @@ html.img-reveal img.reveal-on-load{transition:opacity .25s ease-in}
 html.img-reveal img.reveal-on-load.is-loaded{opacity:1}
 }
 
-/* Newsletter read-more button: the icon lane stays on the right, but the left
+/* Newsletter archive link: the icon lane stays on the right, but the left
    padding shrinks as text is enlarged so "Read in full" keeps one line at
    200% text instead of stranding "full". Normal text keeps the symmetric lane. */
-main button.button.newsletter-read-more.newsletter-read-more.newsletter-read-more:has(svg) {
+main a.button.newsletter-archive-link.newsletter-archive-link.newsletter-archive-link:has(svg) {
   padding-inline-start: max(0.5rem, calc(1.05em + 1.8rem - 6 * (1rem - 16px))) !important;
 }
 

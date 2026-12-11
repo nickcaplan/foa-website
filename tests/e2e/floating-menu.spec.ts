@@ -51,9 +51,17 @@ for (const width of [320, 390, 768, 1023]) {
         const introElement = panel.locator(".view-hero-copy > p");
         // Committee's mobile hero ends with the vacancy group, not a repeated intro.
         const compactCommittee = route === "/committee/" && width < 768;
-        // The newsletter hero drops the generic intro subtitle (Nick's
-        // approved mock, 10 Dec 2026); the rest of the panel checks still run.
-        const noIntro = compactCommittee || route === "/newsletter/";
+        // The newsletter hub and permanent issue pages use a wayfinding link
+        // instead of a generic intro. The rest of the panel checks still run.
+        const newsletterRoute = route.startsWith("/newsletter/");
+        const noIntro = compactCommittee || newsletterRoute;
+        if (newsletterRoute) {
+          await expect(introElement, route).toHaveCount(0);
+          const wayfinding = panel.getByRole("link", { name: route === "/newsletter/" ? /^Open issue page:/ : "Back to all newsletters" });
+          await expect(wayfinding, route).toBeVisible();
+          const linkBox = (await wayfinding.boundingBox())!;
+          expect(linkBox.y, `${route}: wayfinding clears the burger and crest`).toBeGreaterThanOrEqual(Math.max(before!.y + before!.height, logoBottom));
+        }
         if (compactCommittee) {
           await expect(introElement).toBeHidden();
           await expect(panel.getByRole("navigation", { name: "Current role vacancies" })).toBeVisible();

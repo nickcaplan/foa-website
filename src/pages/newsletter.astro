@@ -1,72 +1,43 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
-import { withBase } from "../lib/urls";
-import { ordinalDateFormatter } from "../lib/dates";
-import NewsletterSection from "../components/NewsletterSection.astro";
-import NewsletterFayrePhotos from "../components/NewsletterFayrePhotos.astro";
-import NewsletterFayreSponsors from "../components/NewsletterFayreSponsors.astro";
-import NewsletterSignOff from "../components/NewsletterSignOff.astro";
+import { formatNewsletterDate as formatDateWithOrdinal, newsletterIssueUrl, newsletterName } from "../lib/newsletters";
+import NewsletterArticle from "../components/NewsletterArticle.astro";
+import NewsletterCopyCode from "../components/NewsletterCopyCode.astro";
 import { getCollection } from "astro:content";
 const newsletters = (await getCollection("newsletters"))
   .sort((a, b) => (b.data.published?.getTime() ?? 0) - (a.data.published?.getTime() ?? 0));
 const latestIssue = newsletters.find(({ data }) => data.latest);
 if (!latestIssue) throw new Error("No latest newsletter is configured");
 const latest = latestIssue.data;
-const christmasRoundUp = latestIssue.id === "christmas-round-up-2026";
-const latestSections = latest.sections ?? [];
 const previous = newsletters.filter(({ id }) => id !== latestIssue.id);
-const formatDateWithOrdinal = ordinalDateFormatter({ weekday: "long", timeZone: "UTC" });
 if (!latest.published) throw new Error("Latest newsletter publication date is missing");
 const socialTitle = `${formatDateWithOrdinal(latest.published)} Newsletter | The Friends of Ashley`;
-const newsletterName = (title: string) => title === "Christmas Round-up" ? "Christmas Round\u2011up" : `${title.replace(/\s+News$/, "").trim()} Newsletter`;
 ---
 <BaseLayout title="Newsletter" description="The latest news from The Friends of Ashley and previous newsletters." socialTitle={socialTitle} socialDescription={latest.summary} image="/brand/foa-logo-newsletter-envelope-og.png" imageAlt="The Friends of Ashley logo resting on an open envelope with a heart." imageWidth={1200} imageHeight={630}>
-  <PageHero eyebrow="The FOA newsletter" title={newsletterName(latest.title)} />
+  <PageHero eyebrow="The FOA newsletter" title={newsletterName(latest.title)}>
+    <div slot="summary" class="newsletter-route-wayfinding">
+      <a class="newsletter-issue-page-link" href={newsletterIssueUrl(latestIssue.id)} aria-label={`Open issue page: ${newsletterName(latest.title)}`}>Open issue page</a>
+    </div>
+  </PageHero>
   <section class="content-section content-section--snug content-section--desktop-snug newsletter-reader-container"><div class="site-width newsletter-page">
     <section class="newsletter-section newsletter-board newsletter-reading-board" aria-label="Newsletter reading board">
-      <article class="newsletter-issue newsletter-sheet" id={`newsletter-issue-${latestIssue.id}`} tabindex="-1">
-        {christmasRoundUp && <div class="newsletter-issue-photo"><img src={withBase("/events/thanks-joy-letters-720.webp")} alt="Decorated Joy letters and printed programmes from the Christmas Fayre." width="720" height="900" decoding="async"/></div>}
-        <div class="newsletter-letterhead">{!christmasRoundUp && <img class="reveal-on-load" src={withBase("/brand/foa-logo.svg")} alt="" width="44" height="44" decoding="async"/>}<span>The Friends of Ashley</span>{latest.published && <time class="newsletter-letterhead-date" datetime={latest.published.toISOString()}>{formatDateWithOrdinal(latest.published)}</time>}</div>
-        {!christmasRoundUp && <p class="newsletter-summary-label">{latest.title}</p>}
-        {latestSections.map((section, index) => (
-          <NewsletterSection section={section} lead={index === 0} internalArrows>
-            {christmasRoundUp && section.title === "Christmas Fayre: thank you!" && <>
-              <NewsletterFayrePhotos />
-              <NewsletterFayreSponsors />
-            </>}
-          </NewsletterSection>
-        ))}
-        <NewsletterSignOff />
-      </article>
+      <NewsletterArticle issue={latestIssue} internalArrows />
     </section>
     <section class="newsletter-section newsletter-board newsletter-archive">
       <div class="section-heading"><p class="eyebrow">Previous newsletters</p><h2>From the archive</h2><p>Earlier updates from The FOA. Open a newsletter to read it in full.</p></div>
-      {previous.map(({ id, data }) => {
-        const sections = data.sections ?? [];
-        const bodyId = `newsletter-${id}-more`;
-        // Design review, 10 Dec 2026: archived issues collapse to the title,
-        // date and one short summary with an inline Read in full toggle. The
-        // letterhead and full body stay inside the expanded region, and the
-        // toggle keeps its place because the issue opens below it.
-        return <article class="newsletter-summary newsletter-sheet" id={`newsletter-issue-${id}`} tabindex="-1">
+      {previous.map(({ id, data }) => (
+        <article class="newsletter-summary newsletter-sheet" id={`newsletter-issue-${id}`} tabindex="-1">
           <p class="newsletter-summary-label">{data.title}</p>
           {data.published && <time class="newsletter-summary-date" datetime={data.published.toISOString()}>{formatDateWithOrdinal(data.published)}</time>}
           <p class="newsletter-summary-excerpt">{data.summary}</p>
-          {sections.length > 0 && <>
-            <div class="newsletter-expansion-actions">
-              <button class="button button--primary newsletter-read-more" type="button" aria-expanded="false" aria-controls={bodyId}>
-                <span class="newsletter-read-more__labels"><span class="cta-label" data-label-closed>Read in <span class="cta-tail">full<svg data-cta-arrow="down" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"></path></svg></span></span><span class="cta-label" data-label-open>Show <span class="cta-tail">less<svg data-cta-arrow="up" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></span></span></span>
-              </button>
-            </div>
-            <div class="newsletter-more" id={bodyId} hidden>
-              <div class="newsletter-letterhead"><img class="reveal-on-load" src={withBase("/brand/foa-logo.svg")} alt="" width="44" height="44" decoding="async"><span>The Friends of Ashley</span>{data.published && <time class="newsletter-letterhead-date" datetime={data.published.toISOString()}>{formatDateWithOrdinal(data.published)}</time>}</div>
-              {sections.map((section, index) => <NewsletterSection section={section} lead={index === 0} />)}
-              <NewsletterSignOff />
-            </div>
-          </>}
-        </article>;
-      })}
+          <div class="newsletter-archive-action" id={`newsletter-${id}-more`}>
+            <a class="button button--primary newsletter-archive-link" href={newsletterIssueUrl(id)} aria-label={`Read in full: ${newsletterName(data.title)}`}>
+              <span class="cta-label">Read in <span class="cta-tail">full<svg data-cta-arrow="forward" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span>
+            </a>
+          </div>
+        </article>
+      ))}
     </section>
     <aside class="newsletter-issue-index" aria-labelledby="newsletter-index-heading" hidden>
       <h2 id="newsletter-index-heading">Choose an issue</h2>
@@ -79,45 +50,18 @@ const newsletterName = (title: string) => title === "Christmas Round-up" ? "Chri
       </nav>
     </aside>
   </div></section>
-  <noscript><style>.newsletter-more[hidden] { display: block !important; } .newsletter-read-more, .newsletter-peek { display: none !important; }</style></noscript>
+  <NewsletterCopyCode />
 </BaseLayout>
 
 
 
 <script>
-  // Copy button for the Glitter Tree code in the latest newsletter. One delegated listener handles the click. The
-  // label flips in place (no layout shift) and a hidden live region announces it.
-  let copyReset: number | undefined;
-  document.addEventListener("click", async (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-newsletter-copy-code]");
-    const labelText = button?.querySelector<HTMLElement>("[data-copy-label]")?.firstChild;
-    const feedback = button?.parentElement?.querySelector<HTMLElement>("[data-copy-feedback]");
-    if (!button || !labelText || !feedback) return;
-    const text = button.dataset.newsletterCopyCode ?? "";
-    window.clearTimeout(copyReset);
-    // Hold the button at its resting size so Copied and Failed never resize it,
-    // even when enlarged text wraps "Copy code" onto two lines.
-    const resting = button.getBoundingClientRect();
-    button.style.minWidth = `${resting.width}px`;
-    button.style.minHeight = `${resting.height}px`;
-    const reset = () => { labelText.nodeValue = "Copy\u00A0code"; feedback.textContent = ""; button.style.minWidth = ""; button.style.minHeight = ""; };
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("Copy was not available");
-      await navigator.clipboard.writeText(text);
-      labelText.nodeValue = "Copied";
-      feedback.textContent = "Code copied to the clipboard.";
-      copyReset = window.setTimeout(reset, 4000);
-    } catch {
-      labelText.nodeValue = "Failed";
-      feedback.textContent = `Copy was not available. The code is ${text}.`;
-      copyReset = window.setTimeout(reset, 6000);
-    }
-  });
   const layout = document.querySelector<HTMLElement>(".newsletter-reader-container")!;
   const reader = layout.querySelector<HTMLElement>(".newsletter-page")!;
   const board = reader.querySelector<HTMLElement>(".newsletter-reading-board")!;
   const index = reader.querySelector<HTMLElement>(".newsletter-issue-index")!;
   const links = [...index.querySelectorAll<HTMLAnchorElement>("a")];
+  const latestPageLink = document.querySelector<HTMLElement>(".newsletter-route-wayfinding")!;
   const issues = links.map((link) => document.getElementById(link.hash.slice(1))!);
   const positions = issues.map((issue) => {
     const position = document.createComment("Newsletter's stacked position");
@@ -137,8 +81,8 @@ const newsletterName = (title: string) => title === "Christmas Round-up" ? "Chri
   const heroHeading = document.querySelector<HTMLElement>(".view-hero h1")!;
   const restoreIssues = () => {
     heroHeading.textContent = links[0].dataset.issueName ?? heroHeading.textContent;
+    latestPageLink.style.visibility = "";
     issues.forEach((issue, position) => {
-      issue.querySelector(".newsletter-read-more")?.dispatchEvent(new Event("newsletter:layout-change"));
       positions[position].after(issue);
       issue.hidden = false;
     });
@@ -151,6 +95,7 @@ const newsletterName = (title: string) => title === "Christmas Round-up" ? "Chri
   const selectIssue = (selected: number, moveFocus = true) => {
     restoreIssues();
     if (selected !== 0) {
+      latestPageLink.style.visibility = "hidden";
       issues[0].hidden = true;
       board.append(issues[selected]);
     }
@@ -167,10 +112,57 @@ const newsletterName = (title: string) => title === "Christmas Round-up" ? "Chri
     event.preventDefault();
     selectIssue(selected);
   }));
-  window.addEventListener("hashchange", () => {
-    const selected = issues.findIndex((issue) => `#${issue.id}` === location.hash);
-    if (wide && selected >= 0) selectIssue(selected);
-  });
+  const fragmentTarget = () => document.getElementById(location.hash.slice(1));
+  const issueForFragment = () => fragmentTarget()?.closest("article.newsletter-sheet");
+  let stopAligning: (() => void) | undefined;
+  const revealNewsletterFragment = () => {
+    stopAligning?.();
+    const target = fragmentTarget();
+    const selected = issues.findIndex((issue) => issue === issueForFragment());
+    if (!target || selected < 0) return;
+    if (wide) selectIssue(selected, false);
+    let active = true;
+    let frame = 0;
+    let timeout = 0;
+    const align = () => {
+      if (!active) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (active && fragmentTarget() === target && (!wide || links[selected].hasAttribute("aria-current"))) {
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      });
+    };
+    // Late fonts, image decoding, and enlarged text can shift earlier cards
+    // even after the first native fragment scroll. Track initial layout
+    // changes and stop as soon as the reader interacts with the page.
+    const settling = new ResizeObserver(align);
+    settling.observe(reader);
+    settling.observe(target);
+    const stop = () => {
+      active = false;
+      settling.disconnect();
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+    };
+    stopAligning = stop;
+    align();
+    const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise<void>(resolve => window.addEventListener("load", () => resolve(), { once: true }));
+    void loaded.then(() => document.fonts.ready).then(() => {
+      if (!active) return;
+      align();
+      timeout = window.setTimeout(() => {
+        align();
+        requestAnimationFrame(stop);
+      }, 750);
+    });
+  };
+  const cancelFragmentAlignment = () => stopAligning?.();
+  window.addEventListener("hashchange", revealNewsletterFragment);
+  window.addEventListener("wheel", cancelFragmentAlignment, { passive: true });
+  window.addEventListener("touchstart", cancelFragmentAlignment, { passive: true });
+  window.addEventListener("pointerdown", cancelFragmentAlignment, { passive: true });
+  window.addEventListener("keydown", cancelFragmentAlignment);
   index.hidden = false;
   reader.dataset.readerReady = "";
   const updateLayout = () => {
@@ -184,82 +176,11 @@ const newsletterName = (title: string) => title === "Christmas Round-up" ? "Chri
     }
     wide = nextWide;
     if (becameWide) {
-      const selected = issues.findIndex((issue) => issue === focusedIssue || `#${issue.id}` === location.hash);
+      const selected = issues.findIndex((issue) => issue === focusedIssue || issue === issueForFragment());
       if (selected >= 0) selectIssue(selected, issues[selected] === focusedIssue);
     }
   };
   new ResizeObserver(updateLayout).observe(layout);
   updateLayout();
-
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const timing: KeyframeAnimationOptions = { duration: 350, easing: "ease-in-out", fill: "forwards" };
-
-  document.querySelectorAll<HTMLButtonElement>(".newsletter-read-more").forEach((button) => {
-    const more = document.getElementById(button.getAttribute("aria-controls") || "");
-    if (!more) return;
-    const preceding = more.previousElementSibling as HTMLElement | null;
-    const peek = preceding?.hasAttribute("data-newsletter-peek") ? preceding : null;
-    let animation: Animation | undefined;
-
-    button.addEventListener("newsletter:layout-change", () => {
-      animation?.cancel();
-      animation = undefined;
-      const expanded = button.getAttribute("aria-expanded") === "true";
-      more.hidden = !expanded;
-      if (peek) peek.hidden = expanded;
-      more.style.overflow = "";
-    });
-
-    button.addEventListener("click", () => {
-      const expand = button.getAttribute("aria-expanded") !== "true";
-      const anchorTop = button.getBoundingClientRect().top;
-      button.setAttribute("aria-expanded", String(expand));
-
-      animation?.cancel();
-      if (expand) {
-        if (peek) peek.hidden = true;
-        more.hidden = false;
-      }
-      if (reducedMotion.matches) {
-        more.hidden = !expand;
-        if (peek) peek.hidden = expand;
-        if (!expand) window.scrollBy({ top: button.getBoundingClientRect().top - anchorTop, behavior: "instant" });
-        return;
-      }
-
-      more.style.overflow = "hidden";
-      const full = `${more.scrollHeight}px`;
-      animation = more.animate(
-        expand
-          ? { height: ["0px", full], opacity: [0, 1] }
-          : { height: [full, "0px"], opacity: [1, 0] },
-        timing,
-      );
-      if (!expand) {
-        const current = animation;
-        const keepButtonInPlace = () => {
-          if (animation !== current) return;
-          const drift = button.getBoundingClientRect().top - anchorTop;
-          if (drift) window.scrollTo({ top: window.scrollY + drift, behavior: "instant" });
-          requestAnimationFrame(keepButtonInPlace);
-        };
-        requestAnimationFrame(keepButtonInPlace);
-      }
-      animation.onfinish = () => {
-        more.hidden = !expand;
-        if (peek) peek.hidden = expand;
-        if (!expand) window.scrollBy({ top: button.getBoundingClientRect().top - anchorTop, behavior: "instant" });
-        animation?.cancel();
-        animation = undefined;
-      };
-      animation.oncancel = () => {
-        more.style.overflow = "";
-      };
-    });
-  });
+  revealNewsletterFragment();
 </script>
-
-<style is:global>
-.newsletter-issue-photo{margin:0 0 .85rem}
-.newsletter-issue-photo img{width:100%;display:block;height:auto;aspect-ratio:2.3;object-fit:cover;object-position:50% 75%;border-radius:.2rem}
-</style>
