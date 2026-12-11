@@ -360,7 +360,7 @@ a {
 }
 
 .mobile-menu {
-  --drawer-icon-font-size: min(1rem, calc(7px + 0.555rem));
+  --drawer-icon-font-size: min(1rem, calc(5px + 0.69rem));
   --drawer-icon-inset: min(0.9rem, 17px);
   position: fixed;
   z-index: 60;
@@ -380,7 +380,8 @@ a {
 }
 
 .mobile-menu-panel {
-  width: min(calc(88vw + max(0px, 2.4 * (1rem - 16px))), 25rem, 100vw);
+  width: min(calc(88vw + max(0px, 3 * (1rem - 16px))), 25rem, 100vw);
+  container: mobile-drawer / inline-size;
   min-width: 0;
   height: 100%;
   padding: 0.75rem 1.25rem max(0.375rem, env(safe-area-inset-bottom));
@@ -2184,20 +2185,19 @@ svg.cta-icon {
   font-size: inherit;
 }
 
-/* At enlarged text the visible label shortens to "Donate" (approved 11 Dec
-   2026 mock): the suffix collapses once the root font passes 24px, while the
-   aria-label keeps the full destination name. Same (1rem - 16px) idiom as the
-   shared button padding above. */
+/* Show the full label only when there is room for it with matching icon
+   reserves on both sides. Measuring the drawer's content width in rem
+   responds to either a narrower drawer or larger text. */
 .mobile-menu-action > span:first-child {
-  display: inline-flex;
   white-space: nowrap;
 }
 
 .mobile-menu-action__full {
-  display: block;
-  max-width: max(0px, (24px - 1rem) * 999);
-  overflow: hidden;
-  white-space: nowrap;
+  display: none;
+}
+
+@container mobile-drawer (min-width: 16.45rem) {
+  .mobile-menu-action__full { display: inline; }
 }
 
 .mobile-menu :is(.mobile-menu-action__icon, .mobile-menu-arrow) svg {

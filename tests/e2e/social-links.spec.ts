@@ -53,15 +53,15 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 
 for (const width of [320, 375, 390, 768, 1024]) {
   for (const theme of ["day", "night"]) {
-    for (const enlarged of [false, true]) {
-      test(`drawer actions align and stay reachable at ${width}px, ${theme}, ${enlarged ? "200%" : "normal"} text`, async ({ page }) => {
+    for (const scale of [100, 125, 140, 160, 200]) {
+      test(`drawer actions align and stay reachable at ${width}px, ${theme}, ${scale}% text`, async ({ page }) => {
         await page.setViewportSize({ width, height: width === 320 ? 568 : 667 });
         await page.addInitScript((theme) => {
           localStorage.setItem("foa-theme", theme);
           localStorage.setItem("foa-cookie-preferences", "essential");
         }, theme);
         await page.goto("/");
-        if (enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+        if (scale !== 100) await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
         await page.getByRole("button", { name: "Open menu" }).click();
         const menu = page.getByRole("dialog", { name: "Site menu" });
         const navigation = menu.getByRole("navigation", { name: "Mobile navigation" });
@@ -71,6 +71,9 @@ for (const width of [320, 375, 390, 768, 1024]) {
         await expect(menu.getByRole("link", { name: /Facebook|Contact Us/ })).toHaveCount(0);
         await expect(instagram.locator("svg rect")).toHaveCount(1);
         await expect(donate.locator('svg[data-cta-arrow="external"]')).toHaveCount(1);
+        const suffix = donate.locator(".mobile-menu-action__full");
+        if (scale === 100) await expect(suffix).toBeVisible();
+        if (width <= 375 && scale >= 125) await expect(suffix).toBeHidden();
         for (const [link, href] of [[instagram, "https://www.instagram.com/thefriendsofashley/"], [donate, "https://www.justgiving.com/charity/Friends-of-Ashley"]] as const) {
           await expect(link).toHaveAttribute("href", href);
           await expect(link).toHaveAttribute("target", "_blank");

@@ -150,7 +150,7 @@ test.describe("mobile navigation", () => {
     const donate = panel.getByRole("link", { name: /Donate via JustGiving/ });
     await donate.scrollIntoViewIfNeeded();
     await expect(donate).toBeInViewport({ ratio: 1 });
-    await expect(donate.locator(".mobile-menu-action__full")).toHaveCSS("width", "0px");
+    await expect(donate.locator(".mobile-menu-action__full")).toBeHidden();
     await expect(donate).toHaveAttribute("href", "https://www.justgiving.com/charity/Friends-of-Ashley");
     expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
   });
