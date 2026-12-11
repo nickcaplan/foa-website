@@ -1961,17 +1961,6 @@ html:has(.newsletter-standalone-page) {
   text-align: center;
 }
 
-.newsletter-route-wayfinding {
-  margin-block-start: 0.5rem;
-}
-
-.newsletter-issue-page-link {
-  color: var(--green);
-  font-size: 0.875rem;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
 .newsletter-archive-link {
   max-width: 100%;
   flex-wrap: wrap;
