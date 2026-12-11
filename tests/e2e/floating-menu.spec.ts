@@ -60,7 +60,13 @@ for (const width of [320, 390, 768, 1023]) {
           const wayfinding = panel.getByRole("link", { name: route === "/newsletter/" ? /^Open issue page:/ : "Back to all newsletters" });
           await expect(wayfinding, route).toBeVisible();
           const linkBox = (await wayfinding.boundingBox())!;
-          expect(linkBox.y, `${route}: wayfinding clears the burger and crest`).toBeGreaterThanOrEqual(Math.max(before!.y + before!.height, logoBottom));
+          expect(linkBox.y, `${route}: wayfinding clears the fixed burger`).toBeGreaterThanOrEqual(before!.y + before!.height);
+          if (route === "/newsletter/") {
+            expect(linkBox.y, `${route}: hub wayfinding clears the crest vertically`).toBeGreaterThanOrEqual(logoBottom);
+          } else {
+            const crest = (await panel.locator(".page-logo-home:visible").boundingBox())!;
+            expect(linkBox.y >= logoBottom || linkBox.x >= crest.x + crest.width, `${route}: issue wayfinding is below or beside the crest`).toBe(true);
+          }
         }
         if (compactCommittee) {
           await expect(introElement).toBeHidden();
