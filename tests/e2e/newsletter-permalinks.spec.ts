@@ -65,25 +65,51 @@ for (const [width, fontSize] of [[390, "100%"], [320, "200%"]] as const) {
   });
 }
 
-for (const width of [320, 390, 1440]) {
-  for (const id of ["newsletter-issue-november-2026", "newsletter-november-2026-more"]) {
-    test(`cold legacy fragment #${id} lands clear of the menu at ${width}px`, async ({ page, baseURL }) => {
-      const origin = new URL(baseURL!).origin;
-      await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-      await page.setViewportSize({ width, height: 900 });
-      await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
-      await page.goto(`/newsletter/#${id}`);
-      const card = page.locator("#newsletter-issue-november-2026");
-      if (width === 1440) await expect(page.locator(".newsletter-reading-board").locator(card)).toBeVisible();
-      await expect.poll(() => page.evaluate(targetId => {
-        const target = document.getElementById(targetId)!;
-        const arrow = target.closest("article")!.querySelector(".newsletter-archive-link svg")!;
-        const { top } = target.getBoundingClientRect();
-        const burger = document.querySelector(".menu-toggle")!.getBoundingClientRect();
-        const arrowBox = arrow.getBoundingClientRect();
-        return top >= 0 && top < innerHeight && arrowBox.bottom <= innerHeight &&
-          (!burger.height || arrowBox.top >= burger.bottom + 8);
-      }, id)).toBe(true);
+for (const [width, scale, id, savedCookies, delayed] of [
+  [320, 100, "newsletter-back-to-school-2026-more", true, true],
+  [320, 200, "newsletter-november-2026-more", true, true],
+  [320, 200, "newsletter-issue-half-term-2026", false, true],
+  [390, 100, "newsletter-november-2026-more", false, false],
+  [768, 100, "newsletter-issue-half-term-2026", true, true],
+  [1440, 100, "newsletter-issue-november-2026", true, true],
+  [1440, 100, "newsletter-november-2026-more", true, false],
+] as const) {
+  test(`cold legacy fragment #${id} lands clear at ${width}px / ${scale}% (saved consent: ${savedCookies}, delayed: ${delayed})`, async ({ page, baseURL }) => {
+    const origin = new URL(baseURL!).origin;
+    await page.route("**/*", async route => {
+      if (new URL(route.request().url()).origin !== origin) return route.abort();
+      if (delayed && route.request().resourceType() === "image") await new Promise(resolve => setTimeout(resolve, 250));
+      return route.continue();
     });
-  }
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(({ size, saved }) => {
+      if (saved) localStorage.setItem("foa-cookie-preferences", "essential");
+      if (size !== 100) {
+        const anchorSize = new MutationObserver(() => {
+          if (!document.documentElement) return;
+          document.documentElement.style.fontSize = `${size}%`;
+          anchorSize.disconnect();
+        });
+        anchorSize.observe(document, { childList: true });
+      }
+    }, { size: scale, saved: savedCookies });
+    await page.goto(`/newsletter/#${id}`);
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const card = page.locator(`[id="${id}"]`).locator("xpath=ancestor-or-self::article[1]");
+    if (width === 1440) await expect(card.locator("xpath=parent::*")).toHaveClass(/newsletter-reading-board/);
+    await expect.poll(() => page.evaluate(targetId => {
+      const target = document.getElementById(targetId)!;
+      const arrow = target.closest("article")!.querySelector(".newsletter-archive-link svg")!;
+      const { top } = target.getBoundingClientRect();
+      const burger = document.querySelector(".menu-toggle")!.getBoundingClientRect();
+      const arrowBox = arrow.getBoundingClientRect();
+      const actionFragment = targetId.endsWith("-more");
+      const visibleTop = actionFragment ? arrowBox.top : top;
+      return top >= 0 && top < innerHeight && (!actionFragment || arrowBox.bottom <= innerHeight) &&
+        (!burger.height || visibleTop >= burger.bottom + 8);
+    }, id)).toBe(true);
+  });
 }

@@ -1742,9 +1742,8 @@ svg.cta-icon {
     outline-offset: max(-0.6rem, -10px);
   }
 
-  /* The marker sits in the card's left gutter so it stays on the first
-     line of the item without taking width from the text lane (design
-     review, 10 Dec 2026). */
+  /* Keep the archived issue marker inside the text lane at large text
+     sizes, without spending a full em on the indent. */
   .newsletter-archived-issue-page .newsletter-board .newsletter-list {
     padding-left: 0;
     list-style: none;
@@ -1752,12 +1751,18 @@ svg.cta-icon {
 
   .newsletter-archived-issue-page .newsletter-board .newsletter-list li {
     position: relative;
+    padding-inline-start: 12px;
   }
 
   .newsletter-archived-issue-page .newsletter-board .newsletter-list li::before {
-    content: "\2022";
+    content: "";
     position: absolute;
-    right: calc(100% + 2px);
+    inset-inline-start: 1px;
+    inset-block-start: 0.7em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
   }
 }
 

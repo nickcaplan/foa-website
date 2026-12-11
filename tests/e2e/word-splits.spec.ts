@@ -105,10 +105,19 @@ for (const theme of ["day", "night"] as const) {
           const range = document.createRange();
           range.selectNodeContents(node);
           const firstLineTop = range.getClientRects()[0].top;
-          return { content: style.content, position: style.position, liTop: li.getBoundingClientRect().top, firstLineTop };
+          const item = li.getBoundingClientRect();
+          const lane = li.closest(".newsletter-list")!.getBoundingClientRect();
+          const left = item.left + parseFloat(style.left);
+          const top = item.top + parseFloat(style.top);
+          const firstLine = range.getClientRects()[0];
+          return { content: style.content, position: style.position, liTop: item.top, firstLineTop,
+            contained: left >= lane.left && left + parseFloat(style.width) <= firstLine.left,
+            aligned: top >= firstLine.top && top + parseFloat(style.height) <= firstLine.bottom };
         });
         expect(marker.content).not.toBe("none");
         expect(marker.position).toBe("absolute");
+        expect(marker.contained, "the marker stays inside the list's text lane and before its text").toBe(true);
+        expect(marker.aligned, "the entire marker sits within the first line").toBe(true);
         // Half-leading offsets the first line a few px from the LI top; an
         // orphaned bullet (the 10 Dec regression) is a full line-height away.
         expect(Math.abs(marker.liTop - marker.firstLineTop), "the marker aligns with the first line of the item").toBeLessThan(12);
