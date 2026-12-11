@@ -1745,16 +1745,16 @@ svg.cta-icon {
   /* The marker sits in the card's left gutter so it stays on the first
      line of the item without taking width from the text lane (design
      review, 10 Dec 2026). */
-  .newsletter-page .newsletter-board .newsletter-summary .newsletter-list {
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list {
     padding-left: 0;
     list-style: none;
   }
 
-  .newsletter-page .newsletter-board .newsletter-summary .newsletter-list li {
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list li {
     position: relative;
   }
 
-  .newsletter-page .newsletter-board .newsletter-summary .newsletter-list li::before {
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list li::before {
     content: "\2022";
     position: absolute;
     right: calc(100% + 2px);

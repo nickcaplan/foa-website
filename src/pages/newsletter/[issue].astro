@@ -20,7 +20,7 @@ const title = newsletterName(data.title);
       <a class="newsletter-issue-page-link" href={withBase("/newsletter/")}>All newsletters</a>
     </div>
   </PageHero>
-  <section class="content-section content-section--snug content-section--desktop-snug newsletter-reader-container"><div class="site-width newsletter-page">
+  <section class="content-section content-section--snug content-section--desktop-snug newsletter-reader-container"><div class:list={["site-width newsletter-page", { "newsletter-archived-issue-page": issue.id !== "christmas-round-up-2026" }]}>
     <section class="newsletter-section newsletter-board newsletter-reading-board" aria-label="Newsletter reading board">
       <NewsletterArticle issue={issue} internalArrows={issue.id === "christmas-round-up-2026"} />
     </section>
