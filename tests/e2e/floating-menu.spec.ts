@@ -57,7 +57,7 @@ for (const width of [320, 390, 768, 1023]) {
         const noIntro = compactCommittee || newsletterRoute;
         if (newsletterRoute) {
           await expect(introElement, route).toHaveCount(0);
-          const wayfinding = panel.getByRole("link", { name: route === "/newsletter/" ? /^Open issue page:/ : "All newsletters" });
+          const wayfinding = panel.getByRole("link", { name: route === "/newsletter/" ? /^Open issue page:/ : "Back to all newsletters" });
           await expect(wayfinding, route).toBeVisible();
           const linkBox = (await wayfinding.boundingBox())!;
           expect(linkBox.y, `${route}: wayfinding clears the burger and crest`).toBeGreaterThanOrEqual(Math.max(before!.y + before!.height, logoBottom));

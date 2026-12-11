@@ -1416,6 +1416,10 @@ svg.cta-icon {
   overflow-anchor: none;
 }
 
+.newsletter-standalone-page {
+  gap: 1rem;
+}
+
 .newsletter-issue-index {
   display: none;
   min-width: 0;

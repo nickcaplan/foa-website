@@ -25,7 +25,10 @@ test('every published newsletter has a complete standalone route and its existin
     assert(hub.includes(`href="#newsletter-issue-${id}"`), id);
     assert(hub.includes(`href="${url}"`), id);
     assert(html.includes(`<link rel="canonical" href="${site}${url}">`), id);
-    assert(html.includes(`href="${base}/newsletter/">All newsletters</a>`), id);
+    const returns = [...html.matchAll(/<div class="newsletter-back" data-newsletter-back="(top|bottom)"[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>[\s\S]*?<span[^>]*>Back to all newsletters<\/span>/g)];
+    assert.deepEqual(returns.map(match => [match[1], match[2]]), [['top', `${base}/newsletter/`], ['bottom', `${base}/newsletter/`]], id);
+    assert(returns[0].index < html.indexOf('<h1'), id);
+    assert(returns[1].index > html.lastIndexOf('</article>') && returns[1].index < html.indexOf('<footer class="site-footer'), id);
     assert(manifest.includes(`<loc>${site}${url}</loc>`), id);
   }
   const autumn = await readFile('dist/newsletter/autumn-term-2026/index.html', 'utf8');

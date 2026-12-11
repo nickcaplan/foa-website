@@ -30,8 +30,43 @@ for (const width of [320, 1440]) {
     await expect(page.getByRole("navigation", { name: "Newsletter issues" })).toHaveCount(0);
     await Promise.all([
       page.waitForURL(/\/newsletter\/$/, { waitUntil: "domcontentloaded" }),
-      page.getByRole("link", { name: "All newsletters", exact: true }).click({ noWaitAfter: true }),
+      page.locator(".view-hero").getByRole("link", { name: "Back to all newsletters", exact: true }).click({ noWaitAfter: true }),
     ]);
+    await expect(page.getByRole("link", { name: "Open issue page: Christmas Round‑up" })).toBeVisible();
+  });
+}
+
+for (const { width, size, issue, position } of [
+  { width: 320, size: 200, issue: "november-2026", position: "bottom" },
+  { width: 1440, size: 100, issue: "christmas-round-up-2026", position: "top" },
+] as const) {
+  test(`the ${position} newsletter return works by keyboard at ${width}px / ${size}%`, async ({ page, baseURL }) => {
+    const origin = new URL(baseURL!).origin;
+    await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+    await page.goto(`/newsletter/${issue}/`, { waitUntil: "domcontentloaded" });
+    if (size !== 100) await page.addStyleTag({ content: `html { font-size: ${size}% !important; }` });
+    const main = page.getByRole("main");
+    const links = main.getByRole("link", { name: "Back to all newsletters", exact: true });
+    await expect(links).toHaveCount(2);
+    const target = main.locator(`[data-newsletter-back="${position}"]`).getByRole("link");
+    await expect(target).toHaveAttribute("href", "/newsletter/");
+    const support = await target.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return { contained: box.left >= 0 && box.right <= innerWidth, fits: document.documentElement.scrollWidth === innerWidth };
+    });
+    expect(support).toEqual({ contained: true, fits: true });
+    // Start the tab sequence at the main region (the existing skip link's target).
+    await main.focus();
+    await expect(main).toBeFocused();
+    const controls = await main.locator("a[href], button, input, select, [tabindex='0']").count();
+    for (let step = 0; step < controls && !(await target.evaluate(el => el === document.activeElement)); step++) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(target).toBeFocused();
+    await expect(target).toHaveCSS("outline-style", "solid");
+    await Promise.all([page.waitForURL(origin + "/newsletter/", { waitUntil: "domcontentloaded" }), page.keyboard.press("Enter")]);
     await expect(page.getByRole("link", { name: "Open issue page: Christmas Round‑up" })).toBeVisible();
   });
 }
