@@ -1935,6 +1935,12 @@ svg.cta-icon {
   margin-top: 0;
 }
 
+/* Leave space for the fixed 48px menu and the focus outline when older URLs
+   target either an issue card or its original “more” fragment. */
+.newsletter-page :is(.newsletter-sheet[id], .newsletter-archive-action[id]) {
+  scroll-margin-block-start: calc(max(1rem, env(safe-area-inset-top, 0px)) + 60px);
+}
+
 .newsletter-archive-action {
   margin-top: 1rem;
   text-align: center;

@@ -112,11 +112,22 @@ const socialTitle = `${formatDateWithOrdinal(latest.published)} Newsletter | The
     event.preventDefault();
     selectIssue(selected);
   }));
-  const issueForFragment = () => document.getElementById(location.hash.slice(1))?.closest("article.newsletter-sheet");
-  window.addEventListener("hashchange", () => {
+  const fragmentTarget = () => document.getElementById(location.hash.slice(1));
+  const issueForFragment = () => fragmentTarget()?.closest("article.newsletter-sheet");
+  const revealNewsletterFragment = () => {
+    const target = fragmentTarget();
     const selected = issues.findIndex((issue) => issue === issueForFragment());
-    if (wide && selected >= 0) selectIssue(selected);
-  });
+    if (!target || selected < 0) return;
+    if (wide) selectIssue(selected, false);
+    // Moving a card into the desktop board invalidates the browser's initial
+    // fragment offset. Scroll the relocated target without moving focus.
+    requestAnimationFrame(() => {
+      if (fragmentTarget() === target && (!wide || links[selected].hasAttribute("aria-current"))) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    });
+  };
+  window.addEventListener("hashchange", revealNewsletterFragment);
   index.hidden = false;
   reader.dataset.readerReady = "";
   const updateLayout = () => {
@@ -136,4 +147,5 @@ const socialTitle = `${formatDateWithOrdinal(latest.published)} Newsletter | The
   };
   new ResizeObserver(updateLayout).observe(layout);
   updateLayout();
+  revealNewsletterFragment();
 </script>

@@ -64,3 +64,26 @@ for (const [width, fontSize] of [[390, "100%"], [320, "200%"]] as const) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+for (const width of [320, 390, 1440]) {
+  for (const id of ["newsletter-issue-november-2026", "newsletter-november-2026-more"]) {
+    test(`cold legacy fragment #${id} lands clear of the menu at ${width}px`, async ({ page, baseURL }) => {
+      const origin = new URL(baseURL!).origin;
+      await page.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+      await page.goto(`/newsletter/#${id}`);
+      const card = page.locator("#newsletter-issue-november-2026");
+      if (width === 1440) await expect(page.locator(".newsletter-reading-board").locator(card)).toBeVisible();
+      await expect.poll(() => page.evaluate(targetId => {
+        const target = document.getElementById(targetId)!;
+        const arrow = target.closest("article")!.querySelector(".newsletter-archive-link svg")!;
+        const { top } = target.getBoundingClientRect();
+        const burger = document.querySelector(".menu-toggle")!.getBoundingClientRect();
+        const arrowBox = arrow.getBoundingClientRect();
+        return top >= 0 && top < innerHeight && arrowBox.bottom <= innerHeight &&
+          (!burger.height || arrowBox.top >= burger.bottom + 8);
+      }, id)).toBe(true);
+    });
+  }
+}
