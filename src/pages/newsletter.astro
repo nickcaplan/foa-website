@@ -114,26 +114,50 @@ const socialTitle = `${formatDateWithOrdinal(latest.published)} Newsletter | The
   }));
   const fragmentTarget = () => document.getElementById(location.hash.slice(1));
   const issueForFragment = () => fragmentTarget()?.closest("article.newsletter-sheet");
-  let fragmentPass = 0;
+  let stopAligning: (() => void) | undefined;
   const revealNewsletterFragment = () => {
+    stopAligning?.();
     const target = fragmentTarget();
     const selected = issues.findIndex((issue) => issue === issueForFragment());
     if (!target || selected < 0) return;
-    const pass = ++fragmentPass;
     if (wide) selectIssue(selected, false);
-    const align = () => requestAnimationFrame(() => {
-      if (pass === fragmentPass && fragmentTarget() === target && (!wide || links[selected].hasAttribute("aria-current"))) {
-        target.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-    });
-    // Align immediately, then again once fonts and initial page resources
-    // have settled. Browsers can perform their own fragment scroll on load.
-    // Never override scrolling or navigation the reader has started.
+    let active = true;
+    let frame = 0;
+    let timeout = 0;
+    const align = () => {
+      if (!active) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (active && fragmentTarget() === target && (!wide || links[selected].hasAttribute("aria-current"))) {
+          target.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      });
+    };
+    // Late fonts, image decoding, and enlarged text can shift earlier cards
+    // even after the first native fragment scroll. Track initial layout
+    // changes and stop as soon as the reader interacts with the page.
+    const settling = new ResizeObserver(align);
+    settling.observe(reader);
+    settling.observe(target);
+    const stop = () => {
+      active = false;
+      settling.disconnect();
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+    };
+    stopAligning = stop;
     align();
     const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise<void>(resolve => window.addEventListener("load", () => resolve(), { once: true }));
-    void loaded.then(() => document.fonts.ready).then(() => requestAnimationFrame(align));
+    void loaded.then(() => document.fonts.ready).then(() => {
+      if (!active) return;
+      align();
+      timeout = window.setTimeout(() => {
+        align();
+        requestAnimationFrame(stop);
+      }, 750);
+    });
   };
-  const cancelFragmentAlignment = () => { fragmentPass++; };
+  const cancelFragmentAlignment = () => stopAligning?.();
   window.addEventListener("hashchange", revealNewsletterFragment);
   window.addEventListener("wheel", cancelFragmentAlignment, { passive: true });
   window.addEventListener("touchstart", cancelFragmentAlignment, { passive: true });

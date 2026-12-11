@@ -69,6 +69,7 @@ for (const [width, scale, id, savedCookies, delayed] of [
   [320, 100, "newsletter-back-to-school-2026-more", true, true],
   [320, 200, "newsletter-november-2026-more", true, true],
   [320, 200, "newsletter-issue-half-term-2026", false, true],
+  [320, 200, "newsletter-issue-half-term-2026", true, true],
   [390, 100, "newsletter-november-2026-more", false, false],
   [768, 100, "newsletter-issue-half-term-2026", true, true],
   [1440, 100, "newsletter-issue-november-2026", true, true],
@@ -98,6 +99,10 @@ for (const [width, scale, id, savedCookies, delayed] of [
       await document.fonts.ready;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
+    if (id === "newsletter-issue-half-term-2026" && width === 320 && savedCookies) {
+      // Simulate a late change above the target after its first alignment.
+      await page.addStyleTag({ content: ".newsletter-issue { padding-block-end: 140px !important; }" });
+    }
     const card = page.locator(`[id="${id}"]`).locator("xpath=ancestor-or-self::article[1]");
     if (width === 1440) await expect(card.locator("xpath=parent::*")).toHaveClass(/newsletter-reading-board/);
     await expect.poll(() => page.evaluate(targetId => {
@@ -107,8 +112,9 @@ for (const [width, scale, id, savedCookies, delayed] of [
       const burger = document.querySelector(".menu-toggle")!.getBoundingClientRect();
       const arrowBox = arrow.getBoundingClientRect();
       const actionFragment = targetId.endsWith("-more");
+      const label = target.closest("article")!.querySelector(".newsletter-summary-label")!.getBoundingClientRect();
       const visibleTop = actionFragment ? arrowBox.top : top;
-      return top >= 0 && top < innerHeight && (!actionFragment || arrowBox.bottom <= innerHeight) &&
+      return (actionFragment || (label.top >= 0 && label.bottom <= innerHeight)) && top >= 0 && top < innerHeight && (!actionFragment || arrowBox.bottom <= innerHeight) &&
         (!burger.height || visibleTop >= burger.bottom + 8);
     }, id)).toBe(true);
   });
