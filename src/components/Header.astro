@@ -3,7 +3,6 @@ import { withBase } from "../lib/urls";
 import ThemeToggle from "./ThemeToggle.astro";
 import DevMobilePreview from "./DevMobilePreview.astro";
 import HomeIntroduction from "./HomeIntroduction.astro";
-import SocialLinks from "./SocialLinks.astro";
 
 interface Props { logo?: string; homepage?: boolean; }
 const { logo = "/brand/foa-logo-ivory.svg", homepage = false } = Astro.props;
@@ -17,14 +16,12 @@ const primary = [
 ];
 const desktop = [primary[0], { href: "/newsletter/", label: "Newsletter" }, ...primary.slice(1)];
 const menuEvents: { href: string; label: string }[] = [];
-// Get Involved leaves the phone menu only (Nick, 19 Nov 2026): the Christmas Fayre
-// subgroup grew the panel past the no-scroll fit at 667px. Desktop keeps it;
-// on phones it stays reachable from the homepage quick rows and the footer.
-const mobile = [...desktop.slice(0, 3), ...menuEvents.slice(0, 1), ...desktop.slice(3).filter((item) => item.href !== "/get-involved/")];
+// Phone menu (Nick, 10-11 Dec 2026): Get Involved returns after its 19 Nov
+// removal, with Committee and About the FOA closing the list; Meeting Minutes
+// and Reps Hub stay out. The panel is compacted (smaller logo, no descriptor
+// line) so the longer list still fits at 667px without scrolling.
+const mobile = [...desktop.slice(0, 3), ...menuEvents.slice(0, 1), ...desktop.slice(3), { href: "/committee/", label: "Committee" }, { href: "/about/", label: "About the FOA" }];
 const menuSubEvents = menuEvents.slice(1);
-const mobileOnly = [
-  { href: "/contact/", label: "Contact Us" },
-];
 const currentPath = homepage ? "/" : Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "") || "/";
 const isHomepage = currentPath === "/";
 const isCurrent = (href: string) =>
@@ -71,9 +68,12 @@ const isCurrent = (href: string) =>
           {menuSubEvents.map((event) => <a href={withBase(event.href)} aria-current={isCurrent(event.href) ? "page" : undefined}><span class="cta-label"><span>{event.label.slice(0,-1)}<span class="cta-tail">{event.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>)}
         </div>}
       </>)}
-      {mobileOnly.map((item) => <a class="button button--primary mobile-menu-cta" href={withBase(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</a>)}
     </nav>
-    <SocialLinks class="mobile-menu-follow" />
+    {/* 11 Dec 2026 (Nick): Instagram and Donate are the drawer's only actions;
+        Contact Us and Facebook leave the menu. The pills share one fixed
+        right-hand icon lane with the nav arrows. */}
+    <a class="mobile-menu-action mobile-menu-instagram" href="https://www.instagram.com/thefriendsofashley/" target="_blank" rel="noopener noreferrer" aria-label="Follow The FOA on Instagram (opens in a new tab)"><span>Instagram</span><span class="external-link-icon mobile-menu-action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.1" cy="6.9" r="1" fill="currentColor" stroke="none"></circle></svg></span></a>
+    <a class="mobile-menu-action" href="https://www.justgiving.com/charity/Friends-of-Ashley" target="_blank" rel="noopener noreferrer" aria-label="Donate via JustGiving (opens in a new tab)"><span>Donate<span class="mobile-menu-action__full">&nbsp;via JustGiving</span></span><span class="external-link-icon mobile-menu-action__icon" aria-hidden="true"><svg data-cta-arrow="external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></a>
   </div>
 </div>
 

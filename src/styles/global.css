@@ -360,6 +360,8 @@ a {
 }
 
 .mobile-menu {
+  --drawer-icon-font-size: min(1rem, calc(5px + 0.69rem));
+  --drawer-icon-inset: min(0.9rem, 17px);
   position: fixed;
   z-index: 60;
   inset: 0;
@@ -378,10 +380,11 @@ a {
 }
 
 .mobile-menu-panel {
-  width: min(88vw, 25rem);
+  width: min(calc(88vw + max(0px, 3 * (1rem - 16px))), 25rem, 100vw);
+  container: mobile-drawer / inline-size;
   min-width: 0;
   height: 100%;
-  padding: 0.75rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  padding: 0.75rem 1.25rem max(0.375rem, env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface);
@@ -396,7 +399,7 @@ a {
 
 @media (max-width: 22rem) {
   .mobile-menu-panel {
-    padding-inline: 0.5rem;
+    padding-inline: 8px;
   }
 }
 
@@ -440,8 +443,9 @@ a {
 }
 
 .mobile-menu-logo {
-  width: var(--menu-logo-size);
-  height: var(--menu-logo-size);
+  /* 10 Dec 2026: 56px so the longer menu (8 items + Donate) fits 667px. */
+  width: 3.5rem;
+  height: 3.5rem;
   border-radius: 50%;
   object-fit: cover;
   margin-top: var(--menu-touch-target);
@@ -468,8 +472,8 @@ a {
 }
 
 .mobile-menu-name span {
-  color: var(--ink-soft);
-  font-size: 0.8rem;
+  /* 10 Dec 2026: descriptor dropped in the menu to keep the panel no-scroll. */
+  display: none;
 }
 
 .menu-close {
@@ -532,11 +536,6 @@ a {
   font-family: var(--font-body);
   font-size: var(--menu-arrow-size);
   line-height: 1;
-}
-
-.mobile-menu .mobile-menu-cta {
-  min-height: var(--menu-touch-target);
-  margin-top: 0.125rem;
 }
 
 .hero {
@@ -2202,20 +2201,75 @@ svg.cta-icon {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.mobile-menu-follow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+/* 11 Dec 2026 (Nick): Instagram joins Donate as a full-width pill below the
+   page links, replacing the social row and the Contact Us pill. Both pills
+   share the nav arrows' fixed right-hand icon lane; Instagram is maroon so it
+   stays distinct from the gold Donate action. */
+.mobile-menu-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(44px, calc(38px + 0.375rem));
   flex-shrink: 0;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
-  color: var(--heading);
+  margin-top: 0.5rem;
+  padding-block: 0.15rem;
+  line-height: 1.2;
+  border-radius: 999px;
+  background: #e0bd78;
+  color: #193127;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.mobile-menu-follow .social-link {
-  padding-inline: 0.125rem;
-  column-gap: 0.125rem;
+.mobile-menu-action:hover {
+  background: #d3a962;
+}
+
+.mobile-menu-instagram {
+  margin-top: 0.5rem;
+  background: var(--christmas-knit-red);
+  color: var(--christmas-sale-cream);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.3);
+}
+
+.mobile-menu-instagram:hover {
+  background: #5f242e;
+}
+.mobile-menu-action .mobile-menu-action__icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--drawer-icon-inset);
+  display: flex;
+  align-items: center;
+  margin: 0 !important;
+  font-size: inherit;
+}
+
+/* Show the full label only when there is room for it with matching icon
+   reserves on both sides. Measuring the drawer's content width in rem
+   responds to either a narrower drawer or larger text. */
+.mobile-menu-action > span:first-child {
+  white-space: nowrap;
+}
+
+.mobile-menu-action__full {
+  display: none;
+}
+
+@container mobile-drawer (min-width: 16.45rem) {
+  .mobile-menu-action__full { display: inline; }
+}
+
+.mobile-menu :is(.mobile-menu-action__icon, .mobile-menu-arrow) svg {
+  display: block;
+  font-size: var(--drawer-icon-font-size);
+}
+
+.mobile-menu-action:focus-visible {
+  outline: 3px solid var(--heading);
+  outline-offset: 3px;
 }
 
 .footer-bottom {
@@ -4506,7 +4560,7 @@ body.menu-open .cookie-banner {
    "Fundraising" fits a phone line whole; event sub-links taper to 27px at 200%
    for their narrower indented lane. Both equal at a 16px root. */
 :root{--menu-link-size:min(1.375rem, calc(14px + 0.5rem));--menu-event-link-size:min(1.3125rem, calc(15px + 0.375rem))}
-.mobile-menu nav .mobile-menu-arrow{position:absolute!important;right:.9rem;top:50%;translate:0 -50%;margin:0!important}
+.mobile-menu nav .mobile-menu-arrow{position:absolute!important;right:var(--drawer-icon-inset);top:50%;translate:0 -50%;margin:0!important}
 
 /* Christmas homepage feature, scoped to the new artwork and actions. */
 

@@ -1,63 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-for (const theme of ["day", "night"]) {
-  test(`320px menu pills keep wide-font labels beside their icons in ${theme} mode`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 667 });
-    await page.addInitScript((theme) => {
-      localStorage.setItem("foa-theme", theme);
-      localStorage.setItem("foa-cookie-preferences", "essential");
-    }, theme);
-    await page.goto("/contact/");
-    await page.addStyleTag({ content: ".mobile-menu-follow { font-family: Verdana, sans-serif; }" });
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const pills = await page.locator(".mobile-menu-follow a").evaluateAll((links) => links.map((link) => {
-      const pill = link.getBoundingClientRect();
-      const label = link.querySelector("span")!.getBoundingClientRect();
-      const icon = link.querySelector("svg")!.getBoundingClientRect();
-      return { left: pill.left, right: pill.right, top: pill.top, height: pill.height,
-        labelLeft: label.left, labelRight: label.right, labelTop: label.top, labelBottom: label.bottom,
-        iconRight: icon.right, iconTop: icon.top, iconBottom: icon.bottom };
-    }));
-    expect(pills).toHaveLength(2);
-    expect(pills[0].top).toBeCloseTo(pills[1].top, 1);
-    for (const pill of pills) {
-      expect(pill.height).toBeGreaterThanOrEqual(44);
-      expect(pill.iconRight).toBeLessThanOrEqual(pill.labelLeft);
-      expect(pill.iconBottom).toBeGreaterThan(pill.labelTop);
-      expect(pill.labelBottom).toBeGreaterThan(pill.iconTop);
-      expect(pill.labelLeft).toBeGreaterThanOrEqual(pill.left);
-      expect(pill.labelRight).toBeLessThanOrEqual(pill.right);
-    }
-  });
-}
-
-for (const width of [390, 768, 1024]) {
-  for (const theme of ["day", "night"]) {
-    for (const enlarged of [false, true]) {
-      test(`social links follow Contact Us without a tall-screen spacer at ${width}px, ${theme}, ${enlarged ? "200%" : "normal"} text`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 900 });
-        await page.addInitScript((theme) => {
-          localStorage.setItem("foa-theme", theme);
-          localStorage.setItem("foa-cookie-preferences", "essential");
-        }, theme);
-        await page.goto("/contact/");
-        if (enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-        await page.getByRole("button", { name: "Open menu" }).click();
-        const layout = await page.locator(".mobile-menu-follow").evaluate((group) => {
-          const contact = document.querySelector(".mobile-menu-cta")!.getBoundingClientRect();
-          const separator = group.getBoundingClientRect();
-          const firstPill = group.querySelector("a")!.getBoundingClientRect();
-          return { beforeRule: separator.top - contact.bottom, afterRule: firstPill.top - separator.top,
-            pillLeft: firstPill.left, contactLeft: contact.left, fontSize: parseFloat(getComputedStyle(group).fontSize) };
-        });
-        expect(layout.beforeRule).toBeCloseTo(0.75 * layout.fontSize, 1);
-        expect(layout.afterRule).toBeCloseTo(0.75 * layout.fontSize + 1, 1);
-        expect(layout.pillLeft).toBeCloseTo(layout.contactLeft, 1);
-      });
-    }
-  }
-}
-
 for (const width of [320, 390, 768, 1024, 1440]) {
   for (const theme of ["day", "night"]) {
     for (const enlarged of [false, true]) {
@@ -109,59 +51,77 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   }
 }
 
-for (const width of [320, 390, 768, 1024]) {
+for (const width of [320, 375, 390, 768, 1024]) {
   for (const theme of ["day", "night"]) {
-    for (const enlarged of [false, true]) {
-      test(`menu social links remain secondary and reachable at ${width}px, ${theme}, ${enlarged ? "200%" : "normal"} text`, async ({ page }) => {
-        await page.setViewportSize({ width, height: enlarged ? 480 : 667 });
+    for (const scale of [100, 125, 140, 160, 200]) {
+      test(`drawer actions align and stay reachable at ${width}px, ${theme}, ${scale}% text`, async ({ page }) => {
+        await page.setViewportSize({ width, height: width === 320 ? 568 : 667 });
         await page.addInitScript((theme) => {
           localStorage.setItem("foa-theme", theme);
           localStorage.setItem("foa-cookie-preferences", "essential");
         }, theme);
         await page.goto("/");
-        if (enlarged) await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+        if (scale !== 100) await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
         await page.getByRole("button", { name: "Open menu" }).click();
         const menu = page.getByRole("dialog", { name: "Site menu" });
-        const group = menu.getByRole("group", { name: "Follow The Friends of Ashley" });
-        const contact = menu.getByRole("link", { name: "Contact Us", exact: true });
-        if (!enlarged) await expect(contact).toBeInViewport({ ratio: 1 });
-        const order = await group.evaluate((element) => ({
-          top: element.getBoundingClientRect().top,
-          contactBottom: document.querySelector(".mobile-menu-cta")!.getBoundingClientRect().bottom,
-        }));
-        expect(order.top).toBeGreaterThan(order.contactBottom);
-        const pills = await group.getByRole("link").evaluateAll((links) => links.map((link) => {
-          const pill = link.getBoundingClientRect();
-          const icon = link.querySelector("svg")!.getBoundingClientRect();
-          const label = link.querySelector("span")!.getBoundingClientRect();
-          return { top: pill.top, bottom: pill.bottom, left: pill.left, right: pill.right,
-            iconRight: icon.right, labelLeft: label.left };
-        }));
-        if (!enlarged) {
-          expect(pills[0].top).toBeCloseTo(pills[1].top, 1);
-          expect(pills[0].bottom).toBeCloseTo(pills[1].bottom, 1);
-          expect(pills[0].right).toBeLessThan(pills[1].left);
-          for (const pill of pills) expect(pill.iconRight).toBeLessThanOrEqual(pill.labelLeft);
-        } else if (width <= 390) {
-          expect(pills[1].top).toBeGreaterThanOrEqual(pills[0].bottom);
-        }
-        for (const link of await group.getByRole("link").all()) {
-          await link.scrollIntoViewIfNeeded();
-          await expect(link).toBeInViewport({ ratio: 1 });
+        const navigation = menu.getByRole("navigation", { name: "Mobile navigation" });
+        const about = navigation.getByRole("link", { name: "About the FOA" });
+        const instagram = menu.getByRole("link", { name: /Instagram/ });
+        const donate = menu.getByRole("link", { name: /Donate via JustGiving/ });
+        await expect(menu.getByRole("link", { name: /Facebook|Contact Us/ })).toHaveCount(0);
+        await expect(instagram.locator("svg rect")).toHaveCount(1);
+        await expect(donate.locator('svg[data-cta-arrow="external"]')).toHaveCount(1);
+        const suffix = donate.locator(".mobile-menu-action__full");
+        if (scale === 100) await expect(suffix).toBeVisible();
+        if (width <= 375 && scale >= 125) await expect(suffix).toBeHidden();
+        for (const [link, href] of [[instagram, "https://www.instagram.com/thefriendsofashley/"], [donate, "https://www.justgiving.com/charity/Friends-of-Ashley"]] as const) {
+          await expect(link).toHaveAttribute("href", href);
           await expect(link).toHaveAttribute("target", "_blank");
-          const fits = await link.evaluate((element) => {
-            const pill = element.getBoundingClientRect();
-            const label = element.querySelector("span")!.getBoundingClientRect();
-            return label.left >= pill.left && label.right <= pill.right && pill.height >= 44;
-          });
-          expect(fits).toBe(true);
+          await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+          await link.scrollIntoViewIfNeeded();
+          await expect(link).toBeInViewport({ ratio: 0.99 }); // Fractional pixels round at the clip edge.
         }
-        const facebook = group.getByRole("link", { name: /Facebook/ });
-        await facebook.focus();
+        const layout = await menu.evaluate((root) => {
+          const panel = root.querySelector(".mobile-menu-panel")!;
+          const nav = root.querySelector("nav")!.getBoundingClientRect();
+          const arrow = root.querySelector("nav a:last-child svg")!.getBoundingClientRect();
+          const pills = [...root.querySelectorAll(".mobile-menu-action")].map((el) => {
+            const box = el.getBoundingClientRect();
+            const icon = el.querySelector("svg")!.getBoundingClientRect();
+            const label = el.firstElementChild!.getBoundingClientRect();
+            return { box: box.toJSON(), icon: icon.toJSON(), label: label.toJSON() };
+          });
+          return { pills, nav: nav.toJSON(), arrow: arrow.toJSON(), overflow: panel.scrollWidth - panel.clientWidth };
+        });
+        const [a, b] = layout.pills;
+        expect(layout.overflow).toBeLessThanOrEqual(0);
+        expect(a.box.top - layout.nav.bottom).toBeGreaterThan(0);
+        expect(a.box.top - layout.nav.bottom).toBeLessThanOrEqual(16);
+        expect(b.box.top - a.box.bottom).toBeCloseTo(a.box.top - layout.nav.bottom, 1);
+        expect(a.box.height).toBeCloseTo(b.box.height, 1);
+        for (const { box, icon, label } of layout.pills) {
+          expect(box.left).toBeCloseTo(layout.nav.left, 1);
+          expect(box.right).toBeCloseTo(layout.nav.right, 1);
+          expect(box.height).toBeGreaterThanOrEqual(44);
+          expect((label.left + label.right) / 2).toBeCloseTo((box.left + box.right) / 2, 1);
+          expect(icon.left - label.right).toBeGreaterThan(0);
+          expect(icon.right).toBeLessThan(box.right);
+          expect(icon.left).toBeCloseTo(b.icon.left, 1);
+          expect(icon.width).toBeCloseTo(b.icon.width, 1);
+          expect((icon.top + icon.bottom) / 2).toBeCloseTo((box.top + box.bottom) / 2, 1);
+          expect((icon.left + icon.right) / 2).toBeCloseTo((layout.arrow.left + layout.arrow.right) / 2, 0);
+        }
+        await about.focus();
+        await page.keyboard.press("Tab");
+        await expect(instagram).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(donate).toBeFocused();
         await page.keyboard.press("Tab");
         await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
         await page.keyboard.press("Shift+Tab");
-        await expect(facebook).toBeFocused();
+        await expect(donate).toBeFocused();
+        await page.keyboard.press("Shift+Tab");
+        await expect(instagram).toBeFocused();
         await page.keyboard.press("Escape");
         await expect(menu).toBeHidden();
         await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
