@@ -32,7 +32,7 @@ for (const width of [320, 1440]) {
       page.waitForURL(/\/newsletter\/$/, { waitUntil: "domcontentloaded" }),
       page.locator(".view-hero").getByRole("link", { name: "Back to all newsletters", exact: true }).click({ noWaitAfter: true }),
     ]);
-    await expect(page.getByRole("link", { name: "Open issue page: Christmas Round‑up" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Christmas Round‑up" })).toBeVisible();
   });
 }
 
@@ -86,7 +86,7 @@ for (const { width, size, issue, position, theme } of [
         rect.top - ring >= 0 && rect.bottom + ring <= innerHeight;
     })).toBe(true);
     await Promise.all([page.waitForURL(origin + "/newsletter/", { waitUntil: "domcontentloaded" }), page.keyboard.press("Enter")]);
-    await expect(page.getByRole("link", { name: "Open issue page: Christmas Round‑up" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Christmas Round‑up" })).toBeVisible();
   });
 }
 
