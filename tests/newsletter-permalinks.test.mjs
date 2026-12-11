@@ -14,7 +14,11 @@ test('every published newsletter has a complete standalone route and its existin
   const ordered = [...issues.filter(issue => issue.latest), ...issues.filter(issue => !issue.latest).sort((a,b) => b.published.localeCompare(a.published))];
   const positions = ordered.map(({ id }) => hub.indexOf(`id="newsletter-issue-${id}"`));
   assert(positions.every((position, index) => position >= 0 && (!index || position > positions[index - 1])));
-  for (const { id, sections, published } of issues) {
+  // The hub shows the latest issue in full, so its hero carries no link to
+  // that issue's standalone page; archived issues keep their card hrefs.
+  const hero = hub.match(/<section class="view-hero"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert(hero, 'hub hero panel found');
+  for (const { id, sections, published, latest } of issues) {
     const url = `${base}/newsletter/${id}/`;
     const html = await readFile(`dist/newsletter/${id}/index.html`, 'utf8');
     const article = html.match(/<article class="newsletter-issue newsletter-sheet"[^>]*>([\s\S]*?)<\/article>/)?.[1];
@@ -23,7 +27,12 @@ test('every published newsletter has a complete standalone route and its existin
     assert(article.includes(`datetime="${new Date(published).toISOString()}"`), id);
     assert(!article.includes('newsletter-archive-link'), id);
     assert(hub.includes(`href="#newsletter-issue-${id}"`), id);
-    assert(hub.includes(`href="${url}"`), id);
+    if (latest) {
+      assert(!hero.includes(`href="${url}"`), id);
+      assert(!hero.includes('Open issue page'), id);
+    } else {
+      assert(hub.includes(`href="${url}"`), id);
+    }
     assert(html.includes(`<link rel="canonical" href="${site}${url}">`), id);
     const returns = [...html.matchAll(/<div class="newsletter-back" data-newsletter-back="(top|bottom)"[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>[\s\S]*?<span[^>]*>Back to all newsletters<\/span>/g)];
     assert.deepEqual(returns.map(match => [match[1], match[2]]), [['top', `${base}/newsletter/`], ['bottom', `${base}/newsletter/`]], id);
