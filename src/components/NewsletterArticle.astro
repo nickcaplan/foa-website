@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { withBase } from "../lib/urls";
+import { formatNewsletterDate } from "../lib/newsletters";
+import NewsletterSection from "./NewsletterSection.astro";
+import NewsletterFayrePhotos from "./NewsletterFayrePhotos.astro";
+import NewsletterFayreSponsors from "./NewsletterFayreSponsors.astro";
+import NewsletterSignOff from "./NewsletterSignOff.astro";
+
+interface Props { issue: CollectionEntry<"newsletters">; internalArrows?: boolean; }
+const { issue, internalArrows = false } = Astro.props;
+const { data } = issue;
+const christmasRoundUp = issue.id === "christmas-round-up-2026";
+const sections = data.sections ?? [];
+const formatDateWithOrdinal = formatNewsletterDate;
+---
+<article class="newsletter-issue newsletter-sheet" id={`newsletter-issue-${issue.id}`} tabindex="-1">
+  {christmasRoundUp && <div class="newsletter-issue-photo"><img src={withBase("/events/thanks-joy-letters-720.webp")} alt="Decorated Joy letters and printed programmes from the Christmas Fayre." width="720" height="900" decoding="async"/></div>}
+  <div class="newsletter-letterhead">{!christmasRoundUp && <img class="reveal-on-load" src={withBase("/brand/foa-logo.svg")} alt="" width="44" height="44" decoding="async"/>}<span>The Friends of Ashley</span>{data.published && <time class="newsletter-letterhead-date" datetime={data.published.toISOString()}>{formatDateWithOrdinal(data.published)}</time>}</div>
+  {!christmasRoundUp && <p class="newsletter-summary-label">{data.title}</p>}
+  {sections.map((section, index) => (
+    <NewsletterSection section={section} lead={index === 0} internalArrows={internalArrows}>
+      {christmasRoundUp && section.title === "Christmas Fayre: thank you!" && <>
+        <NewsletterFayrePhotos />
+        <NewsletterFayreSponsors />
+      </>}
+    </NewsletterSection>
+  ))}
+  <NewsletterSignOff />
+  <slot />
+</article>
+
+<style is:global>
+.newsletter-issue-photo{margin:0 0 .85rem}
+.newsletter-issue-photo img{width:100%;display:block;height:auto;aspect-ratio:2.3;object-fit:cover;object-position:50% 75%;border-radius:.2rem}
+</style>

@@ -1940,6 +1940,43 @@ svg.cta-icon {
   text-align: center;
 }
 
+.newsletter-route-wayfinding {
+  width: min(calc(100% - max(1rem, 2rem - 2 * (1rem - 16px))), var(--max-width));
+  margin: 0 auto 0.5rem;
+  padding-inline: clamp(0.5rem, 4vw, 3rem);
+}
+
+.newsletter-issue-page-link {
+  color: var(--green);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.newsletter-expansion-actions .newsletter-issue-page-link {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.5rem auto 0;
+}
+
+/* Symmetric outside columns keep the existing toggle centred. Stack until
+   both the link and the toggle fit at the reader's current text size. */
+@container (min-width: 40em) {
+  .newsletter-expansion-actions:has(.newsletter-read-more) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: center;
+  }
+
+  .newsletter-expansion-actions .newsletter-read-more { grid-column: 2; }
+  .newsletter-expansion-actions:has(.newsletter-read-more) .newsletter-issue-page-link {
+    grid-column: 3;
+    margin: 0;
+  }
+}
+
 .newsletter-read-more {
   max-width: 100%;
   flex-wrap: wrap;

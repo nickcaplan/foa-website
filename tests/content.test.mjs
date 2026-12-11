@@ -144,8 +144,8 @@ test("the half term newsletter omits email-only copy and renders clean links", a
 
 test("newsletter links to our pages stay internal while ticket links remain external", async () => {
   const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
-  const latest = html.slice(html.indexOf('id="newsletter-issue-half-term-2026"'), html.indexOf('id="newsletter-issue-autumn-term-2026"'));
-  const links = [...latest.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  const archiveBody = html.slice(html.indexOf('id="newsletter-half-term-2026-more"'), html.indexOf('id="newsletter-issue-autumn-term-2026"'));
+  const links = [...archiveBody.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
   for (const route of ["/events/fireworks-2026/", "/fireworks-volunteering/", "/events/christmas-fayre-2026/", "/uniform/", "/fundraising/", "/"]) {
     const link = links.find(([, attributes]) => {
       const href = attributes.match(/href="([^"]+)"/)?.[1];
