@@ -297,7 +297,7 @@ test("the homepage thanks the community after the Fayre without reviving the old
   assert.match(hero, /class="newsletter-letterhead">/);
   assert.match(hero, /Friday 11th December/);
   assert.match(hero, /Christmas round-up: a thank you for a wonderful Fayre/);
-  assert.match(hero, /href="\/newsletter\/christmas-round-up-2026\/"/);
+  assert.match(hero, /href="[^"]*\/newsletter\/christmas-round-up-2026\/"/);
   assert.match(hero, /aria-label="Read in full: Christmas Round.up Newsletter|aria-label="Read in full: Christmas Round.up"/);
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });

@@ -21,8 +21,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
       <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Together we raised</span> <strong>£5,586</strong></p>
     </div>
     <h1 id="thanks-title">A magical <span class="thanks-hero__nowrap">afternoon</span></h1>
-    <p class="thanks-hero__sub">at the Ashley Christmas Fayre</p>
-    <p class="thanks-hero__thanks">A massive thank you to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
+    <p class="thanks-hero__sub">at the Ashley Christmas Fayre — a massive thank you to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
     <div class="thanks-hero__newsletter">
       <div class="newsletter-sheet thanks-hero__newsletter-sheet">
         <div class="newsletter-letterhead"><span>The Friends of Ashley</span><time class="newsletter-letterhead-date" datetime={latest.data.published.toISOString()}>{formatNewsletterDate(latest.data.published)}</time></div>
@@ -53,8 +52,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 .thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.55rem,6.5vw,2.9rem);line-height:1.12;overflow-wrap:normal}
 .thanks-hero__nowrap{white-space:nowrap}
 .thanks-hero__sub{margin:.35rem 0 .9rem;font-family:Georgia,serif;font-size:clamp(1.15rem,3.5vw,1.6rem);color:#fff3d5}
-.thanks-hero__thanks{margin:.9rem auto 0;max-width:34rem;font-family:Georgia,serif;font-size:clamp(1.1rem,3.2vw,1.35rem);line-height:1.5;color:#e0bd78}
-.thanks-hero__thanks strong{font-style:italic}
+.thanks-hero__sub strong{color:#e0bd78;font-style:italic}
 /* Fayre 2026 results, from Nick's results dashboard (Christmas Fayre 2026.xlsx
    Profit sheet, 9 Dec 2026): net £5,585.89 shown rounded as £5,586. Takings per
    line are gross; per-stall costs and the full breakdown stay off the public
@@ -63,10 +61,12 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 /* 10 Dec 2026 (Nick + design agent): the total becomes a full-bleed gold band.
    Negative inline margins match the body padding (16px; 6px below 23rem) so
    the band reaches the section edges. */
-.thanks-hero__total{margin:1.25rem -16px 2rem;padding:1.1rem 2rem 1.25rem;background:#e0bd78;color:#102d38;text-align:center}
+/* 12 Dec 2026 (Nick): the band tops the card - no navy strip above it. */
+.thanks-hero__total{margin:-1.1rem -16px 2rem;padding:1.1rem 2rem 1.25rem;background:#e0bd78;color:#102d38;text-align:center}
 .thanks-hero__total-lead{font-family:var(--font-body);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.04em;color:#102d38}
-.thanks-hero__total strong{display:block;margin:.25rem 0 0;font-family:Georgia,serif;color:#102d38;font-size:clamp(2.75rem,9vw,4.25rem);line-height:1.05;font-weight:700;white-space:nowrap}
-@media (min-width:48rem){.thanks-hero__total{margin-inline:-32px}}
+/* The vw cap keeps the whole amount inside the band at 200% text (12 Dec 2026). */
+.thanks-hero__total strong{display:block;margin:.25rem 0 0;font-family:Georgia,serif;color:#102d38;font-size:min(clamp(2.75rem,9vw,4.25rem),15vw);line-height:1.05;font-weight:700;white-space:nowrap}
+@media (min-width:48rem){.thanks-hero__total{margin:-1.75rem -32px 2rem}}
 @media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}}
 .thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:.9rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
 .thanks-hero a:focus-visible{outline:3px solid #fff3d5!important;outline-offset:3px}
@@ -76,6 +76,10 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 .thanks-hero__newsletter-title{margin:0 0 .5rem;color:var(--green);font-family:var(--font-display);font-size:clamp(1.4rem,4vw,1.8rem);line-height:1.15;overflow-wrap:break-word}
 .thanks-hero__newsletter-excerpt{margin:0 0 1rem;max-width:34rem;color:var(--ink-soft);font-size:1rem;line-height:1.55;overflow-wrap:break-word}
 .thanks-hero__newsletter-cta{max-width:100%}
+/* The preview CTA follows the one button standard: no hover lift, and the
+   arrow glues to the label instead of the hero's right-pinned variant. */
+.thanks-hero .thanks-hero__newsletter-cta:hover{transform:none}
+.thanks-hero .thanks-hero__newsletter-cta .cta-icon{position:static;inset:auto}
 .thanks-hero__sponsors{margin:1rem auto 0;max-width:42rem}
 .thanks-hero__sponsors-heading{margin:0 0 .7rem;font-family:Georgia,serif;font-size:1.05rem;color:#e0bd78}
 .thanks-hero__sponsor-strip{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem}
@@ -89,6 +93,6 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 .thanks-hero .sponsor-ribbon{display:block;max-width:16.5rem;margin-inline:auto}
 .thanks-hero .sponsor-ribbon img{display:block;width:100%;height:auto}
 @media (max-width:26rem){.thanks-hero .thanks-hero__actions{display:grid;grid-auto-rows:1fr}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:2rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.6rem}}
-@media (min-width:48rem){.thanks-hero__thanks strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}}
+@media (min-width:48rem){.thanks-hero__sub strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}}
 @media (max-width:23rem){.thanks-hero__body{padding-inline:6px}.thanks-hero .thanks-hero__actions{display:grid;justify-items:stretch;grid-auto-rows:1fr;width:calc(100% + 12px);margin-inline:-6px}.thanks-hero .thanks-hero__cta:not(#_):not(#_){padding-inline:0 1.75rem!important}.thanks-hero .thanks-hero__actions .button .cta-icon{right:.3rem;inset-inline-end:.3rem!important}}
 </style>
