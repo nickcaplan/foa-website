@@ -65,9 +65,9 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 /* 12 Dec 2026 (Nick): the total is provisional; a small bracketed note sits right after the amount. */
 .thanks-hero__total{margin:-1.1rem -16px 2rem;padding:1.1rem min(2rem, 32px) 1.25rem;background:#e0bd78;color:#102d38;text-align:center}
 .thanks-hero__total-note{font-family:Georgia,serif;font-style:italic;font-size:.85rem;color:#102d38;white-space:nowrap}
-.thanks-hero__total-lead{font-family:var(--font-body);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.04em;color:#102d38}
+.thanks-hero__total-lead{display:block;margin-inline:calc(0px - min(2rem, 32px));font-family:var(--font-body);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.04em;color:#102d38}
 /* The vw cap keeps the whole amount inside the band at 200% text (12 Dec 2026). */
-.thanks-hero__total-figure{display:block;margin:.25rem 0 0}
+.thanks-hero__total-figure{display:block;margin:.25rem calc(0px - min(2rem, 32px)) 0}
 .thanks-hero__total strong{font-family:Georgia,serif;color:#102d38;font-size:min(clamp(2.75rem,9vw,4.25rem),15vw);line-height:1.05;font-weight:700;white-space:nowrap}
 @media (min-width:48rem){.thanks-hero__total{margin:-1.75rem -32px 2rem}}
 @media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}}
