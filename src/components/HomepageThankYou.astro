@@ -18,7 +18,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 <section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
   <div class="thanks-hero__body">
     <div class="thanks-hero__results">
-      <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Christmas Fayre total</span> <span class="thanks-hero__total-figure"><strong>£5,586</strong> <span class="thanks-hero__total-note">(provisional)</span></span></p>
+      <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Christmas Fayre total</span> <span class="thanks-hero__total-figure"><strong>£5,586<span class="thanks-hero__total-note">(provisional)</span></strong></span></p>
     </div>
     <h1 id="thanks-title">An afternoon <span class="thanks-hero__nowrap">to remember</span></h1>
     <p class="thanks-hero__sub">A massive thank you to <strong>Rachel and Sophie</strong> for organising a magical Christmas Fayre</p>
@@ -64,14 +64,17 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 /* 12 Dec 2026 (Nick): the band tops the card - no navy strip above it. */
 /* 12 Dec 2026 (Nick): the total is provisional; a small bracketed note sits right after the amount. */
 .thanks-hero__total{margin:-1.1rem -16px 2rem;padding:1.1rem min(2rem, 32px) 1.25rem;background:#e0bd78;color:#102d38;text-align:center}
-.thanks-hero__total-note{font-family:Georgia,serif;font-style:italic;font-size:.85rem;color:#102d38;white-space:nowrap}
+.thanks-hero__total-note{display:block;font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:.85rem;color:#102d38;white-space:nowrap}
+/* Nick, 12 Dec: the amount itself sits on the band centreline. Wide enough
+   screens hang the bracketed note off the amount's right edge, out of flow,
+   so it never shifts the amount; narrower screens stack it below. */
+@media (min-width:38rem){.thanks-hero__total strong{position:relative}.thanks-hero__total-note{position:absolute;left:calc(100% + .45em);bottom:0;display:inline}}
 .thanks-hero__total-lead{display:block;margin-inline:calc(0px - min(2rem, 32px));font-family:var(--font-body);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.04em;color:#102d38}
 /* The vw cap keeps the whole amount inside the band at 200% text (12 Dec 2026). */
 .thanks-hero__total-figure{display:block;margin:.25rem calc(0px - min(2rem, 32px)) 0}
 .thanks-hero__total strong{font-family:Georgia,serif;color:#102d38;font-size:min(clamp(2.75rem,9vw,4.25rem),15vw);line-height:1.05;font-weight:700;white-space:nowrap}
 @media (min-width:48rem){.thanks-hero__total{margin:-1.75rem -32px 2rem}}
-@media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}.thanks-hero__total-note{display:block}}
-/* Below 23rem the bracketed note drops under the amount so both keep a real inset at enlarged text. */
+@media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}}
 .thanks-hero__actions{display:inline-grid;justify-items:stretch;gap:.6rem 0;width:max-content;max-width:100%;min-width:min(260px,100%);margin:.9rem auto 0}.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
 .thanks-hero a:focus-visible{outline:3px solid #fff3d5!important;outline-offset:3px}
 .thanks-hero__newsletter{margin:1.25rem 0 0}
