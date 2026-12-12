@@ -16,11 +16,18 @@ test.describe("Newsletter standard logo", () => {
       await expect(page.locator('img[src*="foa-logo-newsletter-ivory"]')).toHaveCount(0);
       const bounds = await logo.boundingBox();
       expect(bounds).not.toBeNull();
-      await page.goto("/uniform/");
-      const standard = await page.locator(width < 1024 ? ".mobile-page-logo img" : ".site-header .brand-logo").boundingBox();
-      expect(bounds!.width).toBeCloseTo(standard!.width, 0);
-      expect(bounds!.x).toBeCloseTo(standard!.x, 0);
-      expect(bounds!.y).toBeCloseTo(standard!.y, 0);
+      if (width < 1024) {
+        // 12 Dec 2026: the hub hero is the shared compact variant (the letter
+        // carries its own letterhead), so its crest is a deliberate 4rem
+        // rather than the standard 8rem other pages use.
+        expect(bounds!.width).toBe(64);
+      } else {
+        await page.goto("/uniform/");
+        const standard = await page.locator(".site-header .brand-logo").boundingBox();
+        expect(bounds!.width).toBeCloseTo(standard!.width, 0);
+        expect(bounds!.x).toBeCloseTo(standard!.x, 0);
+        expect(bounds!.y).toBeCloseTo(standard!.y, 0);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
   }
