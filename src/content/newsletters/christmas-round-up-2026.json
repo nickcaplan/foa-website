@@ -32,7 +32,7 @@
         { "label": "Pre-loved uniform", "amount": 435 }
       ],
       "closing": [
-        "The Christmas Fayre total is provisional, so the term total may change.",
+        "*The Christmas Fayre total is provisional, so the term total may change.*",
         "See the full picture on our [Fundraising page](https://www.thefriendsofashley.org/fundraising/)."
       ]
     },
