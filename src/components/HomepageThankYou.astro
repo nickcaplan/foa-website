@@ -21,7 +21,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
       <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Together we raised</span> <strong>£5,586</strong></p>
     </div>
     <h1 id="thanks-title">A magical <span class="thanks-hero__nowrap">afternoon</span></h1>
-    <p class="thanks-hero__sub">at the Ashley Christmas Fayre — a massive thank you to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
+    <p class="thanks-hero__sub">at the Ashley Christmas Fayre. A massive thank you to <strong>Rachel and Sophie</strong> for organising the Fayre!</p>
     <div class="thanks-hero__newsletter">
       <div class="newsletter-sheet thanks-hero__newsletter-sheet">
         <div class="newsletter-letterhead"><span>The Friends of Ashley</span><time class="newsletter-letterhead-date" datetime={latest.data.published.toISOString()}>{formatNewsletterDate(latest.data.published)}</time></div>
@@ -57,7 +57,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
    Profit sheet, 9 Dec 2026): net £5,585.89 shown rounded as £5,586. Takings per
    line are gross; per-stall costs and the full breakdown stay off the public
    page. Guest count is the dashboard's door estimate (~357 paid entries). */
-.thanks-hero__results{margin:1rem auto 0}
+.thanks-hero__results{margin:0 auto}
 /* 10 Dec 2026 (Nick + design agent): the total becomes a full-bleed gold band.
    Negative inline margins match the body padding (16px; 6px below 23rem) so
    the band reaches the section edges. */
