@@ -24,8 +24,8 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
  // Fayre 2026 results (Nick, 9 Dec 2026): net total only, no breakdown or guest count; costs stay private.
  await expect(hero.locator('.thanks-hero__total')).toContainText('Together we raised £5,586');
- // Nick, 12 Dec 2026: the figure is provisional and may rise; the band says so.
- await expect(hero.locator('.thanks-hero__total-note')).toHaveText('Provisional total, may go up');
+ // Nick, 12 Dec 2026: the figure is provisional; the band says so.
+ await expect(hero.locator('.thanks-hero__total-note')).toHaveText('Provisional total');
  // The whole amount, its lead and the provisional note stay visibly inside the gold band, including 200% text.
  const totalGeom=await hero.locator('.thanks-hero__total').evaluate(el=>{const b=el.getBoundingClientRect();const strong=el.querySelector('strong')!.getBoundingClientRect();const lead=el.querySelector('.thanks-hero__total-lead')!.getBoundingClientRect();const note=el.querySelector('.thanks-hero__total-note')!.getBoundingClientRect();return{left:Math.min(strong.left,lead.left,note.left)-b.left,right:b.right-Math.max(strong.right,lead.right,note.right)}});
  expect(totalGeom.left,'label, amount and note inside the band').toBeGreaterThanOrEqual(-1);
