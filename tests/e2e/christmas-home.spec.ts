@@ -10,22 +10,24 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(hero.getByText('at the Ashley Christmas Fayre')).toBeVisible();
  await expect(hero.getByText('Rachel and Sophie')).toBeVisible();
  await expect(page.locator('.sponsor-ribbon img')).toHaveAttribute('alt','Martin Flashman and Co');
- const photos=hero.locator('.thanks-hero__photos img');
- await expect(photos).toHaveCount(6);
- const photoLis=hero.locator('.thanks-hero__photos li');
- if(width<768){
-  // Nick, 6 Dec 2026: two photo rows on mobile - the 5th and 6th photos hide.
-  await expect(photoLis.nth(4)).toBeHidden();
-  await expect(photoLis.nth(5)).toBeHidden();
- }else{
-  // Nick, 6 Dec 2026: even rows on desktop - three columns, two rows of three.
-  await expect(photoLis.nth(4)).toBeVisible();
-  await expect(photoLis.nth(5)).toBeVisible();
- }
- for(const img of await photos.all()){if(await img.isVisible()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}}
+ // Nick, 12 Dec 2026: a compact newsletter preview styled like the issue page
+ // replaces the photo grid; the Fayre photos stay on the Christmas Round-up issue.
+ await expect(hero.locator('.thanks-hero__photos')).toHaveCount(0);
+ const teaser=hero.locator('.thanks-hero__newsletter');
+ await expect(teaser.locator('.newsletter-letterhead')).toContainText('The Friends of Ashley');
+ await expect(teaser.locator('.newsletter-letterhead-date')).toContainText('Friday 11th December');
+ await expect(teaser.getByRole('heading',{name:'Christmas Round‑up', exact:true})).toBeVisible();
+ await expect(teaser.getByText(/Christmas round-up: a thank you for a wonderful Fayre/)).toBeVisible();
+ const teaserCta=teaser.getByRole('link',{name:'Read in full: Christmas Round‑up'});
+ await expect(teaserCta).toBeVisible();
+ await expect(teaserCta).toHaveAttribute('href','/newsletter/christmas-round-up-2026/');
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
  // Fayre 2026 results (Nick, 9 Dec 2026): net total only, no breakdown or guest count; costs stay private.
  await expect(hero.locator('.thanks-hero__total')).toContainText('Together we raised £5,586');
+ // The whole amount stays visibly inside the gold band, including 200% text.
+ const totalGeom=await hero.locator('.thanks-hero__total').evaluate(el=>{const b=el.getBoundingClientRect();const strong=el.querySelector('strong')!.getBoundingClientRect();const lead=el.querySelector('.thanks-hero__total-lead')!.getBoundingClientRect();return{left:Math.min(strong.left,lead.left)-b.left,right:b.right-Math.max(strong.right,lead.right)}});
+ expect(totalGeom.left,'label and amount inside the band').toBeGreaterThanOrEqual(-1);
+ expect(totalGeom.right,'label and amount inside the band').toBeGreaterThanOrEqual(-1);
  // Every visible hero element stays inside the hero frame and nothing widens the page.
  // Hidden photos (5th and 6th below 768px) measure zero rects and are skipped.
  const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].filter(k=>k.getClientRects().length>0).every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});
@@ -39,4 +41,15 @@ for(const width of [320,390,768])for(const large of [false,true])test(`homepage 
  await page.setViewportSize({width,height:1000});await page.goto('/');if(large)await page.evaluate(()=>document.documentElement.style.fontSize='200%');
  const identity=page.locator('.homepage-mobile-identity');await expect(identity).toBeVisible();
  const clear=await identity.evaluate(el=>{const p=el.querySelector('p')!.getBoundingClientRect(),m=document.querySelector('.menu-toggle')!.getBoundingClientRect();return p.right<=m.left||p.top>=m.bottom});expect(clear).toBe(true);
+});
+
+test("homepage newsletter preview keeps the paper palette in Night", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { localStorage.setItem("foa-theme", "night"); localStorage.setItem("foa-cookie-preferences", "essential"); });
+  await page.goto("/");
+  const teaser = page.locator(".thanks-hero__newsletter");
+  await expect(teaser.locator(".newsletter-sheet")).toHaveCSS("background-color", "rgb(231, 222, 204)");
+  await expect(teaser.locator(".thanks-hero__newsletter-title")).toHaveCSS("color", "rgb(20, 83, 45)");
+  await expect(teaser.locator(".thanks-hero__newsletter-excerpt")).toHaveCSS("color", "rgb(79, 99, 88)");
+  await expect(teaser.locator(".newsletter-letterhead")).toHaveCSS("color", "rgb(20, 83, 45)");
 });
