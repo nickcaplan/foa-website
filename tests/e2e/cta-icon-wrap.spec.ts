@@ -179,7 +179,9 @@ for(const width of [390,1440]) test(`grouped arrow columns at ${width}`,async({p
  await page.setViewportSize({width,height:1000});
  const aligned=async(selector:string)=>{const xs=await page.locator(selector).evaluateAll(es=>es.map(e=>e.getBoundingClientRect().right));expect(xs.length).toBeGreaterThan(1);expect(Math.max(...xs)-Math.min(...xs)).toBeLessThan(1)};
  await page.goto('/');
- const rows=await page.locator('.quick-row').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('.cta-icon')!.getBoundingClientRect();return{right:r.right,inset:r.right-i.right}}));expect(rows).toHaveLength(1);
+ // 12 Dec 2026: the homepage quick-row is gone; the newsletter preview CTA is
+ // the homepage's single arrow link and its icon stays inside the button.
+ const rows=await page.locator('.thanks-hero__newsletter-cta').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('.cta-icon')!.getBoundingClientRect();return{right:r.right,inset:r.right-i.right}}));expect(rows).toHaveLength(1);expect(rows[0].inset).toBeGreaterThan(0);
  if(width===390){await page.getByRole('button',{name:'Open menu'}).click();await aligned('.mobile-menu-arrow');}
 });
 

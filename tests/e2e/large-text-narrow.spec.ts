@@ -91,15 +91,18 @@ for (const theme of ["day", "night"] as const) {
       }
     });
 
-    test("homepage photo grid keeps two rows on phones", async ({ page }) => {
+    test("homepage newsletter preview stays contained at enlarged text", async ({ page }) => {
       await page.goto("/");
       await useLargeText(page);
-      // Nick, 6 Dec 2026: at most two photo rows on the mobile homepage - the
-      // 5th and 6th photos hide below 768px, leaving two polaroid rows.
-      const lis = page.locator(".thanks-hero__photos li");
-      await expect(lis).toHaveCount(6);
-      await expect(lis.nth(4)).toBeHidden();
-      await expect(lis.nth(5)).toBeHidden();
+      // Nick, 12 Dec 2026: the compact newsletter preview replaced the photo
+      // grid; it must stay on screen and readable at 200% text on 320px.
+      const teaser = page.locator(".thanks-hero__newsletter");
+      await expect(teaser).toBeVisible();
+      await expect(teaser.getByRole("link", { name: /Read in full/ })).toBeVisible();
+      const box = await teaser.boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
 
     test("footer links stay on screen and the columns stack when they cannot sit side by side", async ({ page }) => {

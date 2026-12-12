@@ -10,19 +10,17 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(hero.getByText('at the Ashley Christmas Fayre')).toBeVisible();
  await expect(hero.getByText('Rachel and Sophie')).toBeVisible();
  await expect(page.locator('.sponsor-ribbon img')).toHaveAttribute('alt','Martin Flashman and Co');
- const photos=hero.locator('.thanks-hero__photos img');
- await expect(photos).toHaveCount(6);
- const photoLis=hero.locator('.thanks-hero__photos li');
- if(width<768){
-  // Nick, 6 Dec 2026: two photo rows on mobile - the 5th and 6th photos hide.
-  await expect(photoLis.nth(4)).toBeHidden();
-  await expect(photoLis.nth(5)).toBeHidden();
- }else{
-  // Nick, 6 Dec 2026: even rows on desktop - three columns, two rows of three.
-  await expect(photoLis.nth(4)).toBeVisible();
-  await expect(photoLis.nth(5)).toBeVisible();
- }
- for(const img of await photos.all()){if(await img.isVisible()){await img.scrollIntoViewIfNeeded();await expect(img).toHaveJSProperty('complete',true);expect(await img.evaluate((i:HTMLImageElement)=>i.naturalWidth)).toBeGreaterThan(0);}}
+ // Nick, 12 Dec 2026: a compact newsletter preview styled like the issue page
+ // replaces the photo grid; the Fayre photos stay on the Christmas Round-up issue.
+ await expect(hero.locator('.thanks-hero__photos')).toHaveCount(0);
+ const teaser=hero.locator('.thanks-hero__newsletter');
+ await expect(teaser.locator('.newsletter-letterhead')).toContainText('The Friends of Ashley');
+ await expect(teaser.locator('.newsletter-letterhead-date')).toContainText('Friday 11th December');
+ await expect(teaser.getByRole('heading',{name:'Christmas Round‑up', exact:true})).toBeVisible();
+ await expect(teaser.getByText(/Christmas round-up: a thank you for a wonderful Fayre/)).toBeVisible();
+ const teaserCta=teaser.getByRole('link',{name:'Read in full: Christmas Round‑up'});
+ await expect(teaserCta).toBeVisible();
+ await expect(teaserCta).toHaveAttribute('href','/newsletter/christmas-round-up-2026/');
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
  // Fayre 2026 results (Nick, 9 Dec 2026): net total only, no breakdown or guest count; costs stay private.
  await expect(hero.locator('.thanks-hero__total')).toContainText('Together we raised £5,586');
