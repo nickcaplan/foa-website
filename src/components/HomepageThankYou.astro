@@ -35,7 +35,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
       </div>
     </div>
     <div class="thanks-hero__sponsors">
-      <p class="thanks-hero__sponsors-heading">With thanks to our supporters</p>
+      <p class="thanks-hero__sponsors-heading">With thanks to our Fayre supporters</p>
       <div class="thanks-hero__footer"><span class="sponsor-ribbon"><img src={withBase("/sponsors/martin-flashman.png")} alt="Martin Flashman and Co" width="1280" height="96" loading="lazy" decoding="async" /></span></div>
       <ul class="thanks-hero__sponsor-strip">
         {heroSupporters.map((supporter) => (
@@ -87,7 +87,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 .thanks-hero__newsletter-cta{max-width:100%}
 /* The preview CTA follows the one button standard: no hover lift, and the
    arrow glues to the label instead of the hero's right-pinned variant. */
-.thanks-hero .thanks-hero__newsletter-cta:hover{transform:none}
+.thanks-hero .thanks-hero__newsletter-cta:hover{transform:none}.thanks-hero .thanks-hero__cta:hover{transform:none}
 .thanks-hero .thanks-hero__newsletter-cta .cta-icon{position:static;inset:auto}
 .thanks-hero__sponsors{margin:1rem auto 0;max-width:42rem}
 .thanks-hero__sponsors-heading{margin:0 0 .7rem;font-family:Georgia,serif;font-size:1.05rem;color:#e0bd78}
