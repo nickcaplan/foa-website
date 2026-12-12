@@ -34,9 +34,13 @@ for (const width of [320, 390, 768, 1023]) {
         expect(logoBox.x + logoBox.width, route).toBeLessThan(before!.x);
         await expect(logo.locator("p, strong, span")).toHaveCount(0);
         const heading = (await page.locator(".mobile-page-heading-copy:visible").boundingBox())!;
-        expect(logoBox.width, `${route}: approved 128px logo size`).toBe(128);
+        // 12 Dec 2026: the newsletter hub hero is the shared compact variant,
+        // with a deliberate 4rem crest and 16px panel padding; every other
+        // page keeps the approved 128px crest and 40px top anchor.
+        const compactHero = route === "/newsletter/";
+        expect(logoBox.width, `${route}: approved ${compactHero ? 64 : 128}px logo size`).toBe(compactHero ? 64 : 128);
         expect(logoBox.x, `${route}: consistent left anchor`).toBe(32);
-        expect(logoBox.y, `${route}: consistent top anchor`).toBe(40);
+        expect(logoBox.y, `${route}: consistent top anchor`).toBe(compactHero ? 32 : 40);
         if(route.includes("fireworks"))expect(heading.y, `${route}: heading stacks below the crest`).toBeGreaterThanOrEqual(logoBox.y+logoBox.height);
         else expect(heading.x, `${route}: the heading sits beside the logo`).toBeGreaterThanOrEqual(logoBox.x + logoBox.width);
       }
