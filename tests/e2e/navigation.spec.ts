@@ -122,17 +122,13 @@ test.describe("mobile navigation", () => {
       const layout = await panel.evaluate((element) => ({
         overflow: element.scrollWidth - element.clientWidth,
         targets: [...element.querySelectorAll("nav a, button")].map((target) => target.getBoundingClientRect().height),
-        logoTopGap: getComputedStyle(element.querySelector(".mobile-menu-logo")!).marginTop,
       }));
       expect(layout.overflow).toBeLessThanOrEqual(0);
       for (const height of layout.targets) expect(height).toBeGreaterThanOrEqual(44);
-      expect(layout.logoTopGap).toBe(width >= 416 ? "8px" : "44px");
-      if (width >= 416) {
-        const logo = await panel.locator(".mobile-menu-logo").boundingBox();
-        const controls = await panel.locator(".mobile-menu-controls").boundingBox();
-        expect(logo!.y).toBeLessThan(controls!.y + controls!.height);
-        expect(logo!.x + logo!.width).toBeLessThanOrEqual(controls!.x);
-      }
+      const logo = await panel.locator(".mobile-menu-logo").boundingBox();
+      const controls = await panel.locator(".mobile-menu-controls").boundingBox();
+      expect(logo!.width).toBe(width <= 360 ? 80 : 84);
+      expect(Math.max(controls!.x - logo!.x - logo!.width, logo!.y - controls!.y - controls!.height)).toBeGreaterThanOrEqual(4);
     });
   }
 
@@ -154,6 +150,26 @@ test.describe("mobile navigation", () => {
     await expect(donate).toHaveAttribute("href", "https://www.justgiving.com/charity/Friends-of-Ashley");
     expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
   });
+
+  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 30], [390, 844, 100, 84, 30], [375, 667, 140, 84, null], [320, 568, 200, 112, 104]] as const) {
+    test(`drawer badge stays centred and clear of controls at ${width}px / ${scale}%`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/newsletter/");
+      await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
+      const trigger = page.getByRole("button", { name: "Open menu" });
+      await trigger.click();
+      const panel = page.locator(".mobile-menu-panel");
+      const logo = panel.locator(".mobile-menu-logo");
+      await expect(logo).toHaveCSS("width", `${size}px`);
+      const [a, c, p] = await Promise.all([logo.boundingBox(), panel.locator(".mobile-menu-controls").boundingBox(), panel.boundingBox()]);
+      expect(a!.x + a!.width / 2).toBeCloseTo(p!.x + p!.width / 2, 1);
+      expect(Math.max(c!.x - a!.x - a!.width, a!.y - c!.y - c!.height)).toBeGreaterThanOrEqual(3.9);
+      if (top !== null) expect(a!.y).toBeCloseTo(top, 0);
+      await expect(panel.locator(".mobile-menu-home")).toHaveAttribute("href", "/");
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+    });
+  }
 
   test("opens with accessible state and closes by button, Escape and backdrop", async ({ page }) => {
     await page.goto("/");
@@ -203,8 +219,8 @@ test.describe("mobile navigation", () => {
       return { mainSize: main.fontSize, mainFont: main.fontFamily };
     });
     expect(typography.mainSize).toBe("22px");
-    // 10 Dec 2026: logo compacted to 56px so the longer menu fits 667px.
-    await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "56px");
+    // 11 Dec 2026: larger badge approved in the separate drawer-header design.
+    await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "84px");
 
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Uniform" }).click();
     await expect(page).toHaveURL(/\/uniform\/$/);

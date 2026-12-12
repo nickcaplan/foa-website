@@ -410,11 +410,13 @@ a {
 }
 
 .mobile-menu-head {
+  --badge: max(84px, 3.5rem);
+  --badge-start: calc(var(--menu-touch-target) + 4px);
   position: relative;
   display: grid;
   justify-items: center;
-  row-gap: 0.25rem;
-  padding-bottom: 0.15rem;
+  row-gap: 4px;
+  padding-bottom: 5px;
   border-bottom: 1px solid var(--line);
   text-align: center;
   flex-shrink: 0;
@@ -443,19 +445,20 @@ a {
 }
 
 .mobile-menu-logo {
-  /* 10 Dec 2026: 56px so the longer menu (8 items + Donate) fits 667px. */
-  width: 3.5rem;
-  height: 3.5rem;
+  width: var(--badge);
+  height: var(--badge);
   border-radius: 50%;
-  object-fit: cover;
-  margin-top: var(--menu-touch-target);
+  object-fit: contain;
+  margin-top: var(--badge-start);
 }
 
-/* Leave room for both controls and the scaled festive artwork on narrow phones. */
-@media (min-width: 26rem) {
-  .mobile-menu-logo {
-    margin-top: 0.5rem;
-  }
+@container mobile-drawer (max-width: 278px) {
+  .mobile-menu-head { --badge: max(80px, 3.5rem); }
+}
+
+/* Use the space beside the controls only when the badge clears them. */
+@container mobile-drawer (min-width: 284px) and (min-width: 17.75rem) {
+  .mobile-menu-head { --badge-start: 24px; }
 }
 
 .mobile-menu-name {
