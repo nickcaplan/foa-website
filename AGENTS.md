@@ -38,6 +38,7 @@ The full decision list is in the brief.
 - Do not invent event, accessibility, ticketing, uniform, committee or legal facts. Label unknown or provisional information clearly; the provisional list is in `docs/ACTIONS.md`.
 - Committee presentation uses names and roles (plus approved portraits) only.
 - Do not publish children's names or other unnecessary child-related personal information. Class names may be included alongside adult organisers when supplied and approved by the project owner.
+- Published photos must not show identifiable faces: people from behind or partially visible is fine (confirmed 5 December 2026).
 - Do not add personal contact details; use the shared FOA contact route.
 - Safety-critical and transactional translations require human review.
 - A final pre-publication check is still required for committee names, roles and portrait consent.
@@ -204,7 +205,7 @@ Review this checklist weekly and after a missed regression, a significant archit
 ### The Friends of Ashley focus
 
 - Follow the content and safety rules, confirmed design direction and canonical brief linked above. Verify event facts and dates, class-rep messages and cross-page consistency when affected; do not invent missing facts.
-- Check narrow columns as well as whole-page width with normal and enlarged text, including 200% text and both Day/Night modes. Verify the actual new content is exercised by tests, not just an older card with shorter copy.
+- Check narrow columns as well as whole-page width with normal and enlarged text, including 200% text and both Day/Night modes. Verify the actual new content is exercised by tests, not just an older card with shorter copy. Specs that measure date-expiring UI (data-expires-on and similar) must pin the clock (`page.clock.setFixedTime`) or scope assertions to `:visible`: an element that hides at midnight turns a green suite red with no code change (seen 6 December 2026).
 - Inspect paired/stacked CTA widths, shared column edges, centred labels and right-edge icon lanes across all affected controls. Inline prose-link icons remain beside the final word. Check `tests/e2e/cta-icon-wrap.spec.ts`, `tests/e2e/cta-slot-centre.spec.ts` and `tests/e2e/volunteering-enlarged.spec.ts` where relevant, plus the current regression tests for the changed component. Never weaken assertions just to fit a regression.
 - Use `npm run verify` for the full gate and inspect the exact-head CI shards. Keep the existing cold-cache and warm-cache verification rule for workflow changes.
 
