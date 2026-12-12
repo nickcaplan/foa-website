@@ -23,7 +23,7 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(teaserCta).toHaveAttribute('href','/newsletter/christmas-round-up-2026/');
  await expect(hero.getByRole('link',{name:'Volunteer'})).toHaveCount(0);
  // Fayre 2026 results (Nick, 9 Dec 2026): net total only, no breakdown or guest count; costs stay private.
- await expect(hero.locator('.thanks-hero__total')).toContainText('Together we raised at the Christmas Fayre £5,586');
+ await expect(hero.locator('.thanks-hero__total')).toContainText('Christmas Fayre total £5,586');
  // Nick, 12 Dec 2026: the figure is provisional; the band says so.
  await expect(hero.locator('.thanks-hero__total-note')).toHaveText('(provisional)');
  // The whole amount, its lead and the provisional note stay visibly inside the gold band, including 200% text.
