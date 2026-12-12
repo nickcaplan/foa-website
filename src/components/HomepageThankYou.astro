@@ -62,7 +62,7 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
    Negative inline margins match the body padding (16px; 6px below 23rem) so
    the band reaches the section edges. */
 /* 12 Dec 2026 (Nick): the band tops the card - no navy strip above it. */
-.thanks-hero__total{margin:-1.1rem -16px 2rem;padding:1.1rem 2rem 1.25rem;background:#e0bd78;color:#102d38;text-align:center}
+.thanks-hero__total{margin:-1.1rem -16px 2rem;padding:1.1rem min(2rem, 32px) 1.25rem;background:#e0bd78;color:#102d38;text-align:center}
 .thanks-hero__total-lead{font-family:var(--font-body);font-weight:600;font-size:1.1rem;text-transform:uppercase;letter-spacing:.04em;color:#102d38}
 /* The vw cap keeps the whole amount inside the band at 200% text (12 Dec 2026). */
 .thanks-hero__total strong{display:block;margin:.25rem 0 0;font-family:Georgia,serif;color:#102d38;font-size:min(clamp(2.75rem,9vw,4.25rem),15vw);line-height:1.05;font-weight:700;white-space:nowrap}

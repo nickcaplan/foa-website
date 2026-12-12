@@ -25,9 +25,9 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  // Fayre 2026 results (Nick, 9 Dec 2026): net total only, no breakdown or guest count; costs stay private.
  await expect(hero.locator('.thanks-hero__total')).toContainText('Together we raised £5,586');
  // The whole amount stays visibly inside the gold band, including 200% text.
- const totalGeom=await hero.locator('.thanks-hero__total').evaluate(el=>{const b=el.getBoundingClientRect();const strong=el.querySelector('strong')!.getBoundingClientRect();return{left:strong.left-b.left,right:b.right-strong.right}});
- expect(totalGeom.left,'amount inside the band').toBeGreaterThanOrEqual(-1);
- expect(totalGeom.right,'amount inside the band').toBeGreaterThanOrEqual(-1);
+ const totalGeom=await hero.locator('.thanks-hero__total').evaluate(el=>{const b=el.getBoundingClientRect();const strong=el.querySelector('strong')!.getBoundingClientRect();const lead=el.querySelector('.thanks-hero__total-lead')!.getBoundingClientRect();return{left:Math.min(strong.left,lead.left)-b.left,right:b.right-Math.max(strong.right,lead.right)}});
+ expect(totalGeom.left,'label and amount inside the band').toBeGreaterThanOrEqual(-1);
+ expect(totalGeom.right,'label and amount inside the band').toBeGreaterThanOrEqual(-1);
  // Every visible hero element stays inside the hero frame and nothing widens the page.
  // Hidden photos (5th and 6th below 768px) measure zero rects and are skipped.
  const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].filter(k=>k.getClientRects().length>0).every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});
