@@ -30,7 +30,7 @@ for (const width of [320, 1440]) {
     await expect(page.getByRole("navigation", { name: "Newsletter issues" })).toHaveCount(0);
     await Promise.all([
       page.waitForURL(/\/newsletter\/$/, { waitUntil: "domcontentloaded" }),
-      page.locator(".view-hero").getByRole("link", { name: "Back to all newsletters", exact: true }).click({ noWaitAfter: true }),
+      page.locator(".view-hero").getByRole("link", { name: "All Newsletters", exact: true }).click({ noWaitAfter: true }),
     ]);
     await expect(page.getByRole("heading", { level: 1, name: "Christmas Round‑up" })).toBeVisible();
   });
@@ -39,7 +39,7 @@ for (const width of [320, 1440]) {
 for (const { width, size, issue, position, theme } of [
   { width: 320, size: 200, issue: "november-2026", position: "bottom", theme: "night" },
   { width: 390, size: 200, issue: "november-2026", position: "top", theme: "day" },
-  { width: 1440, size: 100, issue: "christmas-round-up-2026", position: "top", theme: "night" },
+  { width: 1440, size: 100, issue: "november-2026", position: "top", theme: "night" },
 ] as const) {
   test(`the ${position} newsletter return works by keyboard at ${width}px / ${size}%`, async ({ page, baseURL }) => {
     const origin = new URL(baseURL!).origin;
@@ -52,7 +52,7 @@ for (const { width, size, issue, position, theme } of [
     await page.goto(`/newsletter/${issue}/`, { waitUntil: "domcontentloaded" });
     if (size !== 100) await page.addStyleTag({ content: `html { font-size: ${size}% !important; }` });
     const main = page.getByRole("main");
-    const links = main.getByRole("link", { name: "Back to all newsletters", exact: true });
+    const links = main.getByRole("link", { name: "All Newsletters", exact: true });
     await expect(links).toHaveCount(2);
     const target = main.locator(`[data-newsletter-back="${position}"]`).getByRole("link");
     await expect(target).toHaveAttribute("href", "/newsletter/");
@@ -98,6 +98,7 @@ test("the latest permanent page keeps the full issue when JavaScript is off", as
     await expect(page.getByRole("heading", { level: 1, name: "Christmas Round‑up" })).toBeVisible();
     await expect(page.getByRole("img", { name: "Martin Flashman and Co" })).toBeVisible();
     await expect(page.locator(".newsletter-issue .newsletter-summary-section")).toHaveCount(11);
+    await expect(page.locator("[data-newsletter-back]")).toHaveCount(0);
     const issueLogo = await page.locator(".mobile-page-logo img").boundingBox();
     await page.goto(`${baseURL}/uniform/`, { waitUntil: "domcontentloaded" });
     const standardLogo = await page.locator(".mobile-page-logo img").boundingBox();
