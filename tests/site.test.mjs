@@ -291,7 +291,7 @@ test("the homepage thanks the community after the Fayre without reviving the old
   // preview styled like the issue page replaces the photo grid; the Fayre
   // photos stay on the Christmas Round-up issue.
   assert.ok(!hero.includes("thanks-hero__photos"), "the photo grid left the homepage");
-  assert.ok(hero.indexOf("Together we raised") < hero.indexOf("A magical"), "the total leads the section");
+  assert.ok(hero.indexOf("Christmas Fayre total") < hero.indexOf("A magical"), "the total leads the section");
   assert.ok(hero.indexOf("A magical") < hero.indexOf("Rachel and Sophie"), "the thank-you follows the headline");
   assert.ok(hero.indexOf("Rachel and Sophie") < hero.indexOf("newsletter-letterhead"), "the preview follows the thank-you");
   assert.match(hero, /class="newsletter-letterhead">/);
