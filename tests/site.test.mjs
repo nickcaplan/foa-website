@@ -269,7 +269,7 @@ test("the drawer shows Instagram and Donate only, without removing footer links"
 test("the homepage thanks the community after the Fayre without reviving the old introduction", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
   assert.match(homepage, /<section class="thanks-hero"[^>]*data-homepage-thanks/);
-  assert.match(homepage, /<h1[^>]*>A magical <span class="thanks-hero__nowrap">afternoon<\/span><\/h1>/);
+  assert.match(homepage, /<h1[^>]*>An afternoon <span class="thanks-hero__nowrap">to remember<\/span><\/h1>/);
   assert.match(homepage, /Rachel and Sophie/);
   assert.doesNotMatch(homepage, /christmas-fayre-volunteering|class="narnia-landscape"|data-homepage-christmas/);
   assert.doesNotMatch(homepage, /events\/christmas-fayre-2026/);
@@ -277,7 +277,7 @@ test("the homepage thanks the community after the Fayre without reviving the old
   const homeMarkup = homepage.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, "");
   assert.doesNotMatch(homeMarkup, /data-homepage-fireworks|data-show-before|data-show-from|ticketsource\.co\.uk|fireworks-volunteering/);
   assert.equal((homepage.match(/<h1\b/g) || []).length, 1, "one heading");
-  const hero = homepage.match(/<section class="thanks-hero"([\s\S]*?)<div class="quick-list/)?.[1];
+  const hero = homepage.match(/<section class="thanks-hero"([\s\S]*?)<section class="fundraising-update"/)?.[1];
   assert.ok(hero);
   assert.match(hero, /alt="Martin Flashman and Co"/);
   // Nick, 6 Dec 2026 (22:24): the homepage hero shows seven supporters; the
@@ -287,19 +287,18 @@ test("the homepage thanks the community after the Fayre without reviving the old
     assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
   }
   assert.ok(!hero.includes("giardina-monogram"), "the thanks hero omits the Giardina monogram");
-  const polaroids = hero.match(/<ul class="thanks-hero__photos"[\s\S]*?<\/ul>/)?.[0] ?? "";
-  const photos = [...polaroids.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
-  // Six approved photos, no repeats (Nick, 6 Dec 2026): one even desktop grid
-  // of three columns and two rows; the last two hide on phones.
-  assert.equal(photos.length, 6);
-  const srcs = new Set();
-  for (const tag of photos) {
-    assert.match(tag, /\swidth="720"/);
-    assert.match(tag, /\salt="[^"]{20,}"/, "each photo has descriptive alt text");
-    const src = tag.match(/\ssrc="([^"]+)"/)?.[1];
-    assert.ok(src && !srcs.has(src), `no photo repeats on the homepage (${src})`);
-    srcs.add(src);
-  }
+  // Nick, 12 Dec 2026: the verified total leads, then a compact newsletter
+  // preview styled like the issue page replaces the photo grid; the Fayre
+  // photos stay on the Christmas Round-up issue.
+  assert.ok(!hero.includes("thanks-hero__photos"), "the photo grid left the homepage");
+  assert.ok(hero.indexOf("Christmas Fayre total") < hero.indexOf("An afternoon"), "the total leads the section");
+  assert.ok(hero.indexOf("An afternoon") < hero.indexOf("Rachel and Sophie"), "the thank-you follows the headline");
+  assert.ok(hero.indexOf("Rachel and Sophie") < hero.indexOf("newsletter-letterhead"), "the preview follows the thank-you");
+  assert.match(hero, /class="newsletter-letterhead">/);
+  assert.match(hero, /Friday 11th December/);
+  assert.match(hero, /Christmas round-up: a thank you for a wonderful Fayre/);
+  assert.match(hero, /href="[^"]*\/newsletter\/christmas-round-up-2026\/"/);
+  assert.match(hero, /aria-label="Read in full: Christmas Round.up Newsletter|aria-label="Read in full: Christmas Round.up"/);
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });
 

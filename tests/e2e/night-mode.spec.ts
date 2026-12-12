@@ -272,7 +272,10 @@ test("Christmas artwork keeps its own colours in both modes", async ({ page }) =
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   const snapshot = () => page.evaluate(() => {
     const roots = document.querySelectorAll(".narnia-landscape, .thanks-hero, .xmas-frame");
-    return [...roots].flatMap((root) => [root, ...root.querySelectorAll("*")]).filter((element) => !element.closest(".visually-hidden")).map((element, index) => {
+    // The homepage newsletter preview reuses .newsletter-sheet, whose paper
+    // intentionally takes the aged --night-sheet tint at night (as on the
+    // newsletter pages); that zone is covered by the newsletter checks.
+    return [...roots].flatMap((root) => [root, ...root.querySelectorAll("*")]).filter((element) => !element.closest(".visually-hidden") && !element.closest(".thanks-hero .newsletter-sheet")).map((element, index) => {
       const style = getComputedStyle(element);
       const ownText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
       return [index, element.tagName, element.className, ownText ? style.color : "", style.backgroundColor, style.backgroundImage, style.borderTopWidth === "0px" ? "" : style.borderColor, style.boxShadow].join("|");

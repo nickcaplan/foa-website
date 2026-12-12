@@ -5,11 +5,7 @@ import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
 import EventVisibilityInit from "../components/EventVisibilityInit.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FundraisingSummary from "../components/FundraisingSummary.astro";
-import { withBase } from "../lib/urls";
 const christmasPreview = Astro.props.christmasPreview === true;
-const latestNewsletter = (await getCollection("newsletters"))
-  .filter(({ data }) => data.published)
-  .sort((a, b) => b.data.published!.getTime() - a.data.published!.getTime())[0]?.data;
 const appeal = (await getCollection("fundraising")).find(({ id }) => id === "current-appeal")?.data;
 if (!appeal) throw new Error("Homepage fundraising content is missing");
 ---
@@ -19,9 +15,6 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
   <section class="hero">
     <div class="site-width hero-grid">
       <HomepageThankYou />
-     <div class="quick-list hero-links">
-     {latestNewsletter && <a class="quick-row" href={withBase("/newsletter/")}><span><h3 class="cta-label">Read the latest <span class="cta-tail">newsletter<span class="cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></h3><p>{latestNewsletter.title}</p></span></a>}
-     </div>
     </div>
   </section>
   <section class="fundraising-update" aria-labelledby="fundraising-update-title">
@@ -42,8 +35,6 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
   document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
   window.addEventListener("pageshow", update);
 </script>
-
-<style is:global>@media(min-width:64rem){.homepage .hero-links{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:2rem;max-width:none;width:100%;border-top:0}.homepage .hero-links .quick-row{border-top:1px solid var(--line)}}</style>
 
 <style is:global>
 @media(min-width:64rem) and (max-width:79.99rem){.homepage .menu-toggle{top:calc(1rem + (var(--introduction-logo-size) - var(--menu-toggle-size))/2)}}

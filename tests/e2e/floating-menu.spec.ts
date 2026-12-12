@@ -21,7 +21,7 @@ for (const width of [320, 390, 768, 1023]) {
       expect(before!.x + before!.width).toBeLessThanOrEqual(width);
       if(route === "/") {
         // Approved: these pages open with the homepage identity bar on mobile.
-        await expect(page.locator('.thanks-hero h1')).toHaveText('A magical afternoon');
+        await expect(page.locator('.thanks-hero h1')).toHaveText('An afternoon to remember');
         await expect(page.locator('.homepage-mobile-identity')).toBeVisible();
       } else if(route === "/404.html") {
         // Approved: the 404 page shows the large crying logo instead of the small heading logo.
