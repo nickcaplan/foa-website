@@ -18,6 +18,7 @@ test('every published newsletter has a complete standalone route and its existin
   // that issue's standalone page; archived issues keep their card hrefs.
   const hero = hub.match(/<section class="view-hero[^"]*"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert(hero, 'hub hero panel found');
+  assert(!hub.includes('class="newsletter-back" data-newsletter-back='), 'hub has no return controls');
   for (const { id, sections, published, latest } of issues) {
     const url = `${base}/newsletter/${id}/`;
     const html = await readFile(`dist/newsletter/${id}/index.html`, 'utf8');
@@ -34,10 +35,14 @@ test('every published newsletter has a complete standalone route and its existin
       assert(hub.includes(`href="${url}"`), id);
     }
     assert(html.includes(`<link rel="canonical" href="${site}${url}">`), id);
-    const returns = [...html.matchAll(/<div class="newsletter-back" data-newsletter-back="(top|bottom)"[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>[\s\S]*?<span[^>]*>Back to all newsletters<\/span>/g)];
-    assert.deepEqual(returns.map(match => [match[1], match[2]]), [['top', `${base}/newsletter/`], ['bottom', `${base}/newsletter/`]], id);
-    assert(returns[0].index > html.indexOf('</h1>') && returns[0].index < html.indexOf('<article class="newsletter-issue newsletter-sheet"'), id);
-    assert(returns[1].index > html.lastIndexOf('</article>') && returns[1].index < html.indexOf('<footer class="site-footer'), id);
+    if (latest) {
+      assert(!html.includes('class="newsletter-back" data-newsletter-back='), 'latest standalone issue has no return controls');
+    } else {
+      const returns = [...html.matchAll(/<div class="newsletter-back" data-newsletter-back="(top|bottom)"[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>[\s\S]*?<span[^>]*>All Newsletters<\/span>/g)];
+      assert.deepEqual(returns.map(match => [match[1], match[2]]), [['top', `${base}/newsletter/`], ['bottom', `${base}/newsletter/`]], id);
+      assert(returns[0].index > html.indexOf('</h1>') && returns[0].index < html.indexOf('<article class="newsletter-issue newsletter-sheet"'), id);
+      assert(returns[1].index > html.lastIndexOf('</article>') && returns[1].index < html.indexOf('<footer class="site-footer'), id);
+    }
     assert(manifest.includes(`<loc>${site}${url}</loc>`), id);
   }
   // The hub hero uses the shared compact variant (its letter carries its own

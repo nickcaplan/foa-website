@@ -55,13 +55,13 @@ for (const width of [320, 390, 768, 1023]) {
         const introElement = panel.locator(".view-hero-copy > p");
         // Committee's mobile hero ends with the vacancy group, not a repeated intro.
         const compactCommittee = route === "/committee/" && width < 768;
-        // Permanent issue pages use a wayfinding link instead of a generic
-        // intro; the hub hero carries only the title. Panel checks still run.
+        // Archived issue pages use a wayfinding link instead of a generic
+        // intro; the hub and latest issue have no return link. Panel checks still run.
         const newsletterIssueRoute = route.startsWith("/newsletter/") && route !== "/newsletter/";
         const newsletterRoute = route.startsWith("/newsletter/");
         const noIntro = compactCommittee || newsletterRoute;
-        if (newsletterIssueRoute) {
-          const wayfinding = panel.getByRole("link", { name: "Back to all newsletters" });
+        if (newsletterIssueRoute && route !== "/newsletter/christmas-round-up-2026/") {
+          const wayfinding = panel.getByRole("link", { name: "All Newsletters", exact: true });
           await expect(wayfinding, route).toBeVisible();
           const linkBox = (await wayfinding.boundingBox())!;
           expect(linkBox.y, `${route}: wayfinding clears the burger and crest`).toBeGreaterThanOrEqual(Math.max(before!.y + before!.height, logoBottom));
