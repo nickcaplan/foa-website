@@ -269,7 +269,7 @@ test("the drawer shows Instagram and Donate only, without removing footer links"
 test("the homepage thanks the community after the Fayre without reviving the old introduction", async () => {
   const homepage = await readFile(path.join(dist, "index.html"), "utf8");
   assert.match(homepage, /<section class="thanks-hero"[^>]*data-homepage-thanks/);
-  assert.match(homepage, /<h1[^>]*>A magical <span class="thanks-hero__nowrap">afternoon<\/span><\/h1>/);
+  assert.match(homepage, /<h1[^>]*>An afternoon <span class="thanks-hero__nowrap">to remember<\/span><\/h1>/);
   assert.match(homepage, /Rachel and Sophie/);
   assert.doesNotMatch(homepage, /christmas-fayre-volunteering|class="narnia-landscape"|data-homepage-christmas/);
   assert.doesNotMatch(homepage, /events\/christmas-fayre-2026/);
@@ -291,8 +291,8 @@ test("the homepage thanks the community after the Fayre without reviving the old
   // preview styled like the issue page replaces the photo grid; the Fayre
   // photos stay on the Christmas Round-up issue.
   assert.ok(!hero.includes("thanks-hero__photos"), "the photo grid left the homepage");
-  assert.ok(hero.indexOf("Christmas Fayre total") < hero.indexOf("A magical"), "the total leads the section");
-  assert.ok(hero.indexOf("A magical") < hero.indexOf("Rachel and Sophie"), "the thank-you follows the headline");
+  assert.ok(hero.indexOf("Christmas Fayre total") < hero.indexOf("An afternoon"), "the total leads the section");
+  assert.ok(hero.indexOf("An afternoon") < hero.indexOf("Rachel and Sophie"), "the thank-you follows the headline");
   assert.ok(hero.indexOf("Rachel and Sophie") < hero.indexOf("newsletter-letterhead"), "the preview follows the thank-you");
   assert.match(hero, /class="newsletter-letterhead">/);
   assert.match(hero, /Friday 11th December/);
