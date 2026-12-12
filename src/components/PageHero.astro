@@ -1,10 +1,10 @@
 ---
 import MobilePageHeading from "./MobilePageHeading.astro";
-interface Props { eyebrow: string; title: string; intro?: string; wideTitle?: boolean; chip?: string; logo?: string; noLogo?: boolean; }
-const { eyebrow, title, intro, wideTitle = false, chip, logo, noLogo = false } = Astro.props;
+interface Props { eyebrow: string; title: string; intro?: string; wideTitle?: boolean; chip?: string; logo?: string; noLogo?: boolean; compact?: boolean; }
+const { eyebrow, title, intro, wideTitle = false, chip, logo, noLogo = false, compact = false } = Astro.props;
 const hasAction = Astro.slots.has("action");
 ---
-<section class:list={["view-hero", { "view-hero--wide-title": wideTitle }]}>
+<section class:list={["view-hero", { "view-hero--wide-title": wideTitle, "view-hero--compact": compact }]}>
   <div class:list={["site-width", { "view-hero-inner": hasAction }]}>
     <div class="view-hero-copy">
       <MobilePageHeading logo={logo} noLogo={noLogo}>

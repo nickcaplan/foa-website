@@ -16,7 +16,7 @@ test('every published newsletter has a complete standalone route and its existin
   assert(positions.every((position, index) => position >= 0 && (!index || position > positions[index - 1])));
   // The hub shows the latest issue in full, so its hero carries no link to
   // that issue's standalone page; archived issues keep their card hrefs.
-  const hero = hub.match(/<section class="view-hero"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const hero = hub.match(/<section class="view-hero[^"]*"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert(hero, 'hub hero panel found');
   for (const { id, sections, published, latest } of issues) {
     const url = `${base}/newsletter/${id}/`;
@@ -39,6 +39,13 @@ test('every published newsletter has a complete standalone route and its existin
     assert(returns[0].index > html.indexOf('</h1>') && returns[0].index < html.indexOf('<article class="newsletter-issue newsletter-sheet"'), id);
     assert(returns[1].index > html.lastIndexOf('</article>') && returns[1].index < html.indexOf('<footer class="site-footer'), id);
     assert(manifest.includes(`<loc>${site}${url}</loc>`), id);
+  }
+  // The hub hero uses the shared compact variant (its letter carries its own
+  // letterhead); standalone issue pages keep the standard hero.
+  assert(hub.includes('view-hero view-hero--compact'));
+  for (const { id } of issues) {
+    const issueHtml = await readFile(`dist/newsletter/${id}/index.html`, 'utf8');
+    assert(!issueHtml.includes('view-hero--compact'), id);
   }
   const autumn = await readFile('dist/newsletter/autumn-term-2026/index.html', 'utf8');
   assert.match(autumn, /16:30 to 18:30/); // Historical copy must stay verbatim on its permanent page too.

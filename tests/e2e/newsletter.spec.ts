@@ -423,10 +423,13 @@ test.describe("Newsletter reading room", () => {
           });
           const rootSize = enlarged ? 32 : 16;
           // The approved 10 Dec 2026 layout uses the site's snug section scale
-          // (clamp 1.25rem, 3vw, 2.25rem) between the hero and the board.
-          const expectedGap = Math.max(1.25 * rootSize, Math.min(width * 0.03, 2.25 * rootSize));
+          // (clamp 1.25rem, 3vw, 2.25rem) between the hero and the board. The
+          // 12 Dec 2026 compact hub hero trims that top gap to a zoom-stable
+          // 10px at phone widths; the gap before the footer keeps the scale.
+          const snugGap = Math.max(1.25 * rootSize, Math.min(width * 0.03, 2.25 * rootSize));
+          const expectedGap = width < 1024 ? 10 : snugGap;
           expect(spacing.gap, "gap from title panel to cork board").toBeCloseTo(expectedGap, 0);
-          expect(spacing.paddingBottom, "matching gap before footer").toBeCloseTo(expectedGap, 0);
+          expect(spacing.paddingBottom, "matching gap before footer").toBeCloseTo(snugGap, 0);
           if (spacing.indexTop !== null) expect(spacing.indexTop).toBeCloseTo(spacing.boardTop, 0);
           if (width >= 1280 && !enlarged) {
             await expect(index).toBeVisible();
@@ -582,4 +585,19 @@ test.describe("The single Read in full action", () => {
       expect(placement, "the forward arrow stays beside ‘full’").toBe(true);
     });
   }
+});
+
+test("the newsletter hub hero is compact at phone width", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/newsletter/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Reject analytics cookies" }).click();
+  const hero = page.locator(".view-hero--compact");
+  await expect(hero).toBeVisible();
+  const crest = hero.locator(".page-logo-home img");
+  await expect(crest).toBeVisible();
+  const box = (await crest.boundingBox())!;
+  expect(box.height).toBe(64);
+  const greetingTop = await page.getByRole("heading", { name: /Dear Parents/ }).evaluate(el => el.getBoundingClientRect().top);
+  const boardTop = await page.locator(".newsletter-reading-board").evaluate(el => el.getBoundingClientRect().top);
+  expect(greetingTop, "greeting follows the board without a full-screen hero").toBeLessThan(boardTop + 320);
 });

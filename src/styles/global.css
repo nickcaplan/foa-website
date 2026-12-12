@@ -3387,6 +3387,27 @@ body.menu-open .cookie-banner {
     font-size: min(clamp(1.5rem, 15cqi, 2.65rem), var(--heading-zoom-cap));
   }
 
+  /* Pages whose content immediately carries its own masthead use a compact
+     hero at phone widths so the content starts sooner (design, 12 Dec 2026).
+     Applied to the newsletter hub, whose letter follows with its own
+     letterhead; the 12px heading gap is unchanged. */
+  .view-hero.view-hero--compact {
+    padding: 1rem 0;
+    --mobile-page-logo-size: 4rem;
+  }
+
+  .view-hero.view-hero--compact .mobile-page-heading-copy h1 {
+    font-size: min(clamp(1.5rem, 13cqi, 2.1rem), var(--heading-zoom-cap));
+  }
+
+  .view-hero--compact + .content-section.content-section--snug {
+    padding-top: 10px;
+  }
+
+  .view-hero--compact + .content-section.content-section--snug .newsletter-board .newsletter-sheet {
+    padding-top: 10px;
+  }
+
   .content-section.not-found-page {
     padding-top: calc(max(1rem, env(safe-area-inset-top, 0px)) + var(--mobile-heading-panel-padding));
   }
