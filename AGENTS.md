@@ -38,7 +38,7 @@ The full decision list is in the brief.
 - Do not invent event, accessibility, ticketing, uniform, committee or legal facts. Label unknown or provisional information clearly; the provisional list is in `docs/ACTIONS.md`.
 - Committee presentation uses names and roles (plus approved portraits) only.
 - Do not publish children's names or other unnecessary child-related personal information. Class names may be included alongside adult organisers when supplied and approved by the project owner.
-- Published photos must not show identifiable faces: people from behind or partially visible is fine (confirmed 5 December 2026).
+- Published photos must not show identifiable children's faces: children from behind or partially visible is fine where no child's face is identifiable. Consent-approved adult portraits, such as the committee portraits, are fine (confirmed 5 December 2026; scoped to children 13 December 2026).
 - Do not add personal contact details; use the shared FOA contact route.
 - Safety-critical and transactional translations require human review.
 - A final pre-publication check is still required for committee names, roles and portrait consent.
