@@ -81,10 +81,8 @@ test("Reps Hub actions align across desktop cards", async ({ page }) => {
   const tops = await page.locator(".message-actions").evaluateAll((rows) =>
     rows.map((row) => row.getBoundingClientRect().top),
   );
-  expect(tops).toHaveLength(4);
-  for (const row of [tops.slice(0, 2), tops.slice(2, 4)]) {
-    expect(Math.max(...row) - Math.min(...row)).toBeLessThan(1);
-  }
+  expect(tops).toHaveLength(3);
+  expect(Math.max(...tops.slice(0, 2)) - Math.min(...tops.slice(0, 2))).toBeLessThan(1);
 });
 
 test("Fireworks uses a readable ticket link and keeps its URL in copied text", async ({ page }) => {
@@ -114,32 +112,25 @@ test("all messages keep their visible website URLs when copied", async ({ page }
 test("expired messages disappear and the empty state becomes visible", async ({ page }) => {
   await page.clock.setSystemTime(new Date("2026-10-11T12:00:00Z"));
   await page.goto("/reps/");
-  await expect(page.locator(".message-card:visible")).toHaveCount(4);
+  await expect(page.locator(".message-card:visible")).toHaveCount(3);
   await page.clock.setSystemTime(new Date("2026-11-07T12:00:00Z"));
   await page.clock.fastForward(60000);
-  await expect(page.locator(".message-card:visible")).toHaveCount(2);
+  await expect(page.locator(".message-card:visible")).toHaveCount(1);
   await page.clock.setSystemTime(new Date("2026-11-21T12:00:00Z"));
   await page.clock.fastForward(60000);
-  await expect(page.locator(".message-card:visible")).toHaveCount(2);
+  await expect(page.locator(".message-card:visible")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Pre-loved uniform and Christmas jumpers", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Christmas Fayre", exact: true })).toBeVisible();
   await page.clock.setSystemTime(new Date("2026-12-04T15:24:00Z"));
   await page.clock.fastForward(1000);
-  await expect(page.locator(".message-card:visible")).toHaveCount(2);
+  await expect(page.locator(".message-card:visible")).toHaveCount(1);
   await page.clock.setSystemTime(new Date("2026-12-04T15:26:00Z"));
   await page.clock.fastForward(60000);
-  await expect(page.locator(".message-card:visible")).toHaveCount(2);
+  await expect(page.locator(".message-card:visible")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: "Pre-loved uniform and Christmas jumpers", exact: true })).toBeVisible();
   await page.clock.setSystemTime(new Date("2026-12-05T00:00:00Z"));
   await page.clock.fastForward(60000);
-  await expect(page.locator(".message-card:visible")).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: "Pre-loved uniform and Christmas jumpers", exact: true })).toBeHidden();
-  await page.clock.setSystemTime(new Date("2026-12-05T13:00:00Z"));
-  await page.clock.fastForward(60000);
-  await expect(page.locator(".message-card:visible")).toHaveCount(1);
-  await page.clock.setSystemTime(new Date("2026-12-05T15:00:00Z"));
-  await page.clock.fastForward(60000);
   await expect(page.locator(".message-card:visible")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Pre-loved uniform and Christmas jumpers", exact: true })).toBeHidden();
   await expect(page.locator("[data-messages-empty]")).toBeVisible();
 });
 
@@ -208,14 +199,4 @@ test.describe("Reps Hub copy actions", () => {
     await expect(cards.nth(1).getByRole("status")).toHaveText("Copied to clipboard.");
     await expect(cards.nth(0).getByRole("status")).toHaveText("");
   });
-});
-
-
-test("Christmas Fayre shows and copies the corrected full time range", async ({ page }) => {
-  await page.goto("/reps/");
-  const card = page.locator(".message-card", { has: page.getByRole("heading", { name: "Christmas Fayre", exact: true }) });
-  await expect(card.locator(".message-time")).toHaveText("12:00-15:00");
-  await expect(card).toContainText("12:00-15:00 at Ashley School");
-  expect(await card.getByRole("button", { name: "Copy message" }).getAttribute("data-copy-text")).toContain("12:00-15:00 at Ashley School");
-  await expect(card).toHaveAttribute("data-expires-at", "2026-12-05T15:00:00.000Z");
 });

@@ -2,8 +2,17 @@ name: Opt-in preview branch
 
 # Provider prerequisite: Cloudflare preview branches Custom, include preview/*;
 # production remains disabled. Never check out or execute pull-request code here.
+#
+# 9 Dec 2026: moved from pull_request_target to pull_request. GitHub's default
+# Actions policy now blocks pull_request_target on public repositories
+# (enforcement began 2 December 2026; every run startup-failed from 4 December).
+# This workflow only reads the base tree and creates refs through the API, so
+# pull_request is sufficient: same-repository pull requests still receive the
+# contents:write token, and fork pull requests receive a read-only token, which
+# scripts/preview-branch.cjs refuses to publish from anyway. actions/checkout is
+# pinned to the pull request's base SHA, so only trusted base code is present.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, labeled, unlabeled, synchronize, reopened, closed]
 permissions:
@@ -18,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         with:

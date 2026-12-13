@@ -360,6 +360,8 @@ a {
 }
 
 .mobile-menu {
+  --drawer-icon-font-size: min(1rem, calc(5px + 0.69rem));
+  --drawer-icon-inset: min(0.9rem, 17px);
   position: fixed;
   z-index: 60;
   inset: 0;
@@ -378,10 +380,11 @@ a {
 }
 
 .mobile-menu-panel {
-  width: min(88vw, 25rem);
+  width: min(calc(88vw + max(0px, 3 * (1rem - 16px))), 25rem, 100vw);
+  container: mobile-drawer / inline-size;
   min-width: 0;
   height: 100%;
-  padding: 0.75rem 1.25rem max(1rem, env(safe-area-inset-bottom));
+  padding: 0.75rem 1.25rem max(0.375rem, env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface);
@@ -396,7 +399,7 @@ a {
 
 @media (max-width: 22rem) {
   .mobile-menu-panel {
-    padding-inline: 0.5rem;
+    padding-inline: 8px;
   }
 }
 
@@ -407,11 +410,13 @@ a {
 }
 
 .mobile-menu-head {
+  --badge: max(84px, 3.5rem);
+  --badge-start: calc(var(--menu-touch-target) + 4px);
   position: relative;
   display: grid;
   justify-items: center;
-  row-gap: 0.25rem;
-  padding-bottom: 0.15rem;
+  row-gap: 4px;
+  padding-bottom: 5px;
   border-bottom: 1px solid var(--line);
   text-align: center;
   flex-shrink: 0;
@@ -440,18 +445,20 @@ a {
 }
 
 .mobile-menu-logo {
-  width: var(--menu-logo-size);
-  height: var(--menu-logo-size);
+  width: var(--badge);
+  height: var(--badge);
   border-radius: 50%;
-  object-fit: cover;
-  margin-top: var(--menu-touch-target);
+  object-fit: contain;
+  margin-top: var(--badge-start);
 }
 
-/* Leave room for both controls and the scaled festive artwork on narrow phones. */
-@media (min-width: 26rem) {
-  .mobile-menu-logo {
-    margin-top: 0.5rem;
-  }
+@container mobile-drawer (max-width: 278px) {
+  .mobile-menu-head { --badge: max(80px, 3.5rem); }
+}
+
+/* Use the space beside the controls only when the badge clears them. */
+@container mobile-drawer (min-width: 284px) and (min-width: 17.75rem) {
+  .mobile-menu-head { --badge-start: 24px; }
 }
 
 .mobile-menu-name {
@@ -468,8 +475,8 @@ a {
 }
 
 .mobile-menu-name span {
-  color: var(--ink-soft);
-  font-size: 0.8rem;
+  /* 10 Dec 2026: descriptor dropped in the menu to keep the panel no-scroll. */
+  display: none;
 }
 
 .menu-close {
@@ -532,11 +539,6 @@ a {
   font-family: var(--font-body);
   font-size: var(--menu-arrow-size);
   line-height: 1;
-}
-
-.mobile-menu .mobile-menu-cta {
-  min-height: var(--menu-touch-target);
-  margin-top: 0.125rem;
 }
 
 .hero {
@@ -1417,6 +1419,16 @@ svg.cta-icon {
   overflow-anchor: none;
 }
 
+.newsletter-standalone-page {
+  gap: 1rem;
+}
+
+/* On long issues, native keyboard focus must arrive immediately rather than
+   queue smooth scrolls through the links leading down to the return link. */
+html:has(.newsletter-standalone-page) {
+  scroll-behavior: auto;
+}
+
 .newsletter-issue-index {
   display: none;
   min-width: 0;
@@ -1577,6 +1589,17 @@ svg.cta-icon {
   font-size: min(1.8rem, 10vw);
 }
 
+.newsletter-summary-date {
+  display: block;
+  margin: 0.35rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.newsletter-summary-excerpt {
+  margin: 0.9rem 0 0;
+}
+
 .newsletter-summary-section h3 {
   margin: 1.6rem 0 0.45rem;
   color: var(--heading);
@@ -1699,12 +1722,60 @@ svg.cta-icon {
 /* Keep the cork visible without spending phone reading width on two gutters. */
 @media (max-width: 47.99rem) {
   .newsletter-page .newsletter-board {
-    padding: 0.375rem;
-    border-width: 0.375rem;
+    /* The px cap keeps the cork frame zoom-stable: 200% text cannot double
+       the frame and halve the reading column (design review, 10 Dec 2026). */
+    padding: min(0.375rem, 6px);
+    border-width: min(0.375rem, 6px);
   }
 
   .newsletter-page .newsletter-board .newsletter-sheet {
     padding-inline: 0.75rem;
+  }
+
+  /* Give the newsletter reading column more of a 320px phone: 12px page
+     gutters instead of 16px, still within the 12-16px phone range from the
+     design review (10 Dec 2026). */
+  .newsletter-page.site-width {
+    width: min(calc(100% - 24px), var(--max-width));
+  }
+
+  /* Keep the existing decorative rule out of the photo pair and captions at
+     enlarged text sizes, without narrowing the current issue's reading lane. */
+  .newsletter-page .newsletter-board .newsletter-issue {
+    outline: none;
+  }
+
+  /* Archived cards keep slim pixel gutters and a minimal list indent so
+     long sponsor names fit whole at 200% text (design review, 10 Dec 2026). */
+  .newsletter-page .newsletter-board .newsletter-summary {
+    padding-block: 14px;
+    padding-inline: min(0.75rem, 12px);
+    /* Keep the inset rule inside the padding at 200% text instead of
+       crossing the copy (design review, 10 Dec 2026). */
+    outline-offset: max(-0.6rem, -10px);
+  }
+
+  /* Keep the archived issue marker inside the text lane at large text
+     sizes, without spending a full em on the indent. */
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list li {
+    position: relative;
+    padding-inline-start: 12px;
+  }
+
+  .newsletter-archived-issue-page .newsletter-board .newsletter-list li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 1px;
+    inset-block-start: 0.7em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
   }
 }
 
@@ -1815,8 +1886,9 @@ svg.cta-icon {
   margin-top: 0;
 }
 
-/* The 27 November newsletter's opening greeting reads as body text (Nick, 24 Nov 2026). */
-#newsletter-issue-christmas-fayre-2026 .newsletter-summary-section:first-of-type h3 {
+/* The opening greeting reads as body text (Nick, 24 Nov 2026; same greeting 11 Dec 2026). */
+#newsletter-issue-christmas-fayre-2026 .newsletter-summary-section:first-of-type h3,
+#newsletter-issue-christmas-round-up-2026 .newsletter-summary-section:first-of-type h3 {
   margin: 1.6rem 0 0;
   color: var(--ink);
   font: inherit;
@@ -1881,40 +1953,23 @@ svg.cta-icon {
   margin-top: 0;
 }
 
-.newsletter-expansion-actions {
+/* Leave space for the fixed 48px menu and the focus outline when older URLs
+   target either an issue card or its original “more” fragment. */
+.newsletter-page :is(.newsletter-sheet[id], .newsletter-archive-action[id]) {
+  scroll-margin-block-start: calc(max(1rem, env(safe-area-inset-top, 0px)) + 60px);
+}
+
+.newsletter-archive-action {
   margin-top: 1rem;
   text-align: center;
 }
 
-.newsletter-read-more {
+.newsletter-archive-link {
   max-width: 100%;
   flex-wrap: wrap;
-  padding-inline: min(1.15rem, 8%);
   font-family: var(--font-body);
 }
 
-/* Both labels share one grid cell, so the button keeps the same size and position
-   when it flips between Read in full and Show less. The inactive label is
-   hidden but still takes up its space. */
-.newsletter-read-more__labels {
-  display: inline-grid;
-  min-width: 0;
-}
-
-.newsletter-read-more__labels > span {
-  grid-area: 1 / 1;
-  align-self: center;
-}
-
-.newsletter-read-more[aria-expanded="false"] [data-label-open],
-.newsletter-read-more[aria-expanded="true"] [data-label-closed] {
-  visibility: hidden;
-}
-
-
-.newsletter-more[hidden] {
-  display: none;
-}
 
 .newsletter-list {
   display: grid;
@@ -2140,20 +2195,75 @@ svg.cta-icon {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.mobile-menu-follow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+/* 11 Dec 2026 (Nick): Instagram joins Donate as a full-width pill below the
+   page links, replacing the social row and the Contact Us pill. Both pills
+   share the nav arrows' fixed right-hand icon lane; Instagram is maroon so it
+   stays distinct from the gold Donate action. */
+.mobile-menu-action {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(44px, calc(38px + 0.375rem));
   flex-shrink: 0;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
-  color: var(--heading);
+  margin-top: 0.5rem;
+  padding-block: 0.15rem;
+  line-height: 1.2;
+  border-radius: 999px;
+  background: #e0bd78;
+  color: #193127;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.mobile-menu-follow .social-link {
-  padding-inline: 0.125rem;
-  column-gap: 0.125rem;
+.mobile-menu-action:hover {
+  background: #d3a962;
+}
+
+.mobile-menu-instagram {
+  margin-top: 0.5rem;
+  background: var(--christmas-knit-red);
+  color: var(--christmas-sale-cream);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.3);
+}
+
+.mobile-menu-instagram:hover {
+  background: #5f242e;
+}
+.mobile-menu-action .mobile-menu-action__icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--drawer-icon-inset);
+  display: flex;
+  align-items: center;
+  margin: 0 !important;
+  font-size: inherit;
+}
+
+/* Show the full label only when there is room for it with matching icon
+   reserves on both sides. Measuring the drawer's content width in rem
+   responds to either a narrower drawer or larger text. */
+.mobile-menu-action > span:first-child {
+  white-space: nowrap;
+}
+
+.mobile-menu-action__full {
+  display: none;
+}
+
+@container mobile-drawer (min-width: 16.45rem) {
+  .mobile-menu-action__full { display: inline; }
+}
+
+.mobile-menu :is(.mobile-menu-action__icon, .mobile-menu-arrow) svg {
+  display: block;
+  font-size: var(--drawer-icon-font-size);
+}
+
+.mobile-menu-action:focus-visible {
+  outline: 3px solid var(--heading);
+  outline-offset: 3px;
 }
 
 .footer-bottom {
@@ -3277,6 +3387,27 @@ body.menu-open .cookie-banner {
     font-size: min(clamp(1.5rem, 15cqi, 2.65rem), var(--heading-zoom-cap));
   }
 
+  /* Pages whose content immediately carries its own masthead use a compact
+     hero at phone widths so the content starts sooner (design, 12 Dec 2026).
+     Applied to the newsletter hub, whose letter follows with its own
+     letterhead; the 12px heading gap is unchanged. */
+  .view-hero.view-hero--compact {
+    padding: 1rem 0;
+    --mobile-page-logo-size: 4rem;
+  }
+
+  .view-hero.view-hero--compact .mobile-page-heading-copy h1 {
+    font-size: min(clamp(1.5rem, 13cqi, 2.1rem), var(--heading-zoom-cap));
+  }
+
+  .view-hero--compact + .content-section.content-section--snug {
+    padding-top: 10px;
+  }
+
+  .view-hero--compact + .content-section.content-section--snug .newsletter-board .newsletter-sheet {
+    padding-top: 10px;
+  }
+
   .content-section.not-found-page {
     padding-top: calc(max(1rem, env(safe-area-inset-top, 0px)) + var(--mobile-heading-panel-padding));
   }
@@ -3725,6 +3856,29 @@ body.menu-open .cookie-banner {
 .fundraising-last-total span {
   font-size: 0.95rem;
   font-weight: 700;
+}
+
+.uniform-raised {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  margin: 1.5rem 0 0.3rem;
+  color: var(--heading);
+}
+
+.uniform-raised strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 6vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.uniform-raised span {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .fundraising-support-list {
@@ -4421,7 +4575,7 @@ body.menu-open .cookie-banner {
    "Fundraising" fits a phone line whole; event sub-links taper to 27px at 200%
    for their narrower indented lane. Both equal at a 16px root. */
 :root{--menu-link-size:min(1.375rem, calc(14px + 0.5rem));--menu-event-link-size:min(1.3125rem, calc(15px + 0.375rem))}
-.mobile-menu nav .mobile-menu-arrow{position:absolute!important;right:.9rem;top:50%;translate:0 -50%;margin:0!important}
+.mobile-menu nav .mobile-menu-arrow{position:absolute!important;right:var(--drawer-icon-inset);top:50%;translate:0 -50%;margin:0!important}
 
 /* Christmas homepage feature, scoped to the new artwork and actions. */
 
@@ -4594,7 +4748,7 @@ main .xmas-actions .button{font-size:min(1.05rem,7.5vw)!important}
    adds full width in the 16px gutters. Component-scoped twins of this
    rule live in FayreSupporter.astro and EventRow.astro (scoped styles
    beat globals). */
-main :is(a.button,button.button):not(.button-icon):not([href^="mailto:"]):not(.fayre-volunteer__email):not(.involved-action):not(.narnia-landscape__action):not(.fayre-volunteer__action):not(.event-volunteer-link .button):not(.fayre-supporter .button):not(.xmas-stalls-cta__button):not(.xmas-art-cta__button):not(.uniform-action):not(.fundraising-card__cta .button):not(.fayre-supporters__button):not(.newsletter-read-more):has(svg){padding-inline:calc(1.05em + max(0.9rem, 1.8rem - 1.8 * (1rem - 16px)))!important}
+main :is(a.button,button.button):not(.button-icon):not([href^="mailto:"]):not(.fayre-volunteer__email):not(.involved-action):not(.narnia-landscape__action):not(.fayre-volunteer__action):not(.event-volunteer-link .button):not(.fayre-supporter .button):not(.xmas-stalls-cta__button):not(.xmas-art-cta__button):not(.uniform-action):not(.fundraising-card__cta .button):not(.fayre-supporters__button):not(.newsletter-archive-link):has(svg){padding-inline:calc(1.05em + max(0.9rem, 1.8rem - 1.8 * (1rem - 16px)))!important}
 main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not(.fayre-volunteer__email):not(.involved-action):has(svg){
   max-width:100%;box-sizing:border-box;
   justify-content:center!important;text-align:center;column-gap:0!important;
@@ -4617,10 +4771,10 @@ main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not([href^=
 main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not(.fayre-volunteer__email):not(.involved-action):not(.committee-note>.button):not(.narnia-landscape__action){width:100%!important}
 /* Fixed 16px gutters and 12px card padding on phone, so enlarged text
    cannot balloon the em/rem spacing and squeeze buttons into breaking. */
-main :is(.fundraising-card,.message-card,.info-card,.committee-note,.involved-feature,.involved-closing,.newsletter-expansion-actions,.impact-callout,.newsletter-issue,.narnia-landscape__copy){padding-inline:12px!important}
+main :is(.fundraising-card,.message-card,.info-card,.committee-note,.involved-feature,.involved-closing,.newsletter-archive-action,.impact-callout,.newsletter-issue,.narnia-landscape__copy){padding-inline:12px!important}
 main .newsletter-issue{width:100%!important;max-width:100%!important}
 main .newsletter-board{padding-inline:max(4px,8px - 0.5 * (1rem - 16px))!important;border-width:max(2px,4px - 0.25 * (1rem - 16px))!important}
-main .newsletter-expansion-actions{padding-inline:0!important}
+main .newsletter-archive-action{padding-inline:0!important}
 main .button--large{padding-inline:max(1rem,1.75rem - (1rem - 16px))!important}
 /* Very narrow phones need the sheet's last few px for the longest word. */
 @media(max-width:23rem){
@@ -4652,10 +4806,10 @@ html.img-reveal img.reveal-on-load{transition:opacity .25s ease-in}
 html.img-reveal img.reveal-on-load.is-loaded{opacity:1}
 }
 
-/* Newsletter read-more button: the icon lane stays on the right, but the left
+/* Newsletter archive link: the icon lane stays on the right, but the left
    padding shrinks as text is enlarged so "Read in full" keeps one line at
    200% text instead of stranding "full". Normal text keeps the symmetric lane. */
-main button.button.newsletter-read-more.newsletter-read-more.newsletter-read-more:has(svg) {
+main a.button.newsletter-archive-link.newsletter-archive-link.newsletter-archive-link:has(svg) {
   padding-inline-start: max(0.5rem, calc(1.05em + 1.8rem - 6 * (1rem - 16px))) !important;
 }
 

@@ -14,7 +14,10 @@ const routes = [
   // (foa-logo-christmas-ivory.svg, 43 KiB) alongside the Narnia hero artwork.
   { route: "/", eagerImageKiB: 140 },
   { route: "/whats-on/", eagerImageKiB: 100 },
-  ...["newsletter", "fundraising", "get-involved", "uniform", "contact"].map((name) => ({
+  // Raised 10 December 2026 for the approved Christmas issue layout: the eager
+  // lead Fayre photo tops the paper (Nick's approved mock, 10 Dec 2026).
+  { route: "/newsletter/", eagerImageKiB: 210 },
+  ...["fundraising", "get-involved", "uniform", "contact"].map((name) => ({
     route: `/${name}/`, eagerImageKiB: 100,
   })),
 ];

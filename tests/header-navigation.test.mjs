@@ -20,7 +20,7 @@ test("all pages share the larger desktop introduction/navigation row and an inde
   assert.match(homeHeader, /class="home-introduction"/);
   assert.equal(homepage.match(/class="home-introduction"/g)?.length, 1);
 
-  for (const route of ["uniform/index.html", "events/christmas-fayre-2026/index.html"]) {
+  for (const route of ["uniform/index.html", "whats-on/index.html"]) {
     const html = await readFile(new URL(`../dist/${route}`, import.meta.url), "utf8");
     const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0];
     assert.ok(header, route);
@@ -30,7 +30,8 @@ test("all pages share the larger desktop introduction/navigation row and an inde
     assert.equal(html.match(/\bdata-theme-toggle(?=[\s=>])/g)?.length, 2, route);
     assert.match(html, /class="mobile-menu-theme"[\s\S]*?data-theme-toggle/, route);
     assert.match(html, /<a class="mobile-menu-home" href="\/(?:foa-website\/)?" aria-label="The Friends of Ashley home">/, route);
-    assert.match(html.slice(menuStartCheck(html)), /href="\/(?:foa-website\/)?events\/christmas-fayre-2026\/"[\s\S]*?aria-label="Christmas Fayre pages"[\s\S]*?href="\/(?:foa-website\/)?christmas-fayre-supporters\/"/, route);
+    // Nick, 6 Dec 2026: the Fayre page is retired; no menu links to it remain.
+    assert.doesNotMatch(html.slice(menuStartCheck(html)), /events\/christmas-fayre-2026/, route);
     assert.doesNotMatch(html.slice(menuStartCheck(html)), /christmas-fayre-art-competition/, route);
     const menuStart = html.indexOf('id="mobile-menu"');
     assert.ok(menuStart > html.indexOf("</header>"), route);
@@ -70,7 +71,7 @@ test("the homepage retains desktop branding and uses the shared inline mobile lo
     const main = visibleHtml.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main);
   assert.match(main, /class="homepage-mobile-identity"/);
-  assert.match(main, /<h1[^>]*>A magical <span class="thanks-hero__nowrap">afternoon<\/span><\/h1>/);
+  assert.match(main, /<h1[^>]*>An afternoon <span class="thanks-hero__nowrap">to remember<\/span><\/h1>/);
   assert.doesNotMatch(main, /mobile-home-introduction|class="home-introduction"|Ashley C of E Primary School PTA/);
   assert.doesNotMatch(main, /Parent-led\. Child-focused\. All welcome\.|class="eyebrow">Parent-led/);
 });
@@ -120,7 +121,9 @@ test("every public page embeds one mobile home-linked logo beside its heading", 
     }
     assert.equal(main.match(/class="mobile-page-logo page-logo-home"/g)?.length, 1, path.pathname);
     assert.match(main, /class="mobile-page-heading">[\s\S]*?class="mobile-page-logo page-logo-home"[\s\S]*?class="mobile-page-heading-copy">[\s\S]*?<h1/, path.pathname);
-    if (html.includes('class="view-hero')) {
+    // The newsletter hero drops the generic intro subtitle (Nick's approved
+    // mock, 10 Dec 2026); the home-linked heading checks above still apply.
+    if (html.includes('class="view-hero') && !path.pathname.includes("/newsletter/")) {
       // A page may put a task summary before the introductory paragraph;
       // keep requiring both the home-linked heading and the intro after it.
       assert.match(main, /<section class="view-hero[\s\S]*?class="mobile-page-heading"[\s\S]*?<\/h1>\s*<\/div>\s*<\/div>\s*(?:<nav class="involved-vacancies"[\s\S]*?<\/nav>\s*)?<p>/, path.pathname);

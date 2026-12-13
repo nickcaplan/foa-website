@@ -10,9 +10,11 @@ const basePath = (process.env.BASE_PATH || "/").replace(/\/$/, "");
 // Every built HTML page is checked unless it has an explicit reason not to be indexed.
 const excluded = new Set([
   "/events/fireworks-2026/", // redirect checked separately
+  "/events/christmas-fayre-2026/", // redirect checked separately
   "/fireworks-volunteering/", // redirect checked separately
   "/christmas-fayre-art-competition/", // redirect checked separately
   "/christmas-fayre-volunteering/", // redirect checked separately
+  "/christmas-fayre-supporters/", // redirect checked separately
   "/playground.html", // hidden, noindex contact prototype; checked separately below
   "/404.html", // error page, not a sitemap entry; checked separately below
 ]);
@@ -177,10 +179,8 @@ test("every dedicated event page includes its UK date in sharing metadata", asyn
     const title = metaContent(html, "property", "og:title");
     const description = metaContent(html, "property", "og:description");
     const pageTitle = event.path === "/events/fireworks-2026/" ? `${event.title} has finished` : event.title;
-    if(event.path === "/events/christmas-fayre-2026/") assert.equal(title,"Christmas Fayre | Saturday 5 December 2026 | Ashley School");
-    else assert.equal(title, `${pageTitle} - ${expectedDate} | The Friends of Ashley`, event.path);
-    if(event.path === "/events/christmas-fayre-2026/") assert.ok(description.includes("Saturday 5 December, 12:00 - 15:00"));
-    else assert.ok(description.startsWith(`${expectedDate}. `), event.path);
+    assert.equal(title, `${pageTitle} - ${expectedDate} | The Friends of Ashley`, event.path);
+    assert.ok(description.startsWith(`${expectedDate}. `), event.path);
     assert.equal(metaContent(html, "name", "description"), description, event.path);
     assert.equal(metaContent(html, "name", "twitter:title"), title, event.path);
     assert.equal(metaContent(html, "name", "twitter:description"), description, event.path);
@@ -189,20 +189,26 @@ test("every dedicated event page includes its UK date in sharing metadata", asyn
   assert.deepEqual(eventRoutes.sort(), publicRoutes.filter((route) => route.startsWith("/events/")), "every dedicated event route must have a canonical event record");
 });
 
-test("the retired Art Competition page redirects to the Christmas Fayre page and is excluded from indexing", async () => {
+test("the retired Art Competition page redirects home and is excluded from indexing", async () => {
   const html = await read(htmlFor("/christmas-fayre-art-competition/"));
   assert.match(html, /http-equiv="refresh"/);
-  assert.ok(html.includes(`url=${basePath}/events/christmas-fayre-2026/`));
+  assert.ok(html.includes(`url=${basePath}/"`));
   assert.doesNotMatch(html, /application\/ld\+json/);
   assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-art-competition"));
 });
 
-test("the retired Christmas volunteering page redirects to the Christmas Fayre page and is excluded from indexing", async () => {
+test("the retired Christmas volunteering and supporters pages redirect home and are excluded from indexing", async () => {
   const html = await read(htmlFor("/christmas-fayre-volunteering/"));
   assert.match(html, /http-equiv="refresh"/);
-  assert.ok(html.includes(`url=${basePath}/events/christmas-fayre-2026/`));
+  assert.ok(html.includes(`url=${basePath}/"`));
   assert.doesNotMatch(html, /application\/ld\+json/);
   assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-volunteering"));
+
+  const supportersHtml = await read(htmlFor("/christmas-fayre-supporters/"));
+  assert.match(supportersHtml, /http-equiv="refresh"/);
+  assert.ok(supportersHtml.includes(`url=${basePath}/"`));
+  assert.doesNotMatch(supportersHtml, /application\/ld\+json/);
+  assert.ok(!(await read(path.join(dist, "sitemap-0.xml"))).includes("christmas-fayre-supporters"));
 });
 
 test("non-event pages keep their configured metadata without a sale date", async () => {

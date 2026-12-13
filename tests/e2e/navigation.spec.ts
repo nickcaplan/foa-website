@@ -43,11 +43,13 @@ test.describe("mobile menu touch journeys", () => {
 
     for (const destination of [
       { name: "Uniform", path: "/uniform/" },
-      { name: "Contact Us", path: "/contact/" },
+      { name: "Committee", path: "/committee/" },
       { name: "Home", path: "/" },
       { name: "What's On", path: "/whats-on/" },
       { name: "Fundraising", path: "/fundraising/" },
       { name: "Newsletter", path: "/newsletter/" },
+      { name: "About the FOA", path: "/about/" },
+      { name: "Get Involved", path: "/get-involved/" },
     ]) {
       await page.getByRole("button", { name: "Open menu" }).tap();
       const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
@@ -65,9 +67,9 @@ test.describe("mobile menu touch journeys", () => {
     expect(errors).toEqual([]);
   });
 
-  // Get Involved is not in the phone menu (Nick, 19 Nov 2026); phones reach it
-  // from the homepage quick row and the footer.
-  test("Get Involved stays reachable from the homepage and footer on phones", async ({ page }) => {
+  // Get Involved returned to the phone menu on 10 Dec 2026 (Nick); phones can
+  // also still reach it from the homepage quick row and the footer.
+  test("Get Involved stays reachable from the homepage, footer and menu on phones", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Get involved" }).first().click();
     await expect(page).toHaveURL(/\/get-involved\/$/);
@@ -78,7 +80,7 @@ test.describe("mobile menu touch journeys", () => {
     await expect(page.locator("main h1:visible")).toBeVisible();
     await page.getByRole("button", { name: "Open menu" }).click();
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
-    await expect(navigation.getByRole("link", { name: "Get Involved", exact: true })).toHaveCount(0);
+    await expect(navigation.getByRole("link", { name: "Get Involved", exact: true })).toHaveCount(1);
   });
 });
 
@@ -106,45 +108,68 @@ test.describe("mobile navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   for (const width of [320, 360, 390, 430]) {
-    test(`Contact Us fits without scrolling at ${width}px wide`, async ({ page }) => {
+    test(`Instagram and Donate fit without scrolling at ${width}px wide`, async ({ page }) => {
       await page.setViewportSize({ width, height: 667 });
       await page.goto("/get-involved/");
       await page.getByRole("button", { name: "Open menu" }).click();
       const panel = page.locator(".mobile-menu-panel");
       await expect(panel).toHaveJSProperty("scrollTop", 0);
-      const contact = await panel.getByRole("link", { name: "Contact Us", exact: true }).boundingBox();
-      expect(contact).not.toBeNull();
-      expect(contact!.y + contact!.height).toBeLessThanOrEqual(667 - 16);
+      // 11 Dec 2026 (Nick): Contact Us and Facebook leave the drawer; the gold
+      // Donate pill is now the last action and must fit a 667px phone.
+      const donate = await panel.getByRole("link", { name: /Donate via JustGiving/ }).boundingBox();
+      expect(donate).not.toBeNull();
+      expect(donate!.y + donate!.height).toBeLessThanOrEqual(667 - 16);
       const layout = await panel.evaluate((element) => ({
         overflow: element.scrollWidth - element.clientWidth,
         targets: [...element.querySelectorAll("nav a, button")].map((target) => target.getBoundingClientRect().height),
-        logoTopGap: getComputedStyle(element.querySelector(".mobile-menu-logo")!).marginTop,
       }));
       expect(layout.overflow).toBeLessThanOrEqual(0);
       for (const height of layout.targets) expect(height).toBeGreaterThanOrEqual(44);
-      expect(layout.logoTopGap).toBe(width >= 416 ? "8px" : "44px");
-      if (width >= 416) {
-        const logo = await panel.locator(".mobile-menu-logo").boundingBox();
-        const controls = await panel.locator(".mobile-menu-controls").boundingBox();
-        expect(logo!.y).toBeLessThan(controls!.y + controls!.height);
-        expect(logo!.x + logo!.width).toBeLessThanOrEqual(controls!.x);
-      }
+      const logo = await panel.locator(".mobile-menu-logo").boundingBox();
+      const controls = await panel.locator(".mobile-menu-controls").boundingBox();
+      expect(logo!.width).toBe(width <= 360 ? 80 : 84);
+      expect(Math.max(controls!.x - logo!.x - logo!.width, logo!.y - controls!.y - controls!.height)).toBeGreaterThanOrEqual(4);
     });
   }
 
-  test("Contact Us remains reachable on short screens with enlarged text", async ({ page }) => {
+  test("Instagram and Donate remain reachable on short screens with enlarged text", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 480 });
     await page.goto("/");
     await page.addStyleTag({ content: "html { font-size: 200%; }" });
     await page.getByRole("button", { name: "Open menu" }).click();
     const panel = page.locator(".mobile-menu-panel");
-    const contact = panel.getByRole("link", { name: "Contact Us", exact: true });
-    await contact.scrollIntoViewIfNeeded();
-    await expect(contact).toBeInViewport({ ratio: 1 });
+    const instagram = panel.getByRole("link", { name: /Instagram/ });
+    await instagram.scrollIntoViewIfNeeded();
+    await expect(instagram).toBeInViewport({ ratio: 1 });
+    // 11 Dec 2026 approved mock: at 200% text the visible label shortens to
+    // "Donate"; the accessible name keeps the full destination.
+    const donate = panel.getByRole("link", { name: /Donate via JustGiving/ });
+    await donate.scrollIntoViewIfNeeded();
+    await expect(donate).toBeInViewport({ ratio: 1 });
+    await expect(donate.locator(".mobile-menu-action__full")).toBeHidden();
+    await expect(donate).toHaveAttribute("href", "https://www.justgiving.com/charity/Friends-of-Ashley");
     expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
-    await contact.click();
-    await expect(page).toHaveURL(/\/contact\/$/);
   });
+
+  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 30], [390, 844, 100, 84, 30], [375, 667, 140, 84, null], [320, 568, 200, 112, 104]] as const) {
+    test(`drawer badge stays centred and clear of controls at ${width}px / ${scale}%`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/newsletter/");
+      await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
+      const trigger = page.getByRole("button", { name: "Open menu" });
+      await trigger.click();
+      const panel = page.locator(".mobile-menu-panel");
+      const logo = panel.locator(".mobile-menu-logo");
+      await expect(logo).toHaveCSS("width", `${size}px`);
+      const [a, c, p] = await Promise.all([logo.boundingBox(), panel.locator(".mobile-menu-controls").boundingBox(), panel.boundingBox()]);
+      expect(a!.x + a!.width / 2).toBeCloseTo(p!.x + p!.width / 2, 1);
+      expect(Math.max(c!.x - a!.x - a!.width, a!.y - c!.y - c!.height)).toBeGreaterThanOrEqual(3.9);
+      if (top !== null) expect(a!.y).toBeCloseTo(top, 0);
+      await expect(panel.locator(".mobile-menu-home")).toHaveAttribute("href", "/");
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+    });
+  }
 
   test("opens with accessible state and closes by button, Escape and backdrop", async ({ page }) => {
     await page.goto("/");
@@ -181,26 +206,22 @@ test.describe("mobile navigation", () => {
 
     const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
     await expect(navigation.getByRole("link"))
-      .toHaveText(["Home", "Newsletter", "What's On", "Christmas Fayre", "Fayre Supporters", "Fundraising", "Uniform", "Contact Us"]);
-    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(7);
+      // Nick, 10-11 Dec 2026: Get Involved returns, Committee and About join;
+      // Minutes and Reps Hub stay out, and Contact Us leaves the drawer for
+      // the Instagram and Donate pills below the list.
+      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Get Involved", "Uniform", "Committee", "About the FOA"]);
+    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(8);
     for (const arrow of await navigation.locator(".mobile-menu-arrow").all()) {
       await expect(arrow).toHaveAttribute("aria-hidden", "true");
     }
     const typography = await navigation.evaluate((element) => {
       const main = getComputedStyle(element.querySelector("a")!);
-      const event = getComputedStyle(element.querySelector(".mobile-menu-events a")!);
-      return { mainSize: main.fontSize, eventSize: event.fontSize, mainFont: main.fontFamily, eventFont: event.fontFamily };
+      return { mainSize: main.fontSize, mainFont: main.fontFamily };
     });
     expect(typography.mainSize).toBe("22px");
-    expect(typography.eventSize).toBe("21px");
-    expect(typography.eventFont).toBe(typography.mainFont);
-    await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "104px");
+    // 11 Dec 2026: larger badge approved in the separate drawer-header design.
+    await expect(page.locator(".mobile-menu-logo")).toHaveCSS("width", "84px");
 
-    await navigation.getByRole("link", { name: "Fayre Supporters", exact: true }).click();
-    await expect(page).toHaveURL(/\/christmas-fayre-supporters\/$/);
-    await expect(page.locator("[data-mobile-menu]")).toHaveAttribute("aria-hidden", "true");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Fayre Supporters", exact: true })).toHaveAttribute("aria-current", "page");
     await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Uniform" }).click();
     await expect(page).toHaveURL(/\/uniform\/$/);
     await expect(page.locator("[data-mobile-menu]")).toHaveAttribute("aria-hidden", "true");

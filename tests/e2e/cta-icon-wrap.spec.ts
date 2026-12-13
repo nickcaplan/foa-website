@@ -38,7 +38,7 @@ const strandedIcons = (page: Page) =>
       const lastLine = lines.reduce((lowest, rect) => (rect.top > lowest.top ? rect : lowest));
       const iconBox = icon.getBoundingClientRect();
       const isPill = cta.matches("a.button, .event-list-cta--button");
-      const structured = isPill || !!icon.closest(".button,.event-list-cta,.quick-row,.mobile-menu nav a");
+      const structured = isPill || !!icon.closest(".button,.event-list-cta,.quick-row,.mobile-menu nav a,.mobile-menu-action");
       if (!structured) {
         const sameLine = iconBox.top < lastLine.bottom - 1 && iconBox.bottom > lastLine.top + 1;
         const gap = (iconBox.left - lastLine.right) / parseFloat(getComputedStyle(label).fontSize);
@@ -108,16 +108,16 @@ test.describe("Wrapping stays inside the neighbouring content column", () => {
   for (const width of [320, 768, 1280, 1366, 1440]) {
     for (const night of [false, true]) {
       for (const textSize of ["normal", "200% per-element", "200% root"]) {
-        for (const path of ["/newsletter/", "/uniform/"]) {
+        for (const path of ["/newsletter/autumn-term-2026/", "/uniform/"]) {
           test(`${path} ${width}px ${night ? "Night" : "Day"} ${textSize}`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.emulateMedia({ reducedMotion: "reduce" });
             await page.addInitScript((theme) => localStorage.setItem("foa-theme", theme), night ? "night" : "day");
-            await page.goto(path === "/newsletter/" ? `${path}#newsletter-issue-autumn-term-2026` : path);
+            await page.goto(path);
             if (textSize === "200% per-element") await useLargeText(page);
             if (textSize === "200% root") await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
             // Reproduce the wider fallback fonts used by Linux CI, not only macOS fonts.
-            await page.addStyleTag({ content: ".cta-label, .newsletter-more a { font-family: Verdana, sans-serif !important; }" });
+            await page.addStyleTag({ content: ".cta-label, .newsletter-issue a { font-family: Verdana, sans-serif !important; }" });
             await page.evaluate(async () => {
               await document.fonts.ready;
               // Let font/text/style changes finish a rendered layout before
@@ -129,14 +129,13 @@ test.describe("Wrapping stays inside the neighbouring content column", () => {
               await expect(page.locator('.content-section a')).toHaveCount(2);
               for(const link of await page.locator('.content-section a').all())expect(await link.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
             }
-            if (path === "/newsletter/") {
-              await page.locator("#newsletter-issue-autumn-term-2026 .newsletter-read-more").click();
-              await expect(page.locator('.newsletter-more a[href="https://www.ashleyschool.org.uk/practical-information/term-dates-and-calendar"]')).toBeVisible();
+            if (path === "/newsletter/autumn-term-2026/") {
+              await expect(page.locator('.newsletter-issue a[href="https://www.ashleyschool.org.uk/practical-information/term-dates-and-calendar"]')).toBeVisible();
             }
             expect(await strandedIcons(page)).toEqual([]);
             expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-            const overflow = await page.locator(path === "/fireworks-volunteering/" ? ".content-section a:visible" : ".newsletter-more a:visible, .uniform-action").evaluateAll((links) => links.flatMap((link) => {
-              const column = link.closest("p, li, .newsletter-more, .vol-card, .view-hero-action, .uniform-cta")!.getBoundingClientRect();
+            const overflow = await page.locator(path === "/fireworks-volunteering/" ? ".content-section a:visible" : ".newsletter-issue a:visible, .uniform-action").evaluateAll((links) => links.flatMap((link) => {
+              const column = link.closest("p, li, .newsletter-issue, .vol-card, .view-hero-action, .uniform-cta")!.getBoundingClientRect();
               const range = document.createRange();
               const rects = [...link.querySelectorAll(".cta-icon, .external-link-icon")].map((icon) => icon.getBoundingClientRect());
               const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
@@ -161,17 +160,18 @@ test.describe("Wrapping stays inside the neighbouring content column", () => {
 
 for (const width of [390,1440]) test(`paired CTA consistency and short labels at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:1000});
- for(const route of ['/','/whats-on/','/events/christmas-fayre-2026/']){
+ for(const route of ['/','/whats-on/']){
   await page.goto(route);
   const bad=await page.locator('a.button:visible,.event-list-cta--button:visible').evaluateAll(es=>es.flatMap(e=>{const walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let n;const rects: DOMRect[]=[];while(n=walker.nextNode()){if(!n.textContent?.trim()||n.parentElement?.closest('.visually-hidden,[aria-hidden="true"]'))continue;const r=document.createRange();r.selectNodeContents(n);rects.push(...r.getClientRects());}const text=e.textContent?.trim()??'';return /^(Volunteer|Event details|Sign up on JustSignup|Choose a slot)/.test(text)&&rects.some(r=>Math.abs(r.top-rects[0].top)>3)?[text]:[]}));
   expect(bad,route).toEqual([]);
  }
- if(width===390){await page.getByRole('button',{name:'Open menu'}).click();expect(await strandedIcons(page)).toEqual([]);await expect(page.getByRole('link',{name:'Fayre Supporters',exact:true})).toBeVisible();}
+ if(width===390){await page.getByRole('button',{name:'Open menu'}).click();expect(await strandedIcons(page)).toEqual([]);await expect(page.getByRole('dialog',{name:'Site menu'}).getByRole('link',{name:"What's On",exact:true})).toBeVisible();}
 });
 
 for (const width of [320,390]) test(`open menu shares arrow geometry at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.goto('/');await page.getByRole('button',{name:'Open menu'}).click();
- await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(7);
+ // Eight arrows: eight flat menu items since the 10 Dec 2026 menu update.
+ await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(8);
  expect(await strandedIcons(page)).toEqual([]);
 });
 
@@ -179,7 +179,9 @@ for(const width of [390,1440]) test(`grouped arrow columns at ${width}`,async({p
  await page.setViewportSize({width,height:1000});
  const aligned=async(selector:string)=>{const xs=await page.locator(selector).evaluateAll(es=>es.map(e=>e.getBoundingClientRect().right));expect(xs.length).toBeGreaterThan(1);expect(Math.max(...xs)-Math.min(...xs)).toBeLessThan(1)};
  await page.goto('/');
- const rows=await page.locator('.quick-row').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('.cta-icon')!.getBoundingClientRect();return{right:r.right,inset:r.right-i.right}}));expect(rows).toHaveLength(1);
+ // 12 Dec 2026: the homepage quick-row is gone; the newsletter preview CTA is
+ // the homepage's single arrow link and its icon stays inside the button.
+ const rows=await page.locator('.thanks-hero__newsletter-cta').evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('.cta-icon')!.getBoundingClientRect();return{right:r.right,inset:r.right-i.right}}));expect(rows).toHaveLength(1);expect(rows[0].inset).toBeGreaterThan(0);
  if(width===390){await page.getByRole('button',{name:'Open menu'}).click();await aligned('.mobile-menu-arrow');}
 });
 

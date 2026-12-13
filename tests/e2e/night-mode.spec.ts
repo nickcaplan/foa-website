@@ -42,7 +42,7 @@ test("every page in the build is covered by the Night Mode scans", () => {
   expect(routes.length).toBeGreaterThan(0);
   expect(new Set(routes).size).toBe(routes.length);
   for (const retired of ["/events/fireworks-2026/", "/fireworks-volunteering/"]) expect(routes).not.toContain(retired);
-  for (const route of ["/", "/fundraising/", "/events/christmas-fayre-2026/", "/about/", "/whats-on/", "/404.html"]) {
+  for (const route of ["/", "/fundraising/", "/about/", "/whats-on/", "/404.html"]) {
     expect(routes).toContain(route);
   }
 });
@@ -230,15 +230,11 @@ for (const width of [390, 1440]) {
       const toggle = await openThemeToggle(page);
       await expect(toggle).toHaveAttribute("aria-pressed", "true");
       await closeMenu(page);
-      if (route === "/newsletter/") {
-        for (const id of ["newsletter-latest-more", "newsletter-back-to-school-2026-more"]) {
-          if (width === 1440 && id !== "newsletter-latest-more") {
-            await page.getByRole("navigation", { name: "Newsletter issues" }).locator('a[href="#newsletter-issue-back-to-school-2026"]').click();
-          }
-          await page.locator(`[aria-controls="${id}"]`).click();
+      if (route.startsWith("/newsletter/")) {
+        if (route === "/newsletter/" && width === 1440) {
+          await page.getByRole("navigation", { name: "Newsletter issues" }).getByRole("link").nth(1).click();
+          await expect(page.locator(".newsletter-reading-board .newsletter-archive-link")).toBeVisible();
         }
-        await expect(page.getByRole("button", { name: /Show less/ })).toHaveCount(width === 1440 ? 1 : 2);
-        await page.waitForFunction(() => document.getAnimations().length === 0);
         await expect(page.locator(".newsletter-sheet").first()).toHaveCSS("color", "rgb(25, 49, 39)");
         await expect(page.locator(".newsletter-sheet").first()).toHaveCSS("background-color", "rgb(231, 222, 204)");
       }
@@ -276,13 +272,16 @@ test("Christmas artwork keeps its own colours in both modes", async ({ page }) =
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   const snapshot = () => page.evaluate(() => {
     const roots = document.querySelectorAll(".narnia-landscape, .thanks-hero, .xmas-frame");
-    return [...roots].flatMap((root) => [root, ...root.querySelectorAll("*")]).filter((element) => !element.closest(".visually-hidden")).map((element, index) => {
+    // The homepage newsletter preview reuses .newsletter-sheet, whose paper
+    // intentionally takes the aged --night-sheet tint at night (as on the
+    // newsletter pages); that zone is covered by the newsletter checks.
+    return [...roots].flatMap((root) => [root, ...root.querySelectorAll("*")]).filter((element) => !element.closest(".visually-hidden") && !element.closest(".thanks-hero .newsletter-sheet")).map((element, index) => {
       const style = getComputedStyle(element);
       const ownText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
       return [index, element.tagName, element.className, ownText ? style.color : "", style.backgroundColor, style.backgroundImage, style.borderTopWidth === "0px" ? "" : style.borderColor, style.boxShadow].join("|");
     });
   });
-  for (const route of ["/", "/events/christmas-fayre-2026/"]) {
+  for (const route of ["/"]) {
     await page.goto(route);
     await freezeTransitions(page);
     let toggle = await openThemeToggle(page);
@@ -316,7 +315,8 @@ test("hero panel keeps visible focus outlines and heading accent in both modes",
     throw new Error(`could not tab to ${selector}`);
   };
   await page.clock.setFixedTime(new Date("2026-11-05T21:00:00Z"));
-  const heroLinks = [".thanks-hero__actions .button:nth-of-type(1)", ".thanks-hero__actions .button:nth-of-type(2)"];
+  // Nick, 6 Dec 2026: the supporters CTA left the hero; one button remains.
+  const heroLinks = [".thanks-hero__actions .button:nth-of-type(1)"];
   for (const width of [390, 1280]) {
     for (const zoom of [false, true]) {
       await page.setViewportSize({ width, height: 844 });

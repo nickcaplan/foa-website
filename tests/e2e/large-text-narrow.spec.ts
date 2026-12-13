@@ -91,6 +91,20 @@ for (const theme of ["day", "night"] as const) {
       }
     });
 
+    test("homepage newsletter preview stays contained at enlarged text", async ({ page }) => {
+      await page.goto("/");
+      await useLargeText(page);
+      // Nick, 12 Dec 2026: the compact newsletter preview replaced the photo
+      // grid; it must stay on screen and readable at 200% text on 320px.
+      const teaser = page.locator(".thanks-hero__newsletter");
+      await expect(teaser).toBeVisible();
+      await expect(teaser.getByRole("link", { name: /Read in full/ })).toBeVisible();
+      const box = await teaser.boundingBox();
+      expect(box!.x).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+
     test("footer links stay on screen and the columns stack when they cannot sit side by side", async ({ page }) => {
       await page.goto("/");
       await useLargeText(page);
@@ -141,16 +155,7 @@ for (const theme of ["day", "night"] as const) {
       expect(spill, "text that runs past the parchment edge").toEqual([]);
     });
 
-    test("Christmas Fayre When, Where and Led by rows wrap instead of clipping", async ({ page }) => {
-      await page.goto("/events/christmas-fayre-2026/");
-      await useLargeText(page);
-      const rights = await page.locator(".xmas-facts dd, .xmas-facts dd *").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
-      expect(Math.max(...rights)).toBeLessThanOrEqual(320);
-      const button = page.locator(".xmas-actions .button").first();
-      const radius = await button.evaluate((element) => parseFloat(getComputedStyle(element).borderTopLeftRadius));
-      const height = await button.evaluate((element) => element.getBoundingClientRect().height);
-      expect(radius, "a button that wraps onto several lines is a rounded box, not an oval").toBeLessThan(height / 2);
-    });
+
 
     test("About panel and its buttons stay inside the panel without breaking words", async ({ page }) => {
       await page.goto("/about/");

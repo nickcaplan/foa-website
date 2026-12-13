@@ -19,9 +19,9 @@ for (const width of [320, 390, 768, 1023]) {
       expect(before!.width).toBe(48);
       expect(before!.height).toBe(48);
       expect(before!.x + before!.width).toBeLessThanOrEqual(width);
-      if(["/", "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/"].includes(route)) {
+      if(route === "/") {
         // Approved: these pages open with the homepage identity bar on mobile.
-        await expect(page.locator(route === '/' ? '.thanks-hero h1' : '.narnia-landscape h1')).toHaveText(route === '/' ? 'A magical afternoon' : route === '/christmas-fayre-supporters/' ? 'Fayre Supporters' : 'Christmas Fayre');
+        await expect(page.locator('.thanks-hero h1')).toHaveText('An afternoon to remember');
         await expect(page.locator('.homepage-mobile-identity')).toBeVisible();
       } else if(route === "/404.html") {
         // Approved: the 404 page shows the large crying logo instead of the small heading logo.
@@ -34,28 +34,46 @@ for (const width of [320, 390, 768, 1023]) {
         expect(logoBox.x + logoBox.width, route).toBeLessThan(before!.x);
         await expect(logo.locator("p, strong, span")).toHaveCount(0);
         const heading = (await page.locator(".mobile-page-heading-copy:visible").boundingBox())!;
-        expect(logoBox.width, `${route}: approved 128px logo size`).toBe(128);
+        // 12 Dec 2026: the newsletter hub hero is the shared compact variant,
+        // with a deliberate 4rem crest and 16px panel padding; every other
+        // page keeps the approved 128px crest and 40px top anchor.
+        const compactHero = route === "/newsletter/";
+        expect(logoBox.width, `${route}: approved ${compactHero ? 64 : 128}px logo size`).toBe(compactHero ? 64 : 128);
         expect(logoBox.x, `${route}: consistent left anchor`).toBe(32);
-        expect(logoBox.y, `${route}: consistent top anchor`).toBe(40);
+        expect(logoBox.y, `${route}: consistent top anchor`).toBe(compactHero ? 32 : 40);
         if(route.includes("fireworks"))expect(heading.y, `${route}: heading stacks below the crest`).toBeGreaterThanOrEqual(logoBox.y+logoBox.height);
         else expect(heading.x, `${route}: the heading sits beside the logo`).toBeGreaterThanOrEqual(logoBox.x + logoBox.width);
       }
-      const logoBottom = route === "/404.html" ? 0 : await page.locator(["/", "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/"].includes(route) ? ".homepage-mobile-identity" : ".mobile-page-logo:visible").evaluate((element) => element.getBoundingClientRect().bottom);
+      const logoBottom = route === "/404.html" ? 0 : await page.locator(route === "/" ? ".homepage-mobile-identity" : ".mobile-page-logo:visible").evaluate((element) => element.getBoundingClientRect().bottom);
       const panel = page.locator(".view-hero");
       if (await panel.count()) {
         // Identity-bar routes open with the bar flush to the top, so the hero panel starts below it instead of at the usual 16px.
-        const identityBarRoute = ["/", "/events/christmas-fayre-2026/", "/christmas-fayre-supporters/"].includes(route);
+        const identityBarRoute = route === "/";
         expect((await panel.boundingBox())!.y, route).toBe(identityBarRoute ? logoBottom : 16);
         const eyebrow = await panel.locator(".eyebrow").boundingBox();
         expect(eyebrow!.y, `${route}: eyebrow should clear the floating controls`).toBeGreaterThanOrEqual(before!.y + before!.height);
         const introElement = panel.locator(".view-hero-copy > p");
         // Committee's mobile hero ends with the vacancy group, not a repeated intro.
         const compactCommittee = route === "/committee/" && width < 768;
+        // Archived issue pages use a wayfinding link instead of a generic
+        // intro; the hub and latest issue have no return link. Panel checks still run.
+        const newsletterIssueRoute = route.startsWith("/newsletter/") && route !== "/newsletter/";
+        const newsletterRoute = route.startsWith("/newsletter/");
+        const noIntro = compactCommittee || newsletterRoute;
+        if (newsletterIssueRoute && route !== "/newsletter/christmas-round-up-2026/") {
+          const wayfinding = panel.getByRole("link", { name: "All Newsletters", exact: true });
+          await expect(wayfinding, route).toBeVisible();
+          const linkBox = (await wayfinding.boundingBox())!;
+          expect(linkBox.y, `${route}: wayfinding clears the burger and crest`).toBeGreaterThanOrEqual(Math.max(before!.y + before!.height, logoBottom));
+        }
+        if (newsletterRoute) {
+          await expect(introElement, route).toHaveCount(0);
+        }
         if (compactCommittee) {
           await expect(introElement).toBeHidden();
           await expect(panel.getByRole("navigation", { name: "Current role vacancies" })).toBeVisible();
         }
-        const intro = compactCommittee ? null : (await introElement.boundingBox())!;
+        const intro = noIntro ? null : (await introElement.boundingBox())!;
         if (identityBarRoute) {
           // Approved: the art competition hero carries no logo; the identity bar above it links home.
           await expect(panel.locator(".page-logo-home"), route).toHaveCount(0);
@@ -63,14 +81,14 @@ for (const width of [320, 390, 768, 1023]) {
         } else {
           await expect(panel.locator(".page-logo-home"), route).toBeVisible();
           const logo = (await panel.locator(".page-logo-home").boundingBox())!;
-          if (!compactCommittee) {
+          if (!noIntro) {
             expect(intro!.x, `${route}: introduction uses the full panel width`).toBe(logo.x);
             expect(intro!.y, `${route}: introduction sits below the logo`).toBeGreaterThanOrEqual(logoBottom);
           }
         }
       }
       const stage = page.locator(".fw-stage, .xmas-stage");
-      if (await stage.count() && route !== "/events/christmas-fayre-2026/") {
+      if (await stage.count()) {
         expect((await stage.boundingBox())!.y, `${route}: artwork starts at the top without a logo strip`).toBe(0);
         await expect(stage.locator(".page-logo-home"), route).toBeVisible();
         await expect(page.locator("#main-content")).toHaveCSS("padding-top", "0px");
@@ -89,13 +107,6 @@ for (const width of [320, 390, 768, 1023]) {
           expect(title!.y, `${route}: heading should clear the floating controls`).toBeGreaterThanOrEqual(before!.y + before!.height);
           await expect(page.locator("main h1 span")).toHaveCSS("display", "block");
           await expect(page.locator(".event-hero-intro")).toHaveCSS("margin-top", "12px");
-        }
-        if (route === "/events/christmas-fayre-2026/") {
-          await expect(page.locator(".xmas-baubles--desktop")).toBeHidden();
-          await expect(page.locator(".xmas-baubles--mobile")).toBeVisible();
-          const baubles = (await page.locator(".xmas-baubles--mobile").boundingBox())!;
-          const title = (await page.locator("#xmas-title").boundingBox())!;
-          expect(baubles.y, "Baubles must not push the opening logo down").toBeGreaterThanOrEqual(title.y + title.height);
         }
       }
       const overlapping = await page.locator("main h1, main h2, main p, main a, main button").evaluateAll((elements) => {
@@ -134,7 +145,7 @@ for (const width of [320, 390, 768, 1023]) {
       if (route !== "/" && route !== "/404.html") {
         await page.goto(route);
         // Identity-bar routes link home from the bar; standard pages from the mobile hero logo.
-        const homeLink = ["/events/christmas-fayre-2026/", "/christmas-fayre-supporters/"].includes(route) ? ".homepage-mobile-identity__home" : ".page-logo-home:visible";
+        const homeLink = ".page-logo-home:visible";
         await page.locator(homeLink).click();
         await expect(page).toHaveURL(/\/$/);
         await expect(page.locator("body")).toHaveClass("homepage");
@@ -174,7 +185,7 @@ for (const width of [1280, 1440]) {
 for (const width of [320, 390]) {
   test(`${width}px at 200% text: the burger keeps its 48px size`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/christmas-fayre-supporters/");
+    await page.goto("/");
     await page.evaluate(() => document.documentElement.style.fontSize = "32px");
     const trigger = page.getByRole("button", { name: "Open menu" });
     await expect(trigger).toBeVisible();

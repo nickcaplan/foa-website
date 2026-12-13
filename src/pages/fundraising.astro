@@ -33,7 +33,7 @@ const updated = ordinalDateFormatter({ year: "numeric", timeZone: "Europe/London
     </div>
   </section>
 
-  <section class="content-section content-section--compact tinted-section" aria-labelledby="priorities-title">
+  <section id="priorities" class="content-section content-section--compact tinted-section" aria-labelledby="priorities-title">
     <div class="site-width">
       <div class="section-heading"><p class="eyebrow">This year's priorities</p><h2 id="priorities-title">What we're raising money for.</h2><p>These priorities were approved at the September 2026 AGM, with estimated costs totalling {money(planned)}. Approval doesn't mean they have already been funded or bought.</p></div>
       <div class="fundraising-priorities">{appeal.priorities.map(({ title, estimate, description }) => <article class="fundraising-priority"><h3>{title}</h3><p class="fundraising-estimate">{money(estimate)} <span>estimated</span></p><p>{description}</p></article>)}</div>

@@ -86,9 +86,11 @@ test("the newsletter page presents the latest issue first and archives the rest"
   assert.ok(latestStart !== -1 && archiveStart > latestStart, "latest section should come before the archive");
 
   const escape = (text) => text.replaceAll("&", "&amp;");
-  // The page h1 names the latest issue; every paper sheet also carries its
+  // The page h1 names the latest issue. From 10 Dec 2026 the Christmas issue
+  // keeps its short title in the hero with a non-breaking hyphen and does not
+  // repeat it on the paper (Nick's approved mock); other papers carry their
   // original collection title beneath the letterhead.
-  const heroTitle = (title) => escape(`${title.replace(/\s+News$/, "").trim()} Newsletter`);
+  const heroTitle = (title) => title === "Christmas Round-up" ? "Christmas Round\u2011up" : escape(`${title.replace(/\s+News$/, "").trim()} Newsletter`);
   const beforeArchive = html.slice(0, archiveStart);
   const latestSection = html.slice(latestStart, archiveStart);
   const archiveSection = html.slice(archiveStart, html.indexOf('<aside class="newsletter-issue-index"'));
@@ -97,7 +99,13 @@ test("the newsletter page presents the latest issue first and archives the rest"
     if (data.latest) {
       assert.ok(beforeArchive.includes(`<h1>${heroTitle(data.title)}</h1>`), `${id} is marked latest but its title does not name the page`);
       assert.ok(latestSection.includes("newsletter-issue newsletter-sheet"), "latest section should present the issue sheet");
-      assert.ok(latestSection.includes(`<p class="newsletter-summary-label">${title}</p>`), `${id} should show its collection title on the paper`);
+      if (id === "christmas-round-up-2026") {
+        // One title only, in the hero (Nick, 10 Dec 2026): the paper must not
+        // repeat it.
+        assert.ok(!latestSection.includes('<p class="newsletter-summary-label'), `${id} should not repeat its title on the paper`);
+      } else {
+        assert.ok(latestSection.includes(`<p class="newsletter-summary-label">${title}</p>`), `${id} should show its collection title on the paper`);
+      }
       assert.ok(!archiveSection.includes(`>${title}<`), `${id} is latest but also appears in the archive`);
     } else {
       assert.ok(archiveSection.includes(title), `${id} should be in the archive`);
@@ -108,10 +116,8 @@ test("the newsletter page presents the latest issue first and archives the rest"
 
 test("newsletter letterheads show just the publication date without an email label", async () => {
   const newsletters = await loadCollection("newsletters");
-  const fullHtml = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
-  // The inert next-issue preview has its own letterhead; only published issues are counted here.
-  const html = fullHtml;
-  const dates = [...html.matchAll(/<time class="newsletter-letterhead-date" datetime="([^"]+)">([^<]+)<\/time>/g)];
+  const pages = await Promise.all(newsletters.map(({ id }) => readFile(path.join(dist, "newsletter", id, "index.html"), "utf8")));
+  const dates = pages.flatMap(html => [...html.matchAll(/<time class="newsletter-letterhead-date" datetime="([^"]+)">([^<]+)<\/time>/g)]);
   assert.equal(dates.length, newsletters.length);
   const formatter = ordinalDateFormatter({ weekday: "long", timeZone: "UTC" });
   for (const [, datetime, label] of dates) {
@@ -120,8 +126,7 @@ test("newsletter letterheads show just the publication date without an email lab
 });
 
 test("the half term newsletter omits email-only copy and renders clean links", async () => {
-  const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
-  const latest = html.slice(html.indexOf('id="newsletter-issue-half-term-2026"'), html.indexOf('id="newsletter-issue-autumn-term-2026"'));
+  const latest = await readFile(path.join(dist, "newsletter", "half-term-2026", "index.html"), "utf8");
   assert.ok(latest.includes("Friday 16th October"));
   assert.ok(latest.includes('datetime="2026-10-16T00:00:00.000Z"'));
   assert.ok(latest.includes("two-week half term break"));
@@ -135,9 +140,9 @@ test("the half term newsletter omits email-only copy and renders clean links", a
 });
 
 test("newsletter links to our pages stay internal while ticket links remain external", async () => {
-  const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
-  const latest = html.slice(html.indexOf('id="newsletter-issue-half-term-2026"'), html.indexOf('id="newsletter-issue-autumn-term-2026"'));
-  const links = [...latest.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
+  const html = await readFile(path.join(dist, "newsletter", "half-term-2026", "index.html"), "utf8");
+  const archiveBody = html.slice(html.indexOf('<article class="newsletter-issue newsletter-sheet"'), html.indexOf('</article>'));
+  const links = [...archiveBody.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)];
   for (const route of ["/events/fireworks-2026/", "/fireworks-volunteering/", "/events/christmas-fayre-2026/", "/uniform/", "/fundraising/", "/"]) {
     const link = links.find(([, attributes]) => {
       const href = attributes.match(/href="([^"]+)"/)?.[1];
@@ -154,22 +159,21 @@ test("newsletter links to our pages stay internal while ticket links remain exte
   assert.match(ticketLink[2], /external-link-icon/);
 });
 
-test("newsletter expansion offers an inert faded peek and a clear primary action", async () => {
+test("newsletter hub has a full latest issue and one same-tab action per archive card", async () => {
   const html = await readFile(path.join(dist, "newsletter", "index.html"), "utf8");
   const newsletters = await loadCollection("newsletters");
-  const expandableCount = newsletters.filter(({ data }) => (data.sections?.length ?? 0) > (data.latest ? 3 : 1)).length;
-  const peeks = [...html.matchAll(/<div class="newsletter-peek"([^>]*)>/g)];
-  assert.equal(peeks.length, expandableCount);
-  for (const [, attributes] of peeks) {
-    assert.match(attributes, /aria-hidden="true"/);
-    assert.match(attributes, /\binert\b/);
+  const latest = html.slice(html.indexOf('<article class="newsletter-issue newsletter-sheet"'), html.indexOf('<section class="newsletter-section newsletter-board newsletter-archive"'));
+  assert.match(latest, /Funds raised this term/);
+  assert.match(latest, /priorities/);
+  assert.doesNotMatch(latest, /newsletter-archive-link|newsletter-peek/);
+  const cards = [...html.matchAll(/<article class="newsletter-summary newsletter-sheet"[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.equal(cards.length, newsletters.filter(({ data }) => !data.latest).length);
+  for (const [, card] of cards) {
+    assert.match(card, /newsletter-summary-excerpt/);
+    assert.doesNotMatch(card, /newsletter-letterhead|newsletter-peek|Open issue page|Show less|<button|target=/);
+    assert.equal((card.match(/<a\b/g) ?? []).length, 1);
+    assert.match(card, /newsletter-archive-link[^>]* href="[^"]*\/newsletter\/[^/"]+\/" aria-label="Read in full:/);
   }
-  const buttons = [...html.matchAll(/<button class="button button--primary newsletter-read-more"[^>]*>([\s\S]*?)<\/button>/g)];
-  assert.equal(buttons.length, expandableCount);
-  assert.ok(buttons.every(([, content]) => content.replace(/<[^>]+>/g, "").includes("Read in full")));
-  const latestPeek = html.slice(html.indexOf('class="newsletter-peek"'), html.indexOf('id="newsletter-latest-more"'));
-  assert.ok(latestPeek.includes("Pre-loved Uniform"));
-  assert.ok(latestPeek.includes("wherever you are"), "the fade continues into the following section rather than leaving blank space");
 });
 
 test("committee entries have unique display order, names, roles and existing portraits", async () => {

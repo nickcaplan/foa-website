@@ -5,7 +5,7 @@ import{expect,test}from'@playwright/test';
 // overrides inlined in the body applied after first paint. The fix bundles every
 // hero rule into the head stylesheet; this test guards it with cold contexts and a
 // buffered LayoutShift observer, exactly like QA's reproduction.
-const pages:[string,string][]=[['event','/events/christmas-fayre-2026/'],['homepage','/']];
+const pages:[string,string][]=[['homepage','/']];
 for(const [name,route] of pages) for(const width of [390,1440]) test(`no load-time layout shift on ${name} at ${width}`,async({browser})=>{
  const context=await browser.newContext({viewport:{width,height:900}});
  const page=await context.newPage();
@@ -32,11 +32,13 @@ for(const [name,route] of pages) test(`hero styles ship in the head, not the bod
  const html=await (await request.get(route)).text();
  const body=html.split(/<body[^>]*>/i)[1]??'';
  const head=html.split(/<\/head>/i)[0]??'';
- const bodyHeroStyles=[...body.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].filter(m=>/xmas-hero|fayre-hero|narnia-landscape/.test(m[1])&&/padding|margin|min-height|font-size|line-height/.test(m[1]));
+ const bodyHeroStyles=[...body.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].filter(m=>/thanks-hero/.test(m[1])&&/padding|margin|min-height|font-size|line-height/.test(m[1]));
  expect(bodyHeroStyles.length,`${route} inlines hero CSS in the body (the #182 mechanism)`).toBe(0);
  const headCss=[...head.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/gi)].map(m=>m[1]);
  expect(headCss.length,`${route} links no head stylesheet`).toBeGreaterThan(0);
  let bundled='';
  for(const href of headCss) bundled+=await (await request.get(href)).text();
- expect(bundled,`${route} hero rules missing from the head stylesheet`).toMatch(/xmas-hero|fayre-hero|narnia-landscape/);
+ // Small page-scoped styles may ship inline in the head rather than the external sheet.
+ bundled+=[...head.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join('');
+ expect(bundled,`${route} hero rules missing from the head`).toMatch(/thanks-hero/);
 });
