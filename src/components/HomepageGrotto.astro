@@ -15,10 +15,12 @@ const photos = [
     <div class="grotto-gallery">
       {photos.map(({ slug, caption, alt }) => (
         <figure>
-          <img src={withBase(`/events/${slug}-480.webp`)}
-            srcset={`${withBase(`/events/${slug}-480.webp`)} 480w, ${withBase(`/events/${slug}-960.webp`)} 960w`}
-            sizes="(min-width: 48rem) min(48vw, 38rem), calc(100vw - 2rem)"
-            width="960" height="720" alt={alt} loading="lazy" decoding="async" />
+          <div class="grotto-gallery__frame">
+            <img src={withBase(`/events/${slug}-480.webp`)}
+              srcset={`${withBase(`/events/${slug}-480.webp`)} 480w, ${withBase(`/events/${slug}-960.webp`)} 960w`}
+              sizes="(min-width: 48rem) min(48vw, 38rem), calc(100vw - 2rem)"
+              width="960" height="720" alt={alt} loading="lazy" decoding="async" />
+          </div>
           <figcaption>{caption}</figcaption>
         </figure>
       ))}
@@ -39,7 +41,14 @@ const photos = [
 
   figure { margin: 0; min-width: 0; }
 
-  img { display: block; width: 100%; height: auto; border-radius: 0.2rem; }
+  .grotto-gallery__frame {
+    padding: clamp(4px, 0.75vw, 8px);
+    border: 1px solid var(--line);
+    border-radius: min(var(--radius-sm), 12px);
+    background: var(--paper-deep);
+  }
+
+  img { display: block; width: 100%; height: auto; border-radius: 0.25rem; }
 
   figcaption {
     margin-block-start: 0.35em;
