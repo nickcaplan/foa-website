@@ -61,7 +61,7 @@ test("supporter strip logos never paint as empty boxes", async () => {
   // Nick, 6 Dec 2026: the supporters moved to the homepage hero; the strip
   // logos fade in rather than painting as empty tiles.
   const html = await read("index.html");
-  const section = html.split('class="thanks-hero__sponsors"')[1]?.split("</main>")[0];
+  const section = html.split('class="thanks-hero__sponsors"')[1]?.split('<div class="thanks-hero__actions"')[0];
   assert.ok(section, "homepage supporters strip found");
   const cards = [...section.matchAll(/<img\b[^>]*loading="lazy"[^>]*>/g)];
   for (const m of cards) {

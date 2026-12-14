@@ -1,0 +1,51 @@
+---
+import { withBase } from "../lib/urls";
+
+const photos = [
+  { slug: "grotto-santa", caption: "Santa at the grotto", alt: "Santa waves, with four adults behind him beside a decorated Christmas tree." },
+  { slug: "grotto-group", caption: "A group photo at the grotto", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents." },
+];
+---
+<section class="content-section content-section--compact content-section--desktop-snug" aria-labelledby="homepage-grotto-title">
+  <div class="site-width">
+    <div class="section-heading">
+      <h2 id="homepage-grotto-title">Santa's Grotto</h2>
+      <p><time datetime="2026-12-14">Monday 14th December 2026</time></p>
+    </div>
+    <div class="grotto-gallery">
+      {photos.map(({ slug, caption, alt }) => (
+        <figure>
+          <img src={withBase(`/events/${slug}-480.webp`)}
+            srcset={`${withBase(`/events/${slug}-480.webp`)} 480w, ${withBase(`/events/${slug}-960.webp`)} 960w`}
+            sizes="(min-width: 48rem) min(48vw, 38rem), calc(100vw - 2rem)"
+            width="960" height="720" alt={alt} loading="lazy" decoding="async" />
+          <figcaption>{caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grotto-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.5rem, 2vw, 1rem);
+  }
+
+  @media (min-width: 48rem) {
+    .grotto-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  figure { margin: 0; min-width: 0; }
+
+  img { display: block; width: 100%; height: auto; border-radius: 0.2rem; }
+
+  figcaption {
+    margin-block-start: 0.35em;
+    color: var(--ink-soft);
+    font-size: 0.78em;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+</style>

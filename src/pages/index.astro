@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import HomepageThankYou from "../components/HomepageThankYou.astro";
+import HomepageGrotto from "../components/HomepageGrotto.astro";
 import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
 import EventVisibilityInit from "../components/EventVisibilityInit.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -17,6 +18,7 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
       <HomepageThankYou />
     </div>
   </section>
+  <HomepageGrotto />
   <section class="fundraising-update" aria-labelledby="fundraising-update-title">
     <div class="site-width">
       <FundraisingSummary appeal={appeal} />
