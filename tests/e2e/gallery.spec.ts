@@ -17,6 +17,27 @@ test("gallery defaults to all photos, filters by event and keeps the count", asy
   await expect(page.getByRole("button", { name: "Grotto" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("selecting an album does not move or resize filters at either width", async ({ page }) => {
+  await open(page);
+  const filters = page.getByRole("group", { name: "Filter photos by event" });
+  const geometry = () => filters.getByRole("button").evaluateAll((buttons) => buttons.map((button) => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    return { x, y, width, height };
+  }));
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await filters.getByRole("button", { name: "All photos" }).click();
+    const initial = await geometry();
+    for (const name of ["Christmas Fayre", "Grotto", "All photos"]) {
+      const button = filters.getByRole("button", { name });
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      expect(await geometry()).toEqual(initial);
+    }
+  }
+});
+
 test("a tile opens its exact position in the filtered set, with arrows, keyboard, swipe and focus return", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Grotto" }).click();

@@ -73,11 +73,11 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
   .gallery-filters[hidden] { display: none; }
   .gallery-filter {
-    font: inherit; cursor: pointer; min-height: 2.75rem; padding: 0.5rem 1.2rem;
+    font: inherit; font-weight: 700; cursor: pointer; min-height: 2.75rem; padding: 0.5rem 1.2rem;
     border: 1px solid var(--line); border-radius: 999px;
     background: var(--surface); color: var(--ink);
   }
-  .gallery-filter[aria-pressed="true"] { background: var(--action-background); border-color: var(--action-background); color: var(--action-foreground); font-weight: 700; }
+  .gallery-filter[aria-pressed="true"] { background: var(--action-background); border-color: var(--action-background); color: var(--action-foreground); }
 
   .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
   .gallery-head h2 { color: var(--heading); margin: 0; }
