@@ -86,7 +86,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   /* The shared skip link can run past a 320px screen at enlarged text once its focus ring is added; keep it (and its ring) on screen on this page. */
   body:has(.gallery-page) .skip-link { box-sizing: border-box; max-width: calc(100vw - 1.5rem - 12px); }
   .gallery-page { --mobile-page-logo-size: 4rem; }
-  .gallery-title { margin: 0 0 0.75rem; font-size: 1.5rem; color: var(--heading); }
+  .gallery-title { margin: 0 0 0.75rem; font-family: var(--font-display); font-size: clamp(2.65rem, 6vw, 4rem); font-weight: 500; letter-spacing: -0.055em; line-height: 0.92; color: var(--heading); }
   .gallery-preview-tag { display: inline-block; vertical-align: middle; margin-left: 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.6rem; }
   @container (max-width: 11rem) {
     .gallery-preview-tag { font-size: 0.6rem; letter-spacing: 0.02em; padding: 0.15rem 0.45rem; }
@@ -95,6 +95,9 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     /* Lift the crest off the top edge and keep the Preview tag clear of the fixed menu button. */
     .gallery-page .mobile-page-heading { padding-top: 1rem; }
     .gallery-title { padding-right: 3rem; }
+    /* Shared display serif at the compact newsletter size: cqi follows the
+       heading lane, and the var cap keeps whole words fitting at text zoom. */
+    .gallery-title { font-size: min(clamp(1.5rem, 13cqi, 2.1rem), var(--heading-zoom-cap)); }
   }
   /* Container em units follow text enlargement, unlike viewport media queries:
      once enlarged text squeezes the title lane, stack the crest above the
