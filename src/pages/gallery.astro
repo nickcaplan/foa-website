@@ -43,7 +43,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
         <h2 id="gallery-heading" data-gallery-heading>All photos</h2>
         <p class="gallery-count" data-gallery-count aria-live="polite">{photos.length} photos</p>
       </div>
-      <p class="gallery-hint">Choose a photo to see it in full, then swipe or use the arrows.</p>
+      <p class="gallery-hint">Choose a photo to see it in full, then swipe, pinch to zoom or use the arrows.</p>
 
       <ul class:list={["gallery-grid", { "gallery-grid--four": photos.length === 4 }]} role="list" aria-labelledby="gallery-heading">
         {photos.map((photo) => (
@@ -69,7 +69,9 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       <p class="gallery-viewer__title" data-viewer-title></p>
       <div class="gallery-viewer__barwrap"><div class="gallery-viewer__bar">
         <button type="button" class="gallery-viewer__arrow" data-prev aria-label="Previous photo">‹</button>
+        <button type="button" class="gallery-viewer__zoombtn" data-zoom-out aria-label="Zoom out" disabled>−</button>
         <p class="gallery-viewer__count" data-viewer-count aria-live="polite"></p>
+        <button type="button" class="gallery-viewer__zoombtn" data-zoom-in aria-label="Zoom in">+</button>
         <button type="button" class="gallery-viewer__arrow" data-next aria-label="Next photo">›</button>
       </div></div>
       <p class="gallery-viewer__album" data-viewer-album></p>
@@ -127,26 +129,39 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     width: 2.75rem; height: 2.75rem; border-radius: 50%;
     border: 1px solid rgb(255 255 255 / 45%); background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
   }
-  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; overflow: clip; position: relative; }
+  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; overflow: clip; position: relative; }
   .gallery-viewer__peek { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; visibility: hidden; }
   .gallery-viewer__stage[data-swiping] .gallery-viewer__peek:not([hidden]) { visibility: visible; }
   .gallery-viewer__stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; user-select: none; -webkit-user-drag: none; }
   .gallery-viewer__title { margin: 0.75rem 0 0; text-align: center; font-weight: 700; overflow-wrap: break-word; max-width: 100%; }
   .gallery-viewer__barwrap { width: 100%; max-width: 20rem; container-type: inline-size; }
-  .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.75rem; width: 100%; margin-top: 0.75rem; }
-  @container (max-width: 14rem) {
-    .gallery-viewer__bar { grid-template-columns: 2.75rem 1fr 2.75rem; }
+  .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem; align-items: center; gap: 0.75rem; width: 100%; margin-top: 0.75rem; }
+  @container (max-width: 17rem) {
+    .gallery-viewer__bar { grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; }
     .gallery-viewer__count { grid-column: 1 / -1; grid-row: 1; }
     .gallery-viewer__arrow[data-prev] { grid-column: 1; grid-row: 2; }
     .gallery-viewer__arrow[data-next] { grid-column: 3; grid-row: 2; }
+    .gallery-viewer__zoombtn[data-zoom-out] { grid-column: 1; grid-row: 3; }
+    .gallery-viewer__zoombtn[data-zoom-in] { grid-column: 3; grid-row: 3; }
   }
   .gallery-viewer__count { margin: 0; text-align: center; white-space: nowrap; font-size: 0.8rem; }
   .gallery-viewer__album { margin: 0.5rem 0 0; text-align: center; font-size: 0.9rem; color: rgb(255 255 255 / 80%); }
-  .gallery-viewer__arrow {
+  .gallery-viewer__arrow, .gallery-viewer__zoombtn {
     width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 45%);
     background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
   }
-  .gallery-viewer__arrow:disabled { opacity: 0.35; cursor: default; }
+  .gallery-viewer__arrow:disabled, .gallery-viewer__zoombtn:disabled { opacity: 0.35; cursor: default; }
+  /* Landscape: the photo fills the screen and the controls overlay it. */
+  @media (orientation: landscape) {
+    .gallery-viewer__top { position: absolute; top: 0; right: 0; z-index: 2; }
+    .gallery-viewer__scroll { display: block; position: relative; overflow: hidden; padding: 0; }
+    .gallery-viewer__stage { position: absolute; inset: 0; height: 100%; }
+    .gallery-viewer__stage img { border-radius: 0; }
+    .gallery-viewer__title { position: absolute; top: 0.75rem; bottom: auto; left: 1rem; right: 6rem; z-index: 2; margin: 0; text-align: left; text-shadow: 0 1px 4px rgb(0 0 0 / 85%); }
+    .gallery-viewer__album { position: absolute; top: 2.5rem; bottom: auto; left: 1rem; z-index: 2; margin: 0; text-align: left; text-shadow: 0 1px 4px rgb(0 0 0 / 85%); }
+    .gallery-viewer__barwrap { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0.5rem; z-index: 2; width: min(20rem, calc(100% - 1rem)); }
+    .gallery-viewer__bar { width: auto; margin-top: 0; padding: 0.3rem 0.55rem; background: rgb(12 20 16 / 60%); border-radius: 999px; }
+  }
   .gallery-viewer__arrow--hint { background: rgb(255 255 255 / 25%); border-color: #fff; }
   .gallery-viewer button:focus-visible { outline: 3px solid #ffc571; outline-offset: 2px; }
 </style>
@@ -169,6 +184,9 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     const album_ = viewer.querySelector<HTMLElement>("[data-viewer-album]")!;
     const counter = viewer.querySelector<HTMLElement>("[data-viewer-count]")!;
     const prev = viewer.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const zoomInBtn = viewer.querySelector<HTMLButtonElement>("[data-zoom-in]")!;
+    const zoomOutBtn = viewer.querySelector<HTMLButtonElement>("[data-zoom-out]")!;
+    const scroller = viewer.querySelector<HTMLElement>(".gallery-viewer__scroll")!;
     const next = viewer.querySelector<HTMLButtonElement>("[data-next]")!;
     let album = "";
     let index = 0;
@@ -200,9 +218,17 @@ const albums = [...new Set(photos.map(({ album }) => album))];
         else preview.removeAttribute("src");
       }
     };
+    const resetZoom = () => {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+      zoomInBtn.disabled = false;
+      zoomOutBtn.disabled = true;
+    };
     const show = (position: number) => {
       const list = visible();
       index = Math.min(Math.max(position, 0), list.length - 1);
+      resetZoom();
       const tile = list[index].querySelector<HTMLAnchorElement>("a")!;
       image.src = tile.dataset.full!;
       image.alt = tile.dataset.alt!;
@@ -236,12 +262,70 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     viewer.addEventListener("keydown", (event) => {
       if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
       if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+      if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(zoom * 1.6); }
+      if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(zoom / 1.6); }
+      if (event.key === "0") { event.preventDefault(); setZoom(1); }
     });
 
     // Swipe feedback: a deliberate horizontal drag moves the photo with the finger inside its stage;
     // controls stay fixed. Vertical gestures keep native scrolling, short or canceled drags snap back,
     // the ends resist without wrapping, and reduced-motion users keep swipe navigation with no movement.
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Zoom state: scale 1..MAX_ZOOM with pan offsets, applied around the stage centre.
+    const MAX_ZOOM = 4;
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    const stagePoint = (clientX: number, clientY: number) => {
+      const rect = stage.getBoundingClientRect();
+      return { x: clientX - (rect.left + rect.width / 2), y: clientY - (rect.top + rect.height / 2) };
+    };
+    const clampPan = () => {
+      if (zoom <= 1) { panX = 0; panY = 0; return; }
+      const maxX = Math.max(0, (image.clientWidth * zoom - stage.clientWidth) / 2);
+      const maxY = Math.max(0, (image.clientHeight * zoom - stage.clientHeight) / 2);
+      panX = Math.min(maxX, Math.max(-maxX, panX));
+      panY = Math.min(maxY, Math.max(-maxY, panY));
+    };
+    const renderZoom = (transition = "") => {
+      image.style.transition = transition;
+      if (zoom <= 1) image.style.transform = "";
+      else {
+        clampPan();
+        image.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      }
+      zoomInBtn.disabled = zoom >= MAX_ZOOM;
+      zoomOutBtn.disabled = zoom <= 1;
+    };
+    const setZoom = (target: number, point = { x: 0, y: 0 }, animate = true) => {
+      const nextScale = Math.min(MAX_ZOOM, Math.max(1, target));
+      if (nextScale === zoom) { renderZoom(); return; }
+      // Keep the content under the gesture point stationary while the scale changes.
+      panX = point.x - (point.x - panX) * (nextScale / zoom);
+      panY = point.y - (point.y - panY) * (nextScale / zoom);
+      zoom = nextScale;
+      renderZoom(animate && !reduceMotion.matches ? "transform 160ms ease-out" : "");
+    };
+    zoomInBtn.addEventListener("click", () => setZoom(zoom * 1.6));
+    zoomOutBtn.addEventListener("click", () => setZoom(zoom / 1.6));
+    let tapZoomAt = 0;
+    stage.addEventListener("dblclick", (event) => {
+      event.preventDefault();
+      // Touch double-taps already zoomed via the pointer path; ignore their synthetic click pair.
+      if (performance.now() - tapZoomAt < 600) return;
+      setZoom(zoom > 1 ? 1 : 2.5, stagePoint(event.clientX, event.clientY));
+    });
+    stage.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.25 : 0.8), stagePoint(event.clientX, event.clientY), false);
+    }, { passive: false });
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinch: { d0: number; z0: number; x0: number; y0: number; m0: { x: number; y: number } } | null = null;
+    let panning = false;
+    let panX0 = 0;
+    let panY0 = 0;
+    let lastTap = { t: 0, x: 0, y: 0 };
+    let lastClientY = 0;
     let startX = 0;
     let startY = 0;
     let tracking = false;
@@ -271,6 +355,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       stage.removeAttribute("data-swiping");
       image.style.transition = "";
       image.style.transform = "";
+      resetZoom();
     };
     const snapBack = () => {
       if (reduceMotion.matches || (!dragging && !offsetAtStart)) { clearDrag(); return; }
@@ -278,6 +363,33 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       settleTimer = window.setTimeout(clearDrag, 200);
     };
     stage.addEventListener("pointerdown", (event) => {
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      lastClientY = event.clientY;
+      try { stage.setPointerCapture(event.pointerId); } catch { /* synthetic pointers in tests */ }
+      if (pointers.size === 2) {
+        // A second finger turns the gesture into a pinch. Any swipe drag snaps back;
+        // an existing zoomed pan simply continues into the pinch.
+        tracking = false;
+        if (dragging) snapBack();
+        dragging = false;
+        panning = false;
+        const [a, b] = [...pointers.values()];
+        pinch = {
+          d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+          z0: zoom, x0: panX, y0: panY,
+          m0: stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2),
+        };
+        return;
+      }
+      if (zoom > 1) {
+        // Zoomed: a single drag pans the photo instead of navigating.
+        panning = true;
+        panX0 = panX;
+        panY0 = panY;
+        startX = event.clientX;
+        startY = event.clientY;
+        return;
+      }
       tracking = true;
       dragging = false;
       vertical = false;
@@ -293,10 +405,34 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       }
       startX = event.clientX;
       startY = event.clientY;
-      stage.setPointerCapture(event.pointerId);
     });
     stage.addEventListener("pointermove", (event) => {
-      if (!tracking || vertical) return;
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const stepY = event.clientY - lastClientY;
+      lastClientY = event.clientY;
+      if (pinch) {
+        if (pointers.size < 2) return;
+        event.preventDefault();
+        const [a, b] = [...pointers.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        const mid = stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2);
+        const nextScale = Math.min(MAX_ZOOM, Math.max(1, pinch.z0 * distance / pinch.d0));
+        panX = mid.x - (nextScale / pinch.z0) * (pinch.m0.x - pinch.x0);
+        panY = mid.y - (nextScale / pinch.z0) * (pinch.m0.y - pinch.y0);
+        zoom = nextScale;
+        renderZoom();
+        return;
+      }
+      if (panning && zoom > 1) {
+        event.preventDefault();
+        panX = panX0 + (event.clientX - startX);
+        panY = panY0 + (event.clientY - startY);
+        renderZoom();
+        return;
+      }
+      if (vertical) { scroller.scrollTop -= stepY; return; }
+      if (!tracking) return;
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
       if (!dragging) {
@@ -351,7 +487,45 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       });
       dragging = false;
     };
-    stage.addEventListener("pointerup", (event) => finishDrag(event, false));
-    stage.addEventListener("pointercancel", (event) => finishDrag(event, true));
+    const endPointer = (event: PointerEvent, canceled: boolean) => {
+      pointers.delete(event.pointerId);
+      if (pinch) {
+        if (pointers.size < 2) {
+          pinch = null;
+          if (zoom <= 1.02) {
+            zoom = 1;
+            renderZoom(reduceMotion.matches ? "" : "transform 160ms ease-out");
+          }
+          // The remaining finger starts a fresh pan or swipe from where it rests.
+          const rest = [...pointers.values()][0];
+          if (rest) {
+            startX = rest.x;
+            startY = rest.y;
+            lastClientY = rest.y;
+            if (zoom > 1) { panning = true; panX0 = panX; panY0 = panY; }
+            else { tracking = true; dragging = false; vertical = false; offsetAtStart = 0; }
+          }
+        }
+        return;
+      }
+      if (panning) { panning = false; return; }
+      if (tracking && !dragging && !canceled && event.pointerType !== "mouse") {
+        const moved = Math.hypot(event.clientX - startX, event.clientY - startY);
+        if (moved < 10) {
+          const now = performance.now();
+          if (now - lastTap.t < 320 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 48) {
+            lastTap = { t: 0, x: 0, y: 0 };
+            tracking = false;
+            tapZoomAt = now;
+            setZoom(zoom > 1 ? 1 : 2.5, stagePoint(event.clientX, event.clientY));
+            return;
+          }
+          lastTap = { t: now, x: event.clientX, y: event.clientY };
+        }
+      }
+      finishDrag(event, canceled);
+    };
+    stage.addEventListener("pointerup", (event) => endPointer(event, false));
+    stage.addEventListener("pointercancel", (event) => endPointer(event, true));
   }
 </script>

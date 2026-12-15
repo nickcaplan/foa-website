@@ -365,3 +365,95 @@ test("at normal phone size the counter sits between the arrows without touching 
   expect(count.x + count.width).toBeLessThan(next.x - 4);
   expect(Math.abs(count.y + count.height / 2 - (prev.y + prev.height / 2))).toBeLessThan(8); // same row as the arrows
 });
+
+test("zoom controls, wheel, keyboard and double-click enlarge the photo and reset on navigation", async ({ page }) => {
+  await open(page);
+  await page.locator(".gallery-tile").first().click();
+  const image = page.locator("[data-viewer-image]");
+  const scale = () => image.evaluate((img) => {
+    const m = getComputedStyle(img).transform;
+    return m === "none" ? 1 : new DOMMatrixReadOnly(m).a;
+  });
+  const zoomOut = page.getByRole("button", { name: "Zoom out" });
+  const zoomIn = page.getByRole("button", { name: "Zoom in" });
+  await expect(zoomOut).toBeDisabled();
+  await zoomIn.click();
+  await expect.poll(scale).toBeCloseTo(1.6, 5);
+  await zoomIn.click();
+  await expect.poll(scale).toBeCloseTo(2.56, 5);
+  await expect(zoomOut).toBeEnabled();
+  await page.keyboard.press("-");
+  await expect.poll(scale).toBeCloseTo(1.6, 5);
+  await page.keyboard.press("0");
+  await expect.poll(scale).toBe(1);
+  await expect(zoomOut).toBeDisabled();
+  await image.dispatchEvent("dblclick", { clientX: 195, clientY: 300 });
+  await expect.poll(scale).toBeCloseTo(2.5, 5);
+  // A drag while zoomed pans the photo and never navigates.
+  const before = await image.evaluate((img) => { const m = new DOMMatrixReadOnly(getComputedStyle(img).transform); return { x: m.e, y: m.f }; });
+  const stage = page.locator("[data-stage]");
+  const box = (await stage.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 40, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator("[data-viewer-count]")).toHaveText("1 of 13");
+  const after = await image.evaluate((img) => { const m = new DOMMatrixReadOnly(getComputedStyle(img).transform); return { x: m.e, y: m.f }; });
+  expect(after.x).toBeLessThan(before.x);
+  // Navigation resets the zoom.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 13");
+  await expect.poll(scale).toBe(1);
+  await expect(zoomOut).toBeDisabled();
+});
+
+test("a two-finger pinch zooms in and out around the gesture", async ({ page }) => {
+  await open(page);
+  await page.locator(".gallery-tile").first().click();
+  const scale = await page.locator("[data-stage]").evaluate((stage) => {
+    const fire = (type: string, id: number, x: number, y: number) =>
+      stage.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: x, clientY: y, pointerType: "touch", bubbles: true, cancelable: true }));
+    const rect = stage.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    fire("pointerdown", 11, cx - 40, cy);
+    fire("pointerdown", 12, cx + 40, cy);
+    fire("pointermove", 11, cx - 110, cy);
+    fire("pointermove", 12, cx + 110, cy);
+    const img = stage.querySelector<HTMLImageElement>("[data-viewer-image]")!;
+    const grown = new DOMMatrixReadOnly(getComputedStyle(img).transform).a;
+    fire("pointermove", 11, cx - 40, cy);
+    fire("pointermove", 12, cx + 40, cy);
+    const shrunk = new DOMMatrixReadOnly(getComputedStyle(img).transform).a;
+    fire("pointerup", 11, cx - 40, cy);
+    fire("pointerup", 12, cx + 40, cy);
+    return { grown, shrunk, end: getComputedStyle(img).transform };
+  });
+  expect(scale.grown).toBeGreaterThan(2.5);
+  expect(scale.shrunk).toBeLessThan(scale.grown);
+  await expect(page.locator("[data-viewer-count]")).toHaveText("1 of 13");
+});
+
+test("in landscape the photo fills the screen with the controls overlaid", async ({ page }) => {
+  await open(page);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator(".gallery-tile").first().click();
+  const viewer = page.locator("[data-viewer]");
+  const stageBox = (await viewer.locator("[data-stage]").boundingBox())!;
+  expect(stageBox.width).toBeCloseTo(844, 0);
+  expect(stageBox.height).toBeCloseTo(390, 0);
+  // A landscape photo fills the height of the screen; a portrait one fills the width.
+  const imageBox = (await viewer.locator("[data-viewer-image]").boundingBox())!;
+  expect(Math.abs(imageBox.height - 390) < 2 || Math.abs(imageBox.width - 844) < 2).toBe(true);
+  // Title, album, counter and zoom controls overlay the photo instead of shrinking it.
+  for (const selector of ["[data-viewer-title]", "[data-viewer-album]", "[data-viewer-count]", "[data-zoom-in]", "[data-zoom-out]", "[data-close]"]) {
+    const box = (await viewer.locator(selector).boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(844);
+    expect(box.y + box.height).toBeLessThanOrEqual(390);
+  }
+  // Swipe navigation still works in the overlaid layout.
+  await page.getByRole("button", { name: "Next photo" }).click();
+  await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 13");
+});
