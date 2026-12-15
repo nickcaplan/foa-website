@@ -38,9 +38,13 @@ for (const width of [320, 390, 768, 1023]) {
         // with a deliberate 4rem crest and 16px panel padding; every other
         // page keeps the approved 128px crest and 40px top anchor.
         const compactHero = route === "/newsletter/";
-        expect(logoBox.width, `${route}: approved ${compactHero ? 64 : 128}px logo size`).toBe(compactHero ? 64 : 128);
-        expect(logoBox.x, `${route}: consistent left anchor`).toBe(32);
-        expect(logoBox.y, `${route}: consistent top anchor`).toBe(compactHero ? 32 : 40);
+        // 15 Dec 2026: the gallery drops the hero panel so the photos start
+        // sooner; its compact 4rem crest anchors to the 16px page inset
+        // instead of a padded panel corner.
+        const galleryHero = route === "/gallery/";
+        expect(logoBox.width, `${route}: approved ${compactHero || galleryHero ? 64 : 128}px logo size`).toBe(compactHero || galleryHero ? 64 : 128);
+        expect(logoBox.x, `${route}: consistent left anchor`).toBe(galleryHero ? (width >= 768 ? 24 : 16) : 32);
+        expect(logoBox.y, `${route}: consistent top anchor`).toBe(galleryHero ? 16 : compactHero ? 32 : 40);
         if(route.includes("fireworks"))expect(heading.y, `${route}: heading stacks below the crest`).toBeGreaterThanOrEqual(logoBox.y+logoBox.height);
         else expect(heading.x, `${route}: the heading sits beside the logo`).toBeGreaterThanOrEqual(logoBox.x + logoBox.width);
       }
