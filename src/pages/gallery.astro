@@ -59,6 +59,8 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       <div class="gallery-viewer__scroll">
       <div class="gallery-viewer__stage" data-stage>
         <img data-viewer-image alt="" />
+        <div class="gallery-viewer__peek" data-peek-prev aria-hidden="true" hidden><img alt="" /></div>
+        <div class="gallery-viewer__peek" data-peek-next aria-hidden="true" hidden><img alt="" /></div>
       </div>
       <p class="gallery-viewer__title" data-viewer-title></p>
       <div class="gallery-viewer__barwrap"><div class="gallery-viewer__bar">
@@ -121,7 +123,9 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     width: 2.75rem; height: 2.75rem; border-radius: 50%;
     border: 1px solid rgb(255 255 255 / 45%); background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
   }
-  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; overflow: clip; }
+  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; overflow: clip; position: relative; }
+  .gallery-viewer__peek { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; visibility: hidden; }
+  .gallery-viewer__stage[data-swiping] .gallery-viewer__peek:not([hidden]) { visibility: visible; }
   .gallery-viewer__stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; user-select: none; -webkit-user-drag: none; }
   .gallery-viewer__title { margin: 0.75rem 0 0; text-align: center; font-weight: 700; overflow-wrap: break-word; max-width: 100%; }
   .gallery-viewer__barwrap { width: 100%; max-width: 20rem; container-type: inline-size; }
@@ -153,6 +157,10 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     const viewer = root.querySelector<HTMLDialogElement>("[data-viewer]")!;
     const stage = viewer.querySelector<HTMLElement>("[data-stage]")!;
     const image = viewer.querySelector<HTMLImageElement>("[data-viewer-image]")!;
+    const peeks = [
+      { delta: -1, pane: stage.querySelector<HTMLElement>("[data-peek-prev]")! },
+      { delta: 1, pane: stage.querySelector<HTMLElement>("[data-peek-next]")! },
+    ];
     const title = viewer.querySelector<HTMLElement>("[data-viewer-title]")!;
     const album_ = viewer.querySelector<HTMLElement>("[data-viewer-album]")!;
     const counter = viewer.querySelector<HTMLElement>("[data-viewer-count]")!;
@@ -178,14 +186,14 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       if (button) applyFilter(button.dataset.album ?? "");
     });
 
-    const preloadAround = (position: number) => {
+    const loadNeighbours = (position: number) => {
       const list = visible();
-      for (const offset of [-1, 1]) {
-        const neighbour = list[position + offset]?.querySelector<HTMLAnchorElement>("a");
-        if (neighbour) {
-          const warm = new Image();
-          warm.src = neighbour.dataset.full!;
-        }
+      for (const { delta, pane } of peeks) {
+        const neighbour = list[position + delta]?.querySelector<HTMLAnchorElement>("a");
+        const preview = pane.querySelector<HTMLImageElement>("img")!;
+        pane.hidden = !neighbour;
+        if (neighbour) preview.src = neighbour.dataset.full!;
+        else preview.removeAttribute("src");
       }
     };
     const show = (position: number) => {
@@ -200,11 +208,11 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       counter.textContent = `${index + 1} of ${list.length}`;
       prev.disabled = index === 0;
       next.disabled = index === list.length - 1;
-      preloadAround(index);
+      loadNeighbours(index);
     };
     const step = (delta: number) => {
       const target = index + delta;
-      if (target >= 0 && target < visible().length) show(target);
+      if (target >= 0 && target < visible().length) { clearDrag(); show(target); }
     };
 
     root.querySelector(".gallery-grid")!.addEventListener("click", (event) => {
@@ -218,7 +226,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     });
     viewer.querySelector("[data-close]")!.addEventListener("click", () => viewer.close());
     viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
-    viewer.addEventListener("close", () => { opener?.focus(); opener = null; });
+    viewer.addEventListener("close", () => { clearDrag(); opener?.focus(); opener = null; });
     prev.addEventListener("click", () => step(-1));
     next.addEventListener("click", () => step(1));
     viewer.addEventListener("keydown", (event) => {
@@ -244,15 +252,25 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       settleTimer = 0;
       settleFrame = 0;
     };
+    const clampDrag = (offset: number) => Math.min(stage.clientWidth, Math.max(-stage.clientWidth, offset));
+    const paintDrag = (offset: number, transition = "") => {
+      stage.toggleAttribute("data-swiping", !reduceMotion.matches);
+      image.style.transition = transition;
+      image.style.transform = `translateX(${offset}px)`;
+      for (const { delta, pane } of peeks) {
+        pane.style.transition = transition;
+        pane.style.transform = `translateX(calc(${delta * 100}% + ${offset}px))`;
+      }
+    };
     const clearDrag = () => {
       stopSettling();
+      stage.removeAttribute("data-swiping");
       image.style.transition = "";
       image.style.transform = "";
     };
     const snapBack = () => {
       if (reduceMotion.matches || (!dragging && !offsetAtStart)) { clearDrag(); return; }
-      image.style.transition = "transform 180ms ease-out";
-      image.style.transform = "translateX(0px)";
+      paintDrag(0, "transform 180ms ease-out");
       settleTimer = window.setTimeout(clearDrag, 200);
     };
     stage.addEventListener("pointerdown", (event) => {
@@ -264,8 +282,11 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       const transform = getComputedStyle(image).transform;
       offsetAtStart = !reduceMotion.matches && transform !== "none" ? new DOMMatrixReadOnly(transform).e : 0;
       stopSettling();
-      image.style.transition = "";
-      image.style.transform = offsetAtStart ? `translateX(${offsetAtStart}px)` : "";
+      if (offsetAtStart && stage.hasAttribute("data-swiping")) paintDrag(offsetAtStart);
+      else {
+        image.style.transition = "";
+        image.style.transform = offsetAtStart ? `translateX(${offsetAtStart}px)` : "";
+      }
       startX = event.clientX;
       startY = event.clientY;
       stage.setPointerCapture(event.pointerId);
@@ -288,8 +309,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
         return;
       }
       const blocked = (dx > 0 && index === 0) || (dx < 0 && index === visible().length - 1);
-      image.style.transition = "";
-      image.style.transform = `translateX(${offsetAtStart + (blocked ? dx * 0.3 : dx)}px)`;
+      paintDrag(clampDrag(offsetAtStart + (blocked ? dx * 0.3 : dx)));
     });
     const finishDrag = (event: PointerEvent, canceled: boolean) => {
       if (!tracking) return;
@@ -312,10 +332,11 @@ const albums = [...new Set(photos.map(({ album }) => album))];
         dragging = false;
         return;
       }
-      // The neighbour is already preloaded, so the swap cannot flash blank; settle the new photo in from the drag side.
+      // Replace the preview pane with the same photo at the same offset, then settle it.
       const direction = dx < 0 ? 1 : -1;
+      const entry = clampDrag(offsetAtStart + dx) + direction * stage.clientWidth;
+      stage.removeAttribute("data-swiping");
       show(target);
-      const entry = direction * (stage.clientWidth || 320) * 0.4;
       image.style.transition = "";
       image.style.transform = `translateX(${entry}px)`;
       settleFrame = requestAnimationFrame(() => {

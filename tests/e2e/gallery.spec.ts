@@ -140,6 +140,47 @@ test("a deliberate drag moves the photo with the finger, snaps back when short o
   await settled();
 });
 
+test("a held touch swipe reveals the incoming photo before the index changes", async ({ page }) => {
+  await open(page);
+  await page.locator(".gallery-tile").first().click();
+  const viewer = page.locator("[data-viewer]");
+  const stage = (await viewer.locator("[data-stage]").boundingBox())!;
+  const count = viewer.locator("[data-viewer-count]");
+  const close = await viewer.locator("[data-close]").boundingBox();
+  const touch = await page.context().newCDPSession(page);
+  const y = Math.round(stage.y + stage.height / 2);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const exposure = (selector: string) => viewer.locator(selector).evaluate((pane) => {
+    const photo = pane.querySelector("img")!;
+    const frame = pane.parentElement!.getBoundingClientRect();
+    const r = photo.getBoundingClientRect();
+    return photo.checkVisibility({ visibilityProperty: true }) && photo.complete && photo.naturalWidth > 0
+      ? Math.max(0, Math.min(r.right, frame.right) - Math.max(r.left, frame.left)) : 0;
+  });
+  const right = Math.round(stage.x + stage.width * .8);
+  const left = Math.round(stage.x + stage.width * .2);
+  await expect.poll(() => exposure("[data-peek-next]")).toBe(0);
+  await send("touchStart", right);
+  await send("touchMove", right - 150);
+  await expect.poll(() => exposure("[data-peek-next]")).toBeGreaterThan(100);
+  await expect(viewer.locator("[data-peek-next] img")).toHaveAttribute("src", /thanks-wardrobe-720/);
+  await expect(count).toHaveText("1 of 9");
+  expect(await viewer.locator("[data-close]").boundingBox()).toEqual(close);
+  await send("touchEnd");
+  await expect(count).toHaveText("2 of 9");
+  await expect.poll(() => exposure("[data-peek-next]")).toBe(0);
+  await expect.poll(() => viewer.locator("[data-viewer-image]").evaluate(img => getComputedStyle(img).transform)).toBe("none");
+
+  await send("touchStart", left);
+  await send("touchMove", left + 150);
+  await expect.poll(() => exposure("[data-peek-prev]")).toBeGreaterThan(100);
+  await expect(viewer.locator("[data-peek-prev] img")).toHaveAttribute("src", /grotto-group-960/);
+  await expect(count).toHaveText("2 of 9");
+  await send("touchEnd");
+  await expect(count).toHaveText("1 of 9");
+});
+
 test("an earlier snap-back cannot recenter a second touch drag while held", async ({ page }) => {
   await open(page, 320);
   await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
@@ -190,6 +231,7 @@ test("reduced motion keeps swipe navigation without moving the photo, hinting th
   await page.mouse.move(stage!.x + stage!.width - 180, y, { steps: 4 });
   expect(await image.evaluate((img) => getComputedStyle(img).transform)).toBe("none"); // no spatial motion
   await expect(page.locator("[data-next]")).toHaveClass(/gallery-viewer__arrow--hint/); // static cue instead
+  await expect(page.locator("[data-peek-next]")).toBeHidden(); // no sliding neighbour in reduced motion
   await page.mouse.up();
   await expect(count).toHaveText("2 of 9"); // a completed swipe still navigates
   await expect(page.locator("[data-next]")).not.toHaveClass(/gallery-viewer__arrow--hint/);
