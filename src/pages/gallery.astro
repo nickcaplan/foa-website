@@ -1,0 +1,206 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import { withBase } from "../lib/urls";
+
+// Draft: the six images are generated illustrations (no people, not FOA photographs).
+// Replace with cleared archive photos before this page is linked or released.
+const albums = ["Grotto", "Christmas Fayre", "Fireworks"];
+const photos = [
+  { file: "grotto", album: "Grotto", title: "Inside the Grotto", alt: "A red velvet chair surrounded by fairy lights and presents" },
+  { file: "fayre", album: "Christmas Fayre", title: "The Fayre stalls", alt: "Gingerbread stars and gifts on a wooden stall table" },
+  { file: "fireworks", album: "Fireworks", title: "Fireworks night", alt: "Gold fireworks above a dark line of trees" },
+  { file: "gifts", album: "Grotto", title: "Presents under the tree", alt: "Wrapped gifts under a Christmas tree" },
+  { file: "decor", album: "Christmas Fayre", title: "Handmade decorations", alt: "Folded paper stars and ribbons on a craft table" },
+  { file: "sparks", album: "Fireworks", title: "The night sky", alt: "A single spray of gold sparks above a dark field" },
+].map((photo) => ({
+  ...photo,
+  thumb: withBase(`/gallery-samples/${photo.file}-525.webp`),
+  full: withBase(`/gallery-samples/${photo.file}-1050.webp`),
+}));
+---
+<BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/brand/foa-logo-og.png" imageAlt="The Friends of Ashley logo." noindex>
+  <div class="gallery-page" data-gallery>
+    <PageHero eyebrow="The Friends of Ashley" title="Photo gallery" intro="Browse by event or open any photo for a closer look." compact />
+    <p class="gallery-intro__note site-width">Design draft · Illustrative images</p>
+
+    <div class="site-width">
+      <div class="gallery-filters" role="group" aria-label="Filter photos by event" hidden>
+        <button type="button" class="gallery-filter" data-album="" aria-pressed="true">All photos</button>
+        {albums.map((album) => <button type="button" class="gallery-filter" data-album={album} aria-pressed="false">{album}</button>)}
+      </div>
+
+      <div class="gallery-head">
+        <h2 id="gallery-heading" data-gallery-heading>All photos</h2>
+        <p class="gallery-count" data-gallery-count aria-live="polite">{photos.length} photos</p>
+      </div>
+      <p class="gallery-hint">Choose a photo to see it in full, then swipe or use the arrows.</p>
+
+      <ul class="gallery-grid" role="list" aria-labelledby="gallery-heading">
+        {photos.map((photo) => (
+          <li data-album={photo.album}>
+            <a class="gallery-tile" href={photo.full} data-full={photo.full} data-title={photo.title} data-alt={photo.alt}>
+              <img src={photo.thumb} width="525" height="350" alt={photo.alt} loading="lazy" decoding="async" />
+              <span class="gallery-tile__text"><span class="gallery-tile__album">{photo.album}</span><span class="gallery-tile__title">{photo.title}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="gallery-footnote">This design draft does not change the FOA website.</p>
+    </div>
+
+    <dialog class="gallery-viewer" aria-label="Photo viewer" data-viewer>
+      <button type="button" class="gallery-viewer__close" data-close aria-label="Close photo">×</button>
+      <div class="gallery-viewer__stage" data-stage>
+        <img data-viewer-image alt="" />
+      </div>
+      <p class="gallery-viewer__title" data-viewer-title></p>
+      <div class="gallery-viewer__bar">
+        <button type="button" class="gallery-viewer__arrow" data-prev aria-label="Previous photo">‹</button>
+        <p class="gallery-viewer__count" data-viewer-count aria-live="polite"></p>
+        <button type="button" class="gallery-viewer__arrow" data-next aria-label="Next photo">›</button>
+      </div>
+    </dialog>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .gallery-page { padding-bottom: 3rem; }
+  .gallery-intro__note { margin: 0 auto 1.25rem; font-weight: 700; font-size: 0.9rem; color: var(--ink-soft); }
+
+  .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .gallery-filters[hidden] { display: none; }
+  .gallery-filter {
+    font: inherit; cursor: pointer; min-height: 2.75rem; padding: 0.5rem 1.2rem;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); color: var(--ink);
+  }
+  .gallery-filter[aria-pressed="true"] { background: var(--action-background); border-color: var(--action-background); color: var(--action-foreground); font-weight: 700; }
+
+  .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+  .gallery-head h2 { color: var(--heading); margin: 0; }
+  .gallery-count, .gallery-hint, .gallery-footnote { color: var(--ink-soft); margin: 0; }
+  .gallery-hint { margin: 0.4rem 0 1.25rem; }
+  .gallery-footnote { margin-top: 1.5rem; }
+
+  .gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  @media (min-width: 48rem) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+  @media (max-width: 23rem) { .gallery-grid { grid-template-columns: minmax(0, 1fr); } }
+  .gallery-grid > li[hidden] { display: none; }
+  .gallery-tile {
+    display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden;
+  }
+  .gallery-tile img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; height: auto; }
+  .gallery-tile__text { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.85rem 0.9rem; min-width: 0; overflow-wrap: break-word; }
+  .gallery-tile__album { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+  .gallery-tile__title { font-weight: 700; color: var(--heading); }
+  .gallery-tile:hover { border-color: var(--green); }
+
+  .gallery-viewer {
+    border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100%; height: 100%;
+    background: rgb(12 20 16 / 94%); color: #fff;
+  }
+  .gallery-viewer:not([open]) { display: none; }
+  .gallery-viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; padding: 3.5rem 1rem 1rem; box-sizing: border-box; }
+  .gallery-viewer::backdrop { background: rgb(12 20 16 / 94%); }
+  .gallery-viewer__close {
+    position: absolute; top: 0.75rem; right: 0.75rem; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 45%); background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
+  }
+  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+  .gallery-viewer__stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; user-select: none; -webkit-user-drag: none; }
+  .gallery-viewer__title { margin: 0.75rem 0 0; text-align: center; font-weight: 700; overflow-wrap: break-word; max-width: 100%; }
+  .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem minmax(6rem, auto) 2.75rem; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.75rem; }
+  .gallery-viewer__count { margin: 0; text-align: center; }
+  .gallery-viewer__arrow {
+    width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 45%);
+    background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
+  }
+  .gallery-viewer__arrow:disabled { opacity: 0.35; cursor: default; }
+  .gallery-viewer button:focus-visible { outline: 3px solid #ffc571; outline-offset: 2px; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-gallery]");
+  if (root) {
+    const filters = root.querySelector<HTMLElement>(".gallery-filters")!;
+    const items = [...root.querySelectorAll<HTMLLIElement>(".gallery-grid > li")];
+    const heading = root.querySelector<HTMLElement>("[data-gallery-heading]")!;
+    const count = root.querySelector<HTMLElement>("[data-gallery-count]")!;
+    const viewer = root.querySelector<HTMLDialogElement>("[data-viewer]")!;
+    const stage = viewer.querySelector<HTMLElement>("[data-stage]")!;
+    const image = viewer.querySelector<HTMLImageElement>("[data-viewer-image]")!;
+    const title = viewer.querySelector<HTMLElement>("[data-viewer-title]")!;
+    const counter = viewer.querySelector<HTMLElement>("[data-viewer-count]")!;
+    const prev = viewer.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const next = viewer.querySelector<HTMLButtonElement>("[data-next]")!;
+    let album = "";
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const visible = () => items.filter((item) => !item.hidden);
+    filters.hidden = false;
+
+    const applyFilter = (value: string) => {
+      album = value;
+      for (const item of items) item.hidden = Boolean(value) && item.dataset.album !== value;
+      for (const button of filters.querySelectorAll<HTMLButtonElement>("button")) button.setAttribute("aria-pressed", String(button.dataset.album === value));
+      const total = visible().length;
+      heading.textContent = value || "All photos";
+      count.textContent = `${total} ${total === 1 ? "photo" : "photos"}`;
+    };
+    filters.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
+      if (button) applyFilter(button.dataset.album ?? "");
+    });
+
+    const show = (position: number) => {
+      const list = visible();
+      index = Math.min(Math.max(position, 0), list.length - 1);
+      const tile = list[index].querySelector<HTMLAnchorElement>("a")!;
+      image.src = tile.dataset.full!;
+      image.alt = tile.dataset.alt!;
+      title.textContent = tile.dataset.title!;
+      counter.textContent = `${index + 1} of ${list.length}`;
+      prev.disabled = index === 0;
+      next.disabled = index === list.length - 1;
+    };
+    const step = (delta: number) => {
+      const target = index + delta;
+      if (target >= 0 && target < visible().length) show(target);
+    };
+
+    root.querySelector(".gallery-grid")!.addEventListener("click", (event) => {
+      const tile = (event.target as HTMLElement).closest<HTMLAnchorElement>("a.gallery-tile");
+      if (!tile) return;
+      event.preventDefault();
+      opener = tile;
+      show(visible().indexOf(tile.parentElement as HTMLLIElement));
+      viewer.showModal();
+      viewer.querySelector<HTMLButtonElement>("[data-close]")!.focus();
+    });
+    viewer.querySelector("[data-close]")!.addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
+    viewer.addEventListener("close", () => { opener?.focus(); opener = null; });
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+    });
+
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    stage.addEventListener("pointerdown", (event) => { tracking = true; startX = event.clientX; startY = event.clientY; });
+    stage.addEventListener("pointercancel", () => { tracking = false; });
+    stage.addEventListener("pointerup", (event) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    });
+  }
+</script>

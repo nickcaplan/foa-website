@@ -1,0 +1,88 @@
+import { expect, test } from "@playwright/test";
+
+const open = async (page: import("@playwright/test").Page, width = 390) => {
+  await page.setViewportSize({ width, height: 850 });
+  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+  await page.goto("/gallery/");
+};
+
+test("gallery defaults to all photos, filters by event and keeps the count", async ({ page }) => {
+  await open(page);
+  await expect(page.locator("[data-gallery-heading]")).toHaveText("All photos");
+  await expect(page.locator("[data-gallery-count]")).toHaveText("6 photos");
+  await page.getByRole("button", { name: "Grotto" }).click();
+  await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto");
+  await expect(page.locator("[data-gallery-count]")).toHaveText("2 photos");
+  await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Grotto" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a tile opens its exact position in the filtered set, with arrows, keyboard, swipe and focus return", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Grotto" }).click();
+  const second = page.locator(".gallery-grid > li:visible a").nth(1);
+  await second.click();
+  const viewer = page.locator("[data-viewer]");
+  await expect(viewer).toBeVisible();
+  await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 2");
+  await expect(page.locator("[data-viewer-title]")).toHaveText("Presents under the tree");
+  await expect(page.locator("[data-next]")).toBeDisabled();
+  const arrow = await page.locator("[data-prev]").boundingBox();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.locator("[data-viewer-count]")).toHaveText("1 of 2");
+  expect(await page.locator("[data-prev]").boundingBox()).toEqual(arrow); // controls do not move
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 2");
+
+  const stage = await page.locator("[data-stage]").boundingBox();
+  const y = stage!.y + stage!.height / 2;
+  const drag = async (from: number, to: number) => {
+    await page.mouse.move(from, y);
+    await page.mouse.down();
+    await page.mouse.move(to, y, { steps: 6 });
+    await page.mouse.up();
+  };
+  await drag(stage!.x + 80, stage!.x + stage!.width - 40); // rightward drag shows previous
+  await expect(page.locator("[data-viewer-count]")).toHaveText("1 of 2");
+  await drag(stage!.x + stage!.width - 40, stage!.x + 80); // leftward drag shows next
+  await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 2");
+
+  await page.keyboard.press("Escape");
+  await expect(viewer).toBeHidden();
+  await expect(second).toBeFocused();
+  await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto"); // filter kept
+});
+
+test("the opened photo is shown whole, not cropped", async ({ page }) => {
+  await open(page);
+  await page.locator(".gallery-grid a").first().click();
+  const image = page.locator("[data-viewer-image]");
+  await expect(image).toBeVisible();
+  const fit = await image.evaluate((img: HTMLImageElement) => {
+    const box = img.getBoundingClientRect();
+    return { objectFit: getComputedStyle(img).objectFit, ratio: box.width / box.height, natural: img.naturalWidth / img.naturalHeight };
+  });
+  expect(fit.objectFit).toBe("contain");
+  expect(Math.abs(fit.ratio - fit.natural)).toBeLessThan(0.02);
+});
+
+test("layout: two columns on phone, three on desktop, and no overflow at 320px with 200% text", async ({ page }) => {
+  await open(page, 390);
+  const columns = () => page.locator(".gallery-grid").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(await columns()).toBe(2);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect(await columns()).toBe(3);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("every photo is listed and links to its full image, with no dead filter buttons", async ({ page }) => {
+    await page.goto("/gallery/");
+    await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(6);
+    await expect(page.locator(".gallery-filters")).toBeHidden();
+    expect(await page.locator(".gallery-tile").first().getAttribute("href")).toMatch(/-1050\.webp$/);
+  });
+});
