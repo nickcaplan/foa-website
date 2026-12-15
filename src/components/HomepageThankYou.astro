@@ -1,7 +1,42 @@
+---
+const fayreTotal = 5586;
+---
 <section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
   <div class="thanks-hero__body">
     <div class="thanks-hero__results">
-      <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Christmas Fayre total</span> <span class="thanks-hero__total-figure"><strong>£5,586<span class="thanks-hero__total-note">(provisional)</span></strong></span></p>
+      <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Christmas Fayre total</span> <span class="thanks-hero__total-figure"><strong><span class="thanks-hero__amount" data-fayre-total={fayreTotal}><span>{`£${fayreTotal.toLocaleString("en-GB")}`}</span></span><span class="thanks-hero__total-note">(provisional)</span></strong></span></p>
+      <script is:inline>
+        // Run while the banner is parsed, before an already visible total can paint at its final value.
+        (() => {
+          const amount = document.currentScript?.previousElementSibling?.querySelector("[data-fayre-total]");
+          if (!amount || !window.matchMedia || !window.IntersectionObserver || !window.requestAnimationFrame) return;
+          const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+          const total = Number(amount.dataset.fayreTotal);
+          if (motion.matches || !Number.isSafeInteger(total) || total <= 0) return;
+
+          const digits = document.createElement("span");
+          digits.className = "thanks-hero__amount-animation";
+          digits.setAttribute("aria-hidden", "true");
+          digits.textContent = "£0";
+          let started;
+          const tick = (now) => {
+            if (motion.matches) { digits.remove(); return; }
+            started ??= now;
+            const progress = Math.min(1, (now - started) / 1200);
+            if (progress === 1) { digits.remove(); return; }
+            const value = Math.round(total * (1 - (1 - progress) ** 2));
+            digits.textContent = `£${value.toLocaleString("en-GB")}`;
+            window.requestAnimationFrame(tick);
+          };
+          const observer = new IntersectionObserver((entries) => {
+            if (!entries.some(({ isIntersecting, intersectionRatio }) => isIntersecting && intersectionRatio >= 0.25)) return;
+            observer.disconnect();
+            window.requestAnimationFrame(tick);
+          }, { threshold: 0.25 });
+          amount.prepend(digits);
+          observer.observe(amount);
+        })();
+      </script>
     </div>
     <h1 id="thanks-title">An afternoon <span class="thanks-hero__nowrap">to remember</span></h1>
     <p class="thanks-hero__sub">A massive thank you to <strong>Rachel and Sophie</strong> for organising a magical Christmas Fayre</p>
@@ -34,6 +69,11 @@
 /* The vw cap keeps the whole amount inside the band at 200% text (12 Dec 2026). */
 .thanks-hero__total-figure{display:block;margin:.25rem calc(0px - min(2rem, 32px)) 0}
 .thanks-hero__total strong{font-family:Georgia,serif;color:#102d38;font-size:min(clamp(2.75rem,9vw,4.25rem),15vw);line-height:1.05;font-weight:700;white-space:nowrap}
+/* The accessible final value holds the original width while the visual digits run. */
+.thanks-hero__amount{position:relative}
+.thanks-hero__amount-animation{position:absolute;inset-inline:0;text-align:center}
+.thanks-hero__amount-animation + span{opacity:0}
+@media (prefers-reduced-motion:reduce){.thanks-hero__amount-animation{display:none}.thanks-hero__amount-animation + span{opacity:1}}
 @media (min-width:48rem){.thanks-hero__total{margin:-1.75rem -32px 2rem}}
 @media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}}
 @media (min-width:48rem){.thanks-hero__sub strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}}
