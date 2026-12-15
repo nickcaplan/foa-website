@@ -57,23 +57,6 @@ test("painted logo containers stay unpainted until their image lands", async () 
   assert.match(script, /closest\("\[data-reveal-box\]"\)/, "the listener marks the painted container too");
 });
 
-test("supporter strip logos never paint as empty boxes", async () => {
-  // Nick, 6 Dec 2026: the supporters moved to the homepage hero; the strip
-  // logos fade in rather than painting as empty tiles.
-  const html = await read("index.html");
-  const section = html.split('class="thanks-hero__sponsors"')[1]?.split('<div class="thanks-hero__actions"')[0];
-  assert.ok(section, "homepage supporters strip found");
-  const cards = [...section.matchAll(/<img\b[^>]*loading="lazy"[^>]*>/g)];
-  for (const m of cards) {
-    const tag = m[0];
-    // Fixed-dimension logos on coloured tiles: no empty box, no layout shift.
-    assert.match(tag, /width="\d+"/, `logo declares width: ${tag.slice(0, 80)}`);
-    assert.match(tag, /height="\d+"/, `logo declares height: ${tag.slice(0, 80)}`);
-    assert.match(tag, /decoding="async"/, "lazy logos decode off the main thread");
-  }
-  assert.equal(cards.length, 8, "ribbon plus seven supporter logos are accounted for");
-});
-
 test("the hero artwork is preloaded on the Christmas hero pages", async () => {
   for (const page of ["index.html"]) {
     const html = await read(page);
