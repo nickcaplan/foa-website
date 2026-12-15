@@ -9,7 +9,7 @@ const open = async (page: import("@playwright/test").Page, width = 390) => {
 test("gallery defaults to all photos, filters by event and keeps the count", async ({ page }) => {
   await open(page);
   await expect(page.locator("[data-gallery-heading]")).toHaveText("All photos");
-  await expect(page.locator("[data-gallery-count]")).toHaveText("4 photos");
+  await expect(page.locator("[data-gallery-count]")).toHaveText("8 photos");
   await page.getByRole("button", { name: "Grotto" }).click();
   await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto");
   await expect(page.locator("[data-gallery-count]")).toHaveText("2 photos");
@@ -88,21 +88,23 @@ test("the opened photo is shown whole, not cropped", async ({ page }) => {
   expect(Math.abs(fit.ratio - fit.natural)).toBeLessThan(0.02);
 });
 
-test("layout: two columns for four photos at phone and desktop widths, with no overflow at 320px at 200% text", async ({ page }) => {
+test("layout: one column on phones, two from 600px, three on desktop, and no overflow at 320px at 200% text", async ({ page }) => {
   await open(page, 390);
   const columns = () => page.locator(".gallery-grid").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(await columns()).toBe(1);
+  await page.setViewportSize({ width: 620, height: 900 });
   expect(await columns()).toBe(2);
   await page.setViewportSize({ width: 1280, height: 900 });
-  expect(await columns()).toBe(2);
+  expect(await columns()).toBe(3);
   const card = () => page.locator(".gallery-tile:visible").first().boundingBox();
   const allCard = await card();
   await page.getByRole("button", { name: "Christmas Fayre" }).click();
   const filteredCard = await card();
   expect(filteredCard?.width).toEqual(allCard?.width);
-  // The general desktop rule is still three columns when the total is not four.
-  await page.locator(".gallery-grid").evaluate((grid) => grid.classList.remove("gallery-grid--four"));
-  expect(await columns()).toBe(3);
+  // A four-photo collection still gets the balanced two-column desktop rule.
   await page.locator(".gallery-grid").evaluate((grid) => grid.classList.add("gallery-grid--four"));
+  expect(await columns()).toBe(2);
+  await page.locator(".gallery-grid").evaluate((grid) => grid.classList.remove("gallery-grid--four"));
   await page.getByRole("button", { name: "All photos" }).click();
   await page.setViewportSize({ width: 320, height: 800 });
   await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
@@ -139,7 +141,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("every photo is listed and links to its full image, with no dead filter buttons", async ({ page }) => {
     await page.goto("/gallery/");
-    await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(4);
+    await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(8);
     await expect(page.locator(".gallery-filters")).toBeHidden();
     expect(await page.locator(".gallery-tile").first().getAttribute("href")).toBe("/events/grotto-group-960.webp");
   });
@@ -173,7 +175,7 @@ test("the viewer names its album for assistive technology and Escape returns to 
   await page.keyboard.press("Escape");
   await expect(tile).toBeFocused();
   await expect(page.getByRole("button", { name: "Christmas Fayre" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(2);
+  await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(6);
 });
 
 test("at normal phone size the counter sits between the arrows without touching them", async ({ page }) => {

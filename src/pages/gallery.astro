@@ -7,8 +7,12 @@ import { withBase } from "../lib/urls";
 const photos = [
   { file: "grotto-group", width: 480, fullWidth: 960, album: "Grotto", title: "The Grotto helpers", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents." },
   { file: "thanks-wardrobe", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Through the wardrobe", alt: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." },
+  { file: "thanks-joy-letters", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "JOY at the Fayre", position: "50% 90%", alt: "Decoupage JOY letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes." },
   { file: "grotto-santa", width: 480, fullWidth: 960, album: "Grotto", title: "Santa at the Grotto", alt: "Santa waves, with four adults behind him beside a decorated Christmas tree." },
-  { file: "thanks-joy-letters", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "JOY at the Fayre", position: "50% 90%", alt: "Large letters spelling JOY beside a wreath and Christmas Fayre programmes." },
+  { file: "thanks-dioramas", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Narnia dioramas", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth." },
+  { file: "thanks-narnia-welcome", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
+  { file: "fayre-craft-table", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "The Beaver's Lodge Craft Workshop", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table." },
+  { file: "fayre-gift-room", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "The Gift Room", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables." },
 ].map((photo) => ({
   ...photo,
   thumb: withBase(`/events/${photo.file}-${photo.width}.webp`),
@@ -85,10 +89,10 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   .gallery-hint { margin: 0.4rem 0 1.25rem; }
   .gallery-footnote { margin-top: 1.5rem; }
 
-  .gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  @media (min-width: 37.5rem) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 48rem) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
   @media (min-width: 48rem) { .gallery-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 23rem) { .gallery-grid { grid-template-columns: minmax(0, 1fr); } }
   .gallery-grid > li[hidden] { display: none; }
   .gallery-tile {
     display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit;
