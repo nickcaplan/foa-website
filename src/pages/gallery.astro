@@ -3,26 +3,23 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import { withBase } from "../lib/urls";
 
-// Draft: the six images are generated illustrations (no people, not FOA photographs).
-// Replace with cleared archive photos before this page is linked or released.
-const albums = ["Grotto", "Christmas Fayre", "Fireworks"];
+// Use the same checked assets that are published on the FOA homepage and in the Christmas round-up.
 const photos = [
-  { file: "grotto", album: "Grotto", title: "Inside the Grotto", alt: "A red velvet chair surrounded by fairy lights and presents" },
-  { file: "fayre", album: "Christmas Fayre", title: "The Fayre stalls", alt: "Gingerbread stars and gifts on a wooden stall table" },
-  { file: "fireworks", album: "Fireworks", title: "Fireworks night", alt: "Gold fireworks above a dark line of trees" },
-  { file: "gifts", album: "Grotto", title: "Presents under the tree", alt: "Wrapped gifts under a Christmas tree" },
-  { file: "decor", album: "Christmas Fayre", title: "Handmade decorations", alt: "Folded paper stars and ribbons on a craft table" },
-  { file: "sparks", album: "Fireworks", title: "The night sky", alt: "A single spray of gold sparks above a dark field" },
+  { file: "grotto-group", width: 480, fullWidth: 960, album: "Grotto", title: "The Grotto helpers", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents." },
+  { file: "thanks-wardrobe", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Through the wardrobe", alt: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." },
+  { file: "grotto-santa", width: 480, fullWidth: 960, album: "Grotto", title: "Santa at the Grotto", alt: "Santa waves, with four adults behind him beside a decorated Christmas tree." },
+  { file: "thanks-joy-letters", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "JOY at the Fayre", position: "50% 90%", alt: "Large letters spelling JOY beside a wreath and Christmas Fayre programmes." },
 ].map((photo) => ({
   ...photo,
-  thumb: withBase(`/gallery-samples/${photo.file}-525.webp`),
-  full: withBase(`/gallery-samples/${photo.file}-1050.webp`),
+  thumb: withBase(`/events/${photo.file}-${photo.width}.webp`),
+  full: withBase(`/events/${photo.file}-${photo.fullWidth}.webp`),
 }));
+const albums = [...new Set(photos.map(({ album }) => album))];
 ---
 <BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/brand/foa-logo-og.png" imageAlt="The Friends of Ashley logo." noindex>
   <div class="gallery-page" data-gallery>
     <PageHero eyebrow="The Friends of Ashley" title="Photo gallery" intro="Browse by event or open any photo for a closer look." />
-    <p class="gallery-intro__note site-width">Design draft · Illustrative images</p>
+    <p class="gallery-intro__note site-width">Gallery preview</p>
 
     <div class="site-width">
       <div class="gallery-filters" role="group" aria-label="Filter photos by event" hidden>
@@ -40,13 +37,13 @@ const photos = [
         {photos.map((photo) => (
           <li data-album={photo.album}>
             <a class="gallery-tile" href={photo.full} data-full={photo.full} data-title={photo.title} data-album-name={photo.album} data-alt={photo.alt}>
-              <img src={photo.thumb} width="525" height="350" alt={photo.alt} loading="lazy" decoding="async" />
+              <img src={photo.thumb} width="525" height="350" alt={photo.alt} style={photo.position ? `object-position: ${photo.position}` : undefined} loading="lazy" decoding="async" />
               <span class="gallery-tile__text"><span class="gallery-tile__album">{photo.album}</span><span class="gallery-tile__title">{photo.title}</span></span>
             </a>
           </li>
         ))}
       </ul>
-      <p class="gallery-footnote">This design draft does not change the FOA website.</p>
+      <p class="gallery-footnote">This gallery is a preview and is not linked from the FOA website.</p>
     </div>
 
     <dialog class="gallery-viewer" aria-label="Photo viewer" data-viewer>

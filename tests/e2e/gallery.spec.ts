@@ -9,7 +9,7 @@ const open = async (page: import("@playwright/test").Page, width = 390) => {
 test("gallery defaults to all photos, filters by event and keeps the count", async ({ page }) => {
   await open(page);
   await expect(page.locator("[data-gallery-heading]")).toHaveText("All photos");
-  await expect(page.locator("[data-gallery-count]")).toHaveText("6 photos");
+  await expect(page.locator("[data-gallery-count]")).toHaveText("4 photos");
   await page.getByRole("button", { name: "Grotto" }).click();
   await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto");
   await expect(page.locator("[data-gallery-count]")).toHaveText("2 photos");
@@ -25,7 +25,7 @@ test("a tile opens its exact position in the filtered set, with arrows, keyboard
   const viewer = page.locator("[data-viewer]");
   await expect(viewer).toBeVisible();
   await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 2");
-  await expect(page.locator("[data-viewer-title]")).toHaveText("Presents under the tree");
+  await expect(page.locator("[data-viewer-title]")).toHaveText("Santa at the Grotto");
   await expect(page.locator("[data-viewer-album]")).toHaveText("Grotto");
   await expect(page.locator("[data-next]")).toBeDisabled();
   const arrow = await page.locator("[data-prev]").boundingBox();
@@ -108,9 +108,9 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("every photo is listed and links to its full image, with no dead filter buttons", async ({ page }) => {
     await page.goto("/gallery/");
-    await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(6);
+    await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(4);
     await expect(page.locator(".gallery-filters")).toBeHidden();
-    expect(await page.locator(".gallery-tile").first().getAttribute("href")).toMatch(/-1050\.webp$/);
+    expect(await page.locator(".gallery-tile").first().getAttribute("href")).toBe("/events/grotto-group-960.webp");
   });
 });
 
@@ -134,14 +134,14 @@ test("the skip link is the first Tab stop, fully visible with focus, and gone on
 
 test("the viewer names its album for assistive technology and Escape returns to the same filter and tile", async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Fireworks" }).click();
+  await page.getByRole("button", { name: "Christmas Fayre" }).click();
   const tile = page.locator(".gallery-grid > li:visible a").first();
   await tile.click();
-  await expect(page.getByRole("dialog", { name: "Photo viewer, Fireworks album" })).toBeVisible();
-  await expect(page.getByRole("dialog").getByRole("img", { name: "Gold fireworks above a dark line of trees" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Photo viewer, Christmas Fayre album" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("img", { name: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(tile).toBeFocused();
-  await expect(page.getByRole("button", { name: "Fireworks" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Christmas Fayre" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(2);
 });
 
