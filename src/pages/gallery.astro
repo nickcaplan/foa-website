@@ -103,17 +103,17 @@ const photos = [
     background: rgb(12 20 16 / 94%); color: #fff;
   }
   .gallery-viewer:not([open]) { display: none; }
-  .gallery-viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; justify-items: center; padding: 3.5rem 1rem 1rem; box-sizing: border-box; }
+  .gallery-viewer[open] { display: grid; grid-template-rows: minmax(40vh, 1fr) auto auto auto; overflow-y: auto; justify-items: center; padding: 3.5rem 1rem 1rem; box-sizing: border-box; }
   .gallery-viewer::backdrop { background: rgb(12 20 16 / 94%); }
   .gallery-viewer__close {
-    position: absolute; top: 0.75rem; right: 0.75rem; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    position: fixed; top: 0.75rem; right: 0.75rem; z-index: 1; width: 2.75rem; height: 2.75rem; border-radius: 50%;
     border: 1px solid rgb(255 255 255 / 45%); background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
   }
   .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
   .gallery-viewer__stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; user-select: none; -webkit-user-drag: none; }
   .gallery-viewer__title { margin: 0.75rem 0 0; text-align: center; font-weight: 700; overflow-wrap: break-word; max-width: 100%; }
-  .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.5rem; width: 100%; max-width: 20rem; margin-top: 0.75rem; }
-  .gallery-viewer__count { margin: 0; text-align: center; }
+  .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.75rem; width: 100%; max-width: 20rem; margin-top: 0.75rem; }
+  .gallery-viewer__count { margin: 0; text-align: center; white-space: nowrap; font-size: 0.8rem; }
   .gallery-viewer__album { margin: 0.5rem 0 0; text-align: center; font-size: 0.9rem; color: rgb(255 255 255 / 80%); }
   .gallery-viewer__arrow {
     width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 45%);

@@ -79,7 +79,10 @@ test("layout: two columns on phone, three on desktop, and no overflow at 320px w
   // The viewer controls stay on screen at 200% text, even with a long photo title.
   await page.evaluate(() => { document.querySelector<HTMLElement>(".gallery-tile")!.dataset.title = "A very long title for the Grotto photograph taken at the Christmas Fayre"; });
   await page.locator(".gallery-tile").first().click();
+  const stageBox = (await page.locator("[data-viewer-image]").boundingBox())!;
+  expect(stageBox.height).toBeGreaterThan(150); // the photo is not squeezed out by a long title
   for (const control of ["[data-close]", "[data-prev]", "[data-next]"]) {
+    await page.locator(control).scrollIntoViewIfNeeded();
     const box = (await page.locator(control).boundingBox())!;
     expect(box.x, control).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width, control).toBeLessThanOrEqual(320);
