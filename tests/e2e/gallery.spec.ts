@@ -79,8 +79,8 @@ test("layout: two columns on phone, three on desktop, and no overflow at 320px w
   // The viewer controls stay on screen at 200% text, even with a long photo title.
   await page.evaluate(() => { document.querySelector<HTMLElement>(".gallery-tile")!.dataset.title = "A very long title for the Grotto photograph taken at the Christmas Fayre"; });
   await page.locator(".gallery-tile").first().click();
-  const stageBox = (await page.locator("[data-viewer-image]").boundingBox())!;
-  expect(stageBox.height).toBeGreaterThan(150); // the photo is not squeezed out by a long title
+  // The photo is not squeezed out by a long title (poll: the image may still be loading on a slow runner).
+  await expect.poll(async () => (await page.locator("[data-viewer-image]").boundingBox())?.height ?? 0).toBeGreaterThan(150);
   await page.evaluate(() => { document.querySelector("[data-viewer-count]")!.textContent = "12 of 24"; });
   await page.locator("[data-next]").scrollIntoViewIfNeeded();
   const [prevBox, countBox, nextBox] = await Promise.all(["[data-prev]", "[data-viewer-count]", "[data-next]"].map(async (selector) => (await page.locator(selector).boundingBox())!));
