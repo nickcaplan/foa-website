@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHero from "../components/PageHero.astro";
+import MobilePageHeading from "../components/MobilePageHeading.astro";
 import { withBase } from "../lib/urls";
 
 // The first eight are the same checked assets that are published on the FOA homepage and in the
@@ -30,10 +30,10 @@ const albums = [...new Set(photos.map(({ album }) => album))];
 ---
 <BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/brand/foa-logo-og.png" imageAlt="The Friends of Ashley logo." noindex>
   <div class="gallery-page" data-gallery>
-    <PageHero eyebrow="The Friends of Ashley" title="Photo gallery" intro="Browse by event or open any photo for a closer look." />
-    <p class="gallery-intro__note site-width">Gallery preview</p>
-
     <div class="site-width">
+      <MobilePageHeading>
+        <h1 class="gallery-title">Photo gallery <span class="gallery-preview-tag">Preview</span></h1>
+      </MobilePageHeading>
       <div class="gallery-filters" role="group" aria-label="Filter photos by event" hidden>
         <button type="button" class="gallery-filter" data-album="" aria-pressed="true">All photos</button>
         {albums.map((album) => <button type="button" class="gallery-filter" data-album={album} aria-pressed="false">{album}</button>)}
@@ -43,7 +43,6 @@ const albums = [...new Set(photos.map(({ album }) => album))];
         <h2 id="gallery-heading" data-gallery-heading>All photos</h2>
         <p class="gallery-count" data-gallery-count aria-live="polite">{photos.length} photos</p>
       </div>
-      <p class="gallery-hint">Choose a photo to see it in full, then swipe, pinch to zoom or use the arrows.</p>
 
       <ul class:list={["gallery-grid", { "gallery-grid--four": photos.length === 4 }]} role="list" aria-labelledby="gallery-heading">
         {photos.map((photo) => (
@@ -84,9 +83,18 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   .gallery-page { padding-bottom: 3rem; }
   /* The shared skip link can run past a 320px screen at enlarged text once its focus ring is added; keep it (and its ring) on screen on this page. */
   body:has(.gallery-page) .skip-link { box-sizing: border-box; max-width: calc(100vw - 1.5rem - 12px); }
-  .gallery-intro__note { margin: 0 auto 1.25rem; font-weight: 700; font-size: 0.9rem; color: var(--ink-soft); }
+  .gallery-page { --mobile-page-logo-size: 3.5rem; }
+  .gallery-title { margin: 0 0 0.75rem; font-size: 1.5rem; color: var(--heading); }
+  .gallery-preview-tag { display: inline-block; vertical-align: middle; margin-left: 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.6rem; }
+  @container (max-width: 11rem) {
+    .gallery-preview-tag { font-size: 0.6rem; letter-spacing: 0.02em; padding: 0.15rem 0.45rem; }
+  }
+  @media (max-width: 63.99rem) {
+    /* Keep the Preview tag clear of the fixed menu button. */
+    .gallery-title { padding-right: 3rem; }
+  }
 
-  .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.5rem; }
+  .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
   .gallery-filters[hidden] { display: none; }
   .gallery-filter {
     font: inherit; font-weight: 700; cursor: pointer; min-height: 2.75rem; padding: 0.5rem 1.2rem;
@@ -95,10 +103,9 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   }
   .gallery-filter[aria-pressed="true"] { background: var(--action-background); border-color: var(--action-background); color: var(--action-foreground); }
 
-  .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
-  .gallery-head h2 { color: var(--heading); margin: 0; }
-  .gallery-count, .gallery-hint, .gallery-footnote { color: var(--ink-soft); margin: 0; }
-  .gallery-hint { margin: 0.4rem 0 1.25rem; }
+  .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
+  .gallery-head h2 { color: var(--heading); margin: 0; font-size: 1.1rem; }
+  .gallery-count, .gallery-footnote { color: var(--ink-soft); margin: 0; }
   .gallery-footnote { margin-top: 1.5rem; }
 
   .gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
