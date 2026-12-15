@@ -76,6 +76,15 @@ test("layout: two columns on phone, three on desktop, and no overflow at 320px w
   await page.setViewportSize({ width: 320, height: 800 });
   await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  // The viewer controls stay on screen at 200% text, even with a long photo title.
+  await page.evaluate(() => { document.querySelector<HTMLElement>(".gallery-tile")!.dataset.title = "A very long title for the Grotto photograph taken at the Christmas Fayre"; });
+  await page.locator(".gallery-tile").first().click();
+  for (const control of ["[data-close]", "[data-prev]", "[data-next]"]) {
+    const box = (await page.locator(control).boundingBox())!;
+    expect(box.x, control).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, control).toBeLessThanOrEqual(320);
+    expect(box.y + box.height, control).toBeLessThanOrEqual(800);
+  }
 });
 
 test.describe("without JavaScript", () => {
