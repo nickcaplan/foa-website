@@ -315,8 +315,7 @@ test("hero panel keeps visible focus outlines and heading accent in both modes",
     throw new Error(`could not tab to ${selector}`);
   };
   await page.clock.setFixedTime(new Date("2026-11-05T21:00:00Z"));
-  // Nick, 6 Dec 2026: the supporters CTA left the hero; one button remains.
-  const heroLinks = [".thanks-hero__actions .button:nth-of-type(1)"];
+  const heroLinks = [".thanks-hero__newsletter-cta"];
   for (const width of [390, 1280]) {
     for (const zoom of [false, true]) {
       await page.setViewportSize({ width, height: 844 });
