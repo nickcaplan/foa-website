@@ -69,6 +69,10 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
   .homepage-seasonal__layout > .thanks-hero .thanks-hero__body { padding-bottom: .35rem; }
   .homepage-seasonal__layout .homepage-grotto { margin-top: var(--seasonal-grotto-gap); }
   .homepage-seasonal__layout .homepage-grotto > .site-width { width: 100%; }
+  @media (width < 48rem) {
+    .homepage-seasonal__layout { --seasonal-grotto-gap: 0; }
+    .homepage-seasonal__layout .homepage-grotto { padding-block-start: 1.5rem; }
+  }
   @media (max-width: 23rem) {
     .homepage-seasonal__layout { --seasonal-gutter: 6px; }
   }
