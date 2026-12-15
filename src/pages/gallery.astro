@@ -366,13 +366,18 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       lastClientY = event.clientY;
       try { stage.setPointerCapture(event.pointerId); } catch { /* synthetic pointers in tests */ }
+      // A fresh gesture owns the image: cancel any pending settle cleanup so it
+      // cannot clear a pinch or pan that starts before the old timer would fire.
+      stopSettling();
       if (pointers.size === 2) {
-        // A second finger turns the gesture into a pinch. Any swipe drag snaps back;
-        // an existing zoomed pan simply continues into the pinch.
+        // A second finger turns the gesture into a pinch. An interrupted swipe drag
+        // returns to rest synchronously; a delayed snap-back would wipe the pinch zoom.
         tracking = false;
-        if (dragging) snapBack();
         dragging = false;
         panning = false;
+        stage.removeAttribute("data-swiping");
+        image.style.transition = "";
+        renderZoom();
         const [a, b] = [...pointers.values()];
         pinch = {
           d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,

@@ -457,3 +457,29 @@ test("in landscape the photo fills the screen with the controls overlaid", async
   await page.getByRole("button", { name: "Next photo" }).click();
   await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 13");
 });
+
+test("a pinch started mid-swipe keeps its zoom after the interrupted drag would have settled", async ({ page }) => {
+  await open(page);
+  await page.locator(".gallery-tile").first().click();
+  const result = await page.locator("[data-stage]").evaluate(async (stage) => {
+    const fire = (type: string, id: number, x: number, y: number) =>
+      stage.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: x, clientY: y, pointerType: "touch", bubbles: true, cancelable: true }));
+    const rect = stage.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    fire("pointerdown", 31, cx, cy);
+    fire("pointermove", 31, cx - 60, cy);
+    fire("pointerdown", 32, cx + 40, cy);
+    fire("pointermove", 31, cx - 100, cy);
+    fire("pointermove", 32, cx + 100, cy);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    const img = stage.querySelector<HTMLImageElement>("[data-viewer-image]")!;
+    return {
+      transform: getComputedStyle(img).transform,
+      zoomOutDisabled: document.querySelector<HTMLButtonElement>("[data-zoom-out]")!.disabled,
+    };
+  });
+  expect(result.transform).not.toBe("none");
+  expect(result.zoomOutDisabled).toBe(false);
+  await expect(page.locator("[data-viewer-count]")).toHaveText("1 of 13");
+});
