@@ -1,0 +1,60 @@
+---
+import { getCollection } from "astro:content";
+import { formatNewsletterDate, newsletterIssueUrl, newsletterName } from "../lib/newsletters";
+
+const latest = (await getCollection("newsletters")).find(({ data }) => data.latest);
+if (!latest) throw new Error("No latest newsletter is configured");
+if (!latest.data.published) throw new Error("Latest newsletter publication date is missing");
+---
+<div class="thanks-hero__newsletter">
+  <div class="newsletter-sheet thanks-hero__newsletter-sheet">
+    <div class="newsletter-letterhead"><span>The Friends of Ashley</span><time class="newsletter-letterhead-date" datetime={latest.data.published.toISOString()}>{formatNewsletterDate(latest.data.published)}</time></div>
+    <h2 class="thanks-hero__newsletter-title">{newsletterName(latest.data.title)}</h2>
+    <p class="thanks-hero__newsletter-excerpt">{latest.data.summary}</p>
+    <a class="button button--primary thanks-hero__newsletter-cta" href={newsletterIssueUrl(latest.id)} aria-label={`Read in full: ${newsletterName(latest.data.title)}`}>
+      <span class="cta-label">Read the <span class="cta-tail">newsletter<svg data-cta-arrow="forward" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span>
+    </a>
+  </div>
+</div>
+
+<style is:global>
+  .thanks-hero__newsletter {
+    min-width: 0;
+    padding: 0 var(--seasonal-gutter) var(--seasonal-newsletter-bottom);
+    border: solid var(--seasonal-hero-edge);
+    border-width: 0 1px 1px;
+    border-radius: 0 0 10px 10px;
+    background: var(--seasonal-hero-background);
+    box-shadow: 0 12px 30px #102d3825;
+  }
+  .newsletter-sheet.thanks-hero__newsletter-sheet {
+    max-width: none;
+    color: var(--ink);
+    text-align: left;
+    padding-inline: max(.5rem, min(6vw, 3.75rem) - .5 * (1rem - 16px));
+  }
+  .thanks-hero__newsletter-sheet .newsletter-letterhead { margin-bottom: 1rem; }
+  .thanks-hero__newsletter-title { margin: 0 0 .5rem; color: var(--green); font-family: var(--font-display); font-size: clamp(1.4rem,4vw,1.8rem); line-height: 1.15; overflow-wrap: break-word; }
+  .thanks-hero__newsletter-excerpt { margin: 0 0 1rem; max-width: 34rem; color: var(--ink-soft); font-size: 1rem; line-height: 1.55; overflow-wrap: break-word; }
+  .thanks-hero__newsletter .thanks-hero__newsletter-cta {
+    box-sizing: border-box;
+    inline-size: min(303.34px, 100%);
+    max-inline-size: 100%;
+    border: 1px solid #c9a65f;
+    background: #742f3c;
+    color: #fff5e2;
+    font-size: 1.05rem;
+    padding: .8rem 2.8rem;
+    white-space: normal;
+    line-height: 1.5;
+  }
+  .thanks-hero__newsletter .thanks-hero__newsletter-cta:hover { background: #8a3a49; color: #fff5e2; transform: none; }
+  .thanks-hero__newsletter .thanks-hero__newsletter-cta:focus-visible { outline: 3px solid #fff3d5 !important; outline-offset: 3px; box-shadow: 0 0 0 7px #742f3c; }
+  @container seasonal (min-width: 68rem) {
+    .thanks-hero__newsletter { padding: 0; border: 0; background: transparent; box-shadow: none; }
+    .newsletter-sheet.thanks-hero__newsletter-sheet { padding: 1.5rem clamp(1rem, 2vw, 1.5rem); }
+    .thanks-hero__newsletter-sheet .newsletter-letterhead { flex-direction: column; align-items: flex-start; gap: .6rem; padding-bottom: .8rem; }
+    .thanks-hero__newsletter-sheet .newsletter-letterhead-date { margin-inline-start: 0; }
+    .thanks-hero__newsletter .thanks-hero__newsletter-cta { padding-inline: 1rem; }
+  }
+</style>

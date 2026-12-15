@@ -1,15 +1,3 @@
----
-import { getCollection } from "astro:content";
-import { formatNewsletterDate, newsletterIssueUrl, newsletterName } from "../lib/newsletters";
-
-// Nick, 12 Dec 2026: the verified total leads, then a short thank-you, then a
-// compact newsletter preview styled like the issue page. The Fayre photo grid
-// leaves the homepage (the photos stay on the Christmas Round-up issue).
-// Nick, 15 Dec 2026: retire the homepage supporters and Instagram block.
-const latest = (await getCollection("newsletters")).find(({ data }) => data.latest);
-if (!latest) throw new Error("No latest newsletter is configured");
-if (!latest.data.published) throw new Error("Latest newsletter publication date is missing");
----
 <section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
   <div class="thanks-hero__body">
     <div class="thanks-hero__results">
@@ -17,26 +5,11 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
     </div>
     <h1 id="thanks-title">An afternoon <span class="thanks-hero__nowrap">to remember</span></h1>
     <p class="thanks-hero__sub">A massive thank you to <strong>Rachel and Sophie</strong> for organising a magical Christmas Fayre</p>
-    <div class="thanks-hero__newsletter">
-      <div class="newsletter-sheet thanks-hero__newsletter-sheet">
-        <div class="newsletter-letterhead"><span>The Friends of Ashley</span><time class="newsletter-letterhead-date" datetime={latest.data.published.toISOString()}>{formatNewsletterDate(latest.data.published)}</time></div>
-        <h2 class="thanks-hero__newsletter-title">{newsletterName(latest.data.title)}</h2>
-        <p class="thanks-hero__newsletter-excerpt">{latest.data.summary}</p>
-        <a class="button button--primary thanks-hero__newsletter-cta" href={newsletterIssueUrl(latest.id)} aria-label={`Read in full: ${newsletterName(latest.data.title)}`}>
-          <span class="cta-label">Read the <span class="cta-tail">newsletter<svg data-cta-arrow="forward" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span>
-        </a>
-      </div>
-    </div>
   </div>
 </section>
 <style is:global>
 .thanks-hero{--thanks-hero-gold:#e0bd78;grid-column:1/-1;width:100%;max-width:72rem;margin:0 auto 1rem;border:1px solid #b99a5b;border-radius:10px;overflow:hidden;background:#102d38;color:#fff3d5;box-shadow:0 12px 30px #102d3825;text-align:center}
-.thanks-hero__body{
-  /* Share the paper's available inline space without widening the hero. */
-  --thanks-hero-paper-padding: max(.5rem, min(6vw, 3.75rem) - .5 * (1rem - 16px));
-  --thanks-hero-cta-width: min(303.34px, 100%);
-  padding:1.1rem 16px 1rem;
-}
+.thanks-hero__body{padding:1.1rem 16px 1rem}
 .thanks-hero h1{margin:0;color:#e0bd78;font-family:Georgia,serif;font-size:clamp(1.55rem,6.5vw,2.9rem);line-height:1.12;overflow-wrap:normal}
 .thanks-hero__nowrap{white-space:nowrap}
 .thanks-hero__sub{margin:.35rem 0 .9rem;font-family:Georgia,serif;font-size:clamp(1.15rem,3.5vw,1.6rem);color:#fff3d5}
@@ -63,18 +36,6 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
 .thanks-hero__total strong{font-family:Georgia,serif;color:#102d38;font-size:min(clamp(2.75rem,9vw,4.25rem),15vw);line-height:1.05;font-weight:700;white-space:nowrap}
 @media (min-width:48rem){.thanks-hero__total{margin:-1.75rem -32px 2rem}}
 @media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}}
-.thanks-hero .button{position:relative;background:#742f3c;color:#fff5e2;border:1px solid #c9a65f;font-size:1.05rem;padding:.8rem 2.8rem;white-space:normal;line-height:1.5}.thanks-hero .button:hover{background:#8a3a49;color:#fff5e2}.thanks-hero .button .cta-icon{position:absolute;top:0;bottom:0;right:1.05rem;display:flex!important;align-items:center;margin-left:0}.thanks-hero .button .cta-icon svg{display:block}.thanks-hero .thanks-hero__secondary{background:transparent;color:#fff3d5}.thanks-hero .thanks-hero__secondary:hover{background:#fff3d514;color:#fff3d5}
-.thanks-hero a:focus-visible{outline:3px solid #fff3d5!important;outline-offset:3px}
-.thanks-hero__newsletter{margin:1.25rem 0 0}
-.newsletter-sheet.thanks-hero__newsletter-sheet{max-width:none;color:var(--ink);text-align:left;padding-inline:var(--thanks-hero-paper-padding)}
-.thanks-hero__newsletter-sheet .newsletter-letterhead{margin-bottom:1rem}
-.thanks-hero__newsletter-title{margin:0 0 .5rem;color:var(--green);font-family:var(--font-display);font-size:clamp(1.4rem,4vw,1.8rem);line-height:1.15;overflow-wrap:break-word}
-.thanks-hero__newsletter-excerpt{margin:0 0 1rem;max-width:34rem;color:var(--ink-soft);font-size:1rem;line-height:1.55;overflow-wrap:break-word}
-.thanks-hero .thanks-hero__newsletter-cta{box-sizing:border-box;inline-size:var(--thanks-hero-cta-width);max-inline-size:100%}
-/* The preview CTA follows the one button standard: no hover lift, and the
-   arrow glues to the label instead of the hero's right-pinned variant. */
-.thanks-hero .thanks-hero__newsletter-cta:hover{transform:none}
-.thanks-hero .thanks-hero__newsletter-cta .cta-icon{position:static;inset:auto}
 @media (min-width:48rem){.thanks-hero__sub strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}}
 @media (max-width:23rem){.thanks-hero__body{padding-inline:6px}}
 </style>

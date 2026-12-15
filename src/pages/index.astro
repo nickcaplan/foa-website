@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import HomepageThankYou from "../components/HomepageThankYou.astro";
 import HomepageGrotto from "../components/HomepageGrotto.astro";
+import HomepageNewsletterPreview from "../components/HomepageNewsletterPreview.astro";
 import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
 import EventVisibilityInit from "../components/EventVisibilityInit.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -13,12 +14,15 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
    <BaseLayout socialTitle="The Friends of Ashley | Ashley School PTA" socialDescription="School events, volunteering and fundraising for the Ashley C of E Primary School community in Walton-on-Thames." image="/social/home-2026-v3.jpg" imageAlt="Ashley School PTA: school events, community and fundraising, with the Friends of Ashley logo." imageWidth={1200} imageHeight={630} title="The Friends of Ashley" description="The Friends of Ashley, the PTA for Ashley C of E Primary School in Walton-on-Thames." bodyClass="homepage" noindex={christmasPreview} homepage={christmasPreview} preloadImage="/brand/narnia-hero-landscape.avif">
 
   <HomepageMobileIdentity logo="/brand/foa-logo-christmas-ivory.svg" />
-  <section class="hero">
-    <div class="site-width hero-grid">
-      <HomepageThankYou />
+  <div class="hero homepage-seasonal">
+    <div class="site-width hero-grid homepage-seasonal__container">
+      <div class="homepage-seasonal__layout">
+        <HomepageThankYou />
+        <HomepageNewsletterPreview />
+        <HomepageGrotto />
+      </div>
     </div>
-  </section>
-  <HomepageGrotto />
+  </div>
   <section class="fundraising-update" aria-labelledby="fundraising-update-title">
     <div class="site-width">
       <FundraisingSummary appeal={appeal} />
@@ -44,4 +48,47 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
 
 <style is:global>
 @media(min-width:64rem){.homepage .narnia-landscape,.homepage .thanks-hero{max-width:none}}
+</style>
+
+<style is:global>
+  .homepage .homepage-seasonal { padding-bottom: 0; }
+  .homepage-seasonal .homepage-seasonal__container { container: seasonal / inline-size; display: block; }
+  .homepage-seasonal__layout {
+    --seasonal-hero-edge: #b99a5b;
+    --seasonal-hero-background: #102d38;
+    --seasonal-gutter: 16px;
+    --seasonal-newsletter-bottom: 1rem;
+    --seasonal-grotto-gap: 3.5rem;
+  }
+  .homepage-seasonal__layout > .thanks-hero {
+    max-width: none;
+    margin: 0;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+  }
+  .homepage-seasonal__layout > .thanks-hero .thanks-hero__body { padding-bottom: .35rem; }
+  .homepage-seasonal__layout .homepage-grotto { margin-top: var(--seasonal-grotto-gap); }
+  .homepage-seasonal__layout .homepage-grotto > .site-width { width: 100%; }
+  @media (max-width: 23rem) {
+    .homepage-seasonal__layout { --seasonal-gutter: 6px; }
+  }
+  @media (min-width: 48rem) {
+    .homepage-seasonal__layout { --seasonal-gutter: 32px; --seasonal-newsletter-bottom: 1.25rem; }
+  }
+  /* Compare the actual shell width to a text-relative minimum. This also
+     returns to the stacked reading order when visitors enlarge text. */
+  @container seasonal (min-width: 68rem) {
+    .homepage-seasonal__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: start;
+      gap: 2rem 1.5rem;
+      --seasonal-grotto-gap: 0;
+    }
+    .homepage-seasonal__layout > .thanks-hero {
+      border-bottom: 1px solid var(--seasonal-hero-edge);
+      border-radius: 10px;
+    }
+    .homepage-seasonal__layout > .thanks-hero .thanks-hero__body { padding-bottom: 1.25rem; }
+  }
 </style>
