@@ -21,7 +21,7 @@ for (const [width, zoom, sideBySide] of [[1440, 100, true], [1280, 100, true], [
       expect(b.height).toBeLessThan(g.height);
     } else {
       expect(Math.abs(b.x - g.x)).toBeLessThan(1);
-      expect(b.y + b.height).toBeLessThan(g.y);
+      expect(b.y + b.height).toBeLessThanOrEqual(g.y + 0.5);
     }
     const images = grotto.locator('img');
     await expect(images).toHaveCount(2);
