@@ -91,3 +91,30 @@ test.describe('Fayre without JavaScript', () => {
     await expect(page.locator('.thanks-hero__total-note')).toHaveText('(provisional)');
   });
 });
+
+test('the count waits for the page to finish loading, then runs once', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.addInitScript(() => localStorage.setItem('foa-cookie-preferences', 'essential'));
+  // Hold the page's module scripts back, so the load event is late while the banner is already on screen.
+  await page.route(/\/_astro\/.*\.js(\?|$)/, async (route) => { await new Promise((done) => setTimeout(done, 1800)); await route.continue(); });
+  await page.goto('/', { waitUntil: 'commit' });
+  const amount = page.locator('[data-fayre-total]');
+  const digits = amount.locator('[aria-hidden=true]');
+  await expect(digits).toHaveText('£0');
+  await page.waitForTimeout(900);
+  await expect(digits, 'no counting while the page is still loading').toHaveText('£0');
+  await page.waitForLoadState('load');
+  await expect(digits).toHaveText(/^£[1-9][\d,]*$/);
+  await expect(digits).toHaveCount(0, { timeout: 5000 });
+  await expect(amount.locator('span:not([aria-hidden])')).toHaveText('£5,586');
+});
+
+test('a resource that never finishes cannot hold the count back for more than a few seconds', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.addInitScript(() => localStorage.setItem('foa-cookie-preferences', 'essential'));
+  await page.route(/\/_astro\/.*\.js(\?|$)/, () => new Promise(() => {}));
+  await page.goto('/', { waitUntil: 'commit' });
+  const digits = page.locator('[data-fayre-total] [aria-hidden=true]');
+  await expect(digits).toHaveText('£0');
+  await expect(digits).toHaveText(/^£[1-9][\d,]*$/, { timeout: 4500 });
+});

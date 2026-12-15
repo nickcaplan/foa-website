@@ -28,10 +28,20 @@ const fayreTotal = 5586;
             digits.textContent = `£${value.toLocaleString("en-GB")}`;
             window.requestAnimationFrame(tick);
           };
+          // Count only once the page has finished loading, so images and scripts are not competing for frames
+          // (a count that stalls and jumps looks jolty on a first, uncached load). £0 stays on screen meanwhile.
+          let begun = false;
+          const begin = () => {
+            if (begun) return;
+            begun = true;
+            window.requestAnimationFrame(tick);
+          };
           const observer = new IntersectionObserver((entries) => {
             if (!entries.some(({ isIntersecting, intersectionRatio }) => isIntersecting && intersectionRatio >= 0.25)) return;
             observer.disconnect();
-            window.requestAnimationFrame(tick);
+            if (document.readyState === "complete") { begin(); return; }
+            window.addEventListener("load", () => window.setTimeout(begin, 120), { once: true });
+            window.setTimeout(begin, 2500); // never wait longer than this for a slow resource
           }, { threshold: 0.25 });
           amount.prepend(digits);
           observer.observe(amount);
