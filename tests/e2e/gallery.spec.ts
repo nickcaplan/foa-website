@@ -81,6 +81,14 @@ test("layout: two columns on phone, three on desktop, and no overflow at 320px w
   await page.locator(".gallery-tile").first().click();
   const stageBox = (await page.locator("[data-viewer-image]").boundingBox())!;
   expect(stageBox.height).toBeGreaterThan(150); // the photo is not squeezed out by a long title
+  await page.evaluate(() => { document.querySelector("[data-viewer-count]")!.textContent = "12 of 24"; });
+  await page.locator("[data-next]").scrollIntoViewIfNeeded();
+  const [prevBox, countBox, nextBox] = await Promise.all(["[data-prev]", "[data-viewer-count]", "[data-next]"].map(async (selector) => (await page.locator(selector).boundingBox())!));
+  const apart = (a: { x: number; y: number; width: number; height: number }, b: typeof a) => a.x + a.width + 4 <= b.x || b.x + b.width + 4 <= a.x || a.y + a.height + 4 <= b.y || b.y + b.height + 4 <= a.y;
+  expect(apart(prevBox, countBox), "counter clear of previous arrow").toBe(true);
+  expect(apart(countBox, nextBox), "counter clear of next arrow").toBe(true);
+  expect(countBox.x).toBeGreaterThanOrEqual(0);
+  expect(countBox.x + countBox.width).toBeLessThanOrEqual(320);
   for (const control of ["[data-close]", "[data-prev]", "[data-next]"]) {
     await page.locator(control).scrollIntoViewIfNeeded();
     const box = (await page.locator(control).boundingBox())!;
@@ -109,7 +117,10 @@ test("the skip link is the first Tab stop, fully visible with focus, and gone on
   const box = (await skip.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.y).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  // The focus ring (3px line + 3px offset) must fit on screen too.
+  expect(box.x - 6).toBeGreaterThanOrEqual(0);
+  expect(box.y - 6).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width + 6).toBeLessThanOrEqual(320);
   await page.keyboard.press("Enter");
   await expect(skip).not.toBeFocused();
   await expect(skip).not.toBeInViewport();
@@ -126,4 +137,14 @@ test("the viewer names its album for assistive technology and Escape returns to 
   await expect(tile).toBeFocused();
   await expect(page.getByRole("button", { name: "Fireworks" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(2);
+});
+
+test("at normal phone size the counter sits between the arrows without touching them", async ({ page }) => {
+  await open(page);
+  await page.locator(".gallery-tile").first().click();
+  await page.evaluate(() => { document.querySelector("[data-viewer-count]")!.textContent = "12 of 24"; });
+  const [prev, count, next] = await Promise.all(["[data-prev]", "[data-viewer-count]", "[data-next]"].map(async (selector) => (await page.locator(selector).boundingBox())!));
+  expect(count.x).toBeGreaterThan(prev.x + prev.width + 4);
+  expect(count.x + count.width).toBeLessThan(next.x - 4);
+  expect(Math.abs(count.y + count.height / 2 - (prev.y + prev.height / 2))).toBeLessThan(8); // same row as the arrows
 });
