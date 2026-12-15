@@ -50,7 +50,8 @@ const photos = [
     </div>
 
     <dialog class="gallery-viewer" aria-label="Photo viewer" data-viewer>
-      <button type="button" class="gallery-viewer__close" data-close aria-label="Close photo">×</button>
+      <div class="gallery-viewer__top"><button type="button" class="gallery-viewer__close" data-close aria-label="Close photo">×</button></div>
+      <div class="gallery-viewer__scroll">
       <div class="gallery-viewer__stage" data-stage>
         <img data-viewer-image alt="" />
       </div>
@@ -61,6 +62,7 @@ const photos = [
         <button type="button" class="gallery-viewer__arrow" data-next aria-label="Next photo">›</button>
       </div></div>
       <p class="gallery-viewer__album" data-viewer-album></p>
+      </div>
     </dialog>
   </div>
 </BaseLayout>
@@ -105,10 +107,12 @@ const photos = [
     background: rgb(12 20 16 / 94%); color: #fff;
   }
   .gallery-viewer:not([open]) { display: none; }
-  .gallery-viewer[open] { display: grid; grid-template-rows: minmax(40vh, 1fr) auto auto auto; overflow-y: auto; justify-items: center; padding: 3.5rem 1rem 1rem; box-sizing: border-box; }
+  .gallery-viewer[open] { display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
+  .gallery-viewer__top { flex: none; display: flex; justify-content: flex-end; padding: 0.75rem; }
+  .gallery-viewer__scroll { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-rows: minmax(40vh, 1fr) auto auto auto; justify-items: center; padding: 0 1rem 1rem; }
   .gallery-viewer::backdrop { background: rgb(12 20 16 / 94%); }
   .gallery-viewer__close {
-    position: fixed; top: 0.75rem; right: 0.75rem; z-index: 1; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    width: 2.75rem; height: 2.75rem; border-radius: 50%;
     border: 1px solid rgb(255 255 255 / 45%); background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
   }
   .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }

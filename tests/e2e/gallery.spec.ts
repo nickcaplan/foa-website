@@ -89,6 +89,12 @@ test("layout: two columns on phone, three on desktop, and no overflow at 320px w
   expect(apart(countBox, nextBox), "counter clear of next arrow").toBe(true);
   expect(countBox.x).toBeGreaterThanOrEqual(0);
   expect(countBox.x + countBox.width).toBeLessThanOrEqual(320);
+  // Close lives in its own top row: scrolled content never passes behind it.
+  const closeBox = (await page.locator("[data-close]").boundingBox())!;
+  const scrollTop = (await page.locator(".gallery-viewer__scroll").boundingBox())!.y;
+  expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(scrollTop);
+  await page.locator("[data-viewer-title]").scrollIntoViewIfNeeded();
+  expect((await page.locator("[data-viewer-title]").boundingBox())!.y).toBeGreaterThanOrEqual(scrollTop);
   for (const control of ["[data-close]", "[data-prev]", "[data-next]"]) {
     await page.locator(control).scrollIntoViewIfNeeded();
     const box = (await page.locator(control).boundingBox())!;
