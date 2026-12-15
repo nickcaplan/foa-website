@@ -67,12 +67,22 @@ test("the opened photo is shown whole, not cropped", async ({ page }) => {
   expect(Math.abs(fit.ratio - fit.natural)).toBeLessThan(0.02);
 });
 
-test("layout: two columns on phone, three on desktop, and no overflow at 320px with 200% text", async ({ page }) => {
+test("layout: two columns for four photos at phone and desktop widths, with no overflow at 320px at 200% text", async ({ page }) => {
   await open(page, 390);
   const columns = () => page.locator(".gallery-grid").evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
   expect(await columns()).toBe(2);
   await page.setViewportSize({ width: 1280, height: 900 });
+  expect(await columns()).toBe(2);
+  const card = () => page.locator(".gallery-tile:visible").first().boundingBox();
+  const allCard = await card();
+  await page.getByRole("button", { name: "Christmas Fayre" }).click();
+  const filteredCard = await card();
+  expect(filteredCard?.width).toEqual(allCard?.width);
+  // The general desktop rule is still three columns when the total is not four.
+  await page.locator(".gallery-grid").evaluate((grid) => grid.classList.remove("gallery-grid--four"));
   expect(await columns()).toBe(3);
+  await page.locator(".gallery-grid").evaluate((grid) => grid.classList.add("gallery-grid--four"));
+  await page.getByRole("button", { name: "All photos" }).click();
   await page.setViewportSize({ width: 320, height: 800 });
   await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
