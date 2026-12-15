@@ -8,10 +8,6 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
       if (/\/events\/fireworks-\d+\.(jpg|webp)$/.test(request.url())) requests.push(request.url());
     });
     await page.goto("/");
-    // Nick's call: the hero poster photo is removed; the sponsor credit stays.
-    const ribbon = page.locator(".thanks-hero .sponsor-ribbon");
-    await expect(ribbon).toHaveCount(1);
-    await expect(ribbon).toBeVisible();
     await expect(page.getByRole("img", { name: "Fireworks lighting up the sky over the school field." })).toHaveCount(0);
     expect(requests, "the homepage must not fetch a fireworks photo").toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

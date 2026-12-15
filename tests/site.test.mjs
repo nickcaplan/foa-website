@@ -279,14 +279,6 @@ test("the homepage thanks the community after the Fayre without reviving the old
   assert.equal((homepage.match(/<h1\b/g) || []).length, 1, "one heading");
   const hero = homepage.match(/<section class="thanks-hero"([\s\S]*?)<section class="fundraising-update"/)?.[1];
   assert.ok(hero);
-  assert.match(hero, /alt="Martin Flashman and Co"/);
-  // Nick, 6 Dec 2026 (22:24): the homepage hero shows seven supporters; the
-  // Giardina monogram stays off the strip.
-  for (const supporter of supporters.filter((entry) => entry.id !== "giardina")) {
-    assert.ok(hero.includes(supporter.logo.src), `the thanks hero shows ${supporter.id}`);
-    assert.ok(hero.includes(`alt="${supporter.logo.alt}"`), `the thanks hero names ${supporter.id}`);
-  }
-  assert.ok(!hero.includes("giardina-monogram"), "the thanks hero omits the Giardina monogram");
   // Nick, 12 Dec 2026: the verified total leads, then a compact newsletter
   // preview styled like the issue page replaces the photo grid; the Fayre
   // photos stay on the Christmas Round-up issue.
@@ -302,15 +294,12 @@ test("the homepage thanks the community after the Fayre without reviving the old
   assert.doesNotMatch(homepage, /Welcome Tea|welcome-tea/);
 });
 
-test("the homepage thanks hero names every supporter after the Fayre page retired", async () => {
-  const homepage = await readFile(path.join(dist, "index.html"), "utf8");
-  // Nick, 6 Dec 2026 (22:24): the Giardina monogram stays off the strip.
-  for (const supporter of supporters.filter((entry) => entry.id !== "giardina")) {
-    assert.ok(homepage.includes(supporter.logo.src), `homepage shows ${supporter.id}`);
+test("the Christmas Round-up retains every Fayre supporter credit", async () => {
+  const newsletter = await readFile(path.join(dist, "newsletter/christmas-round-up-2026/index.html"), "utf8");
+  for (const supporter of supporters) {
+    assert.ok(newsletter.includes(supporter.logo.alt), `newsletter credits ${supporter.id}`);
   }
-  assert.ok(!homepage.includes("giardina-monogram.svg"), "homepage omits the Giardina monogram");
 });
-
 
 test("What's On switches Welcome Tea from upcoming to past at the content archive time", async () => {
   const whatsOn = await readFile(path.join(dist, "whats-on", "index.html"), "utf8");
@@ -358,12 +347,17 @@ test("What's On delivers build-time visibility and a standalone early date check
   }
 });
 
-test("the active homepage credits the sponsor with an accessible local logo", async () => {
-  for (const page of ["index.html"]) {
-    const html = await readFile(path.join(dist, page), "utf8");
-    assert.match(html, /class="sponsor-ribbon"/);
-    assert.match(html, new RegExp(`src="${basePath}/sponsors/martin-flashman.png" alt="Martin Flashman and Co" width="1280" height="96"`));
-  }
+test("the homepage retires only the Fayre supporter and Instagram blocks", async () => {
+  const home = await readFile(path.join(dist, "index.html"), "utf8");
+  const hero = home.match(/<section\b[^>]*data-homepage-thanks[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(hero, "Fayre thank-you remains");
+  assert.doesNotMatch(hero, /thanks-hero__sponsors|sponsor-ribbon|instagram\.com|With thanks to our Fayre supporters/);
+  assert.match(hero, /£5,586/);
+  assert.ok(hero.includes(`href="${basePath}/newsletter/christmas-round-up-2026/"`));
+  assert.match(home, /data-count-to="9925"/);
+  assert.match(home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || "", /instagram\.com\/thefriendsofashley/);
+  const newsletter = await readFile(path.join(dist, "newsletter/christmas-round-up-2026/index.html"), "utf8");
+  assert.match(newsletter, /alt="Martin Flashman and Co"/);
 });
 
 test("external links communicate their destination and open safely in a new tab", async () => {
