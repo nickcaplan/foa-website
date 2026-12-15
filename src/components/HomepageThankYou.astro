@@ -4,20 +4,20 @@ const fayreTotal = 5586;
 <section class="thanks-hero" aria-labelledby="thanks-title" data-homepage-thanks>
   <div class="thanks-hero__body">
     <div class="thanks-hero__results">
-      <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Christmas Fayre total</span> <span class="thanks-hero__total-figure"><strong><span class="thanks-hero__amount" data-fayre-total={fayreTotal}><span>{`£${fayreTotal.toLocaleString("en-GB")}`}</span></span><span class="thanks-hero__total-note">(provisional)</span></strong></span></p>
+      <p class="thanks-hero__total"><span class="thanks-hero__total-lead">Christmas Fayre total</span> <span class="thanks-hero__total-figure"><strong><span class="thanks-hero__amount" data-fayre-total={fayreTotal}><span class="thanks-hero__amount-animation" aria-hidden="true">£0</span><span>{`£${fayreTotal.toLocaleString("en-GB")}`}</span></span><span class="thanks-hero__total-note">(provisional)</span></strong></span></p>
       <script is:inline>
         // Run while the banner is parsed, before an already visible total can paint at its final value.
         (() => {
           const amount = document.currentScript?.previousElementSibling?.querySelector("[data-fayre-total]");
-          if (!amount || !window.matchMedia || !window.IntersectionObserver || !window.requestAnimationFrame) return;
+          const digits = amount?.querySelector(".thanks-hero__amount-animation");
+          if (!amount || !digits) return;
+          // The £0 overlay is already in the page, so the final total is never painted first.
+          // Any reason not to animate removes it, which shows the final total at once.
+          if (!window.matchMedia || !window.IntersectionObserver || !window.requestAnimationFrame) { digits.remove(); return; }
           const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
           const total = Number(amount.dataset.fayreTotal);
-          if (motion.matches || !Number.isSafeInteger(total) || total <= 0) return;
+          if (motion.matches || !Number.isSafeInteger(total) || total <= 0) { digits.remove(); return; }
 
-          const digits = document.createElement("span");
-          digits.className = "thanks-hero__amount-animation";
-          digits.setAttribute("aria-hidden", "true");
-          digits.textContent = "£0";
           let started;
           const tick = (now) => {
             if (motion.matches) { digits.remove(); return; }
@@ -43,7 +43,6 @@ const fayreTotal = 5586;
             window.addEventListener("load", () => window.setTimeout(begin, 120), { once: true });
             window.setTimeout(begin, 2500); // never wait longer than this for a slow resource
           }, { threshold: 0.25 });
-          amount.prepend(digits);
           observer.observe(amount);
         })();
       </script>
@@ -84,6 +83,7 @@ const fayreTotal = 5586;
 .thanks-hero__amount-animation{position:absolute;inset-inline:0;text-align:center}
 .thanks-hero__amount-animation + span{opacity:0}
 @media (prefers-reduced-motion:reduce){.thanks-hero__amount-animation{display:none}.thanks-hero__amount-animation + span{opacity:1}}
+@media (scripting:none){.thanks-hero__amount-animation{display:none}.thanks-hero__amount-animation + span{opacity:1}}
 @media (min-width:48rem){.thanks-hero__total{margin:-1.75rem -32px 2rem}}
 @media (max-width:23rem){.thanks-hero__total{margin-inline:-6px}}
 @media (min-width:48rem){.thanks-hero__sub strong{white-space:nowrap}.thanks-hero__body{padding:1.75rem 32px 1.25rem}}

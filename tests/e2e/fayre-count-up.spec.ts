@@ -87,7 +87,8 @@ test.describe('Fayre without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('renders the complete final value and qualification', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('[data-fayre-total]')).toHaveText('£5,586');
+    // Visible text only: the £0 overlay must be hidden without JavaScript.
+    await expect(page.locator('[data-fayre-total]')).toHaveText('£5,586', { useInnerText: true });
     await expect(page.locator('.thanks-hero__total-note')).toHaveText('(provisional)');
   });
 });
@@ -117,4 +118,12 @@ test('a resource that never finishes cannot hold the count back for more than a 
   const digits = page.locator('[data-fayre-total] [aria-hidden=true]');
   await expect(digits).toHaveText('£0');
   await expect(digits).toHaveText(/^£[1-9][\d,]*$/, { timeout: 4500 });
+});
+
+test('the served HTML already carries the £0 overlay, so the final total cannot paint first', async ({ request }) => {
+  const html = await (await request.get('/')).text();
+  const amount = html.match(/<span class="thanks-hero__amount"[^>]*>(.*?)<\/span><\/span>/s)?.[0] ?? '';
+  expect(amount.indexOf('thanks-hero__amount-animation')).toBeGreaterThan(-1);
+  expect(amount.indexOf('£0')).toBeLessThan(amount.indexOf('£5,586'));
+  expect(amount).toContain('aria-hidden="true"');
 });
