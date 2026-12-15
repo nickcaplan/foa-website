@@ -353,7 +353,7 @@ test("the homepage retires only the Fayre supporter and Instagram blocks", async
   assert.ok(hero, "Fayre thank-you remains");
   assert.doesNotMatch(hero, /thanks-hero__sponsors|sponsor-ribbon|instagram\.com|With thanks to our Fayre supporters/);
   assert.match(hero, /£5,586/);
-  assert.ok(hero.includes(`href="${basePath}/newsletter/christmas-round-up-2026/"`));
+  assert.ok(home.includes(`href="${basePath}/newsletter/christmas-round-up-2026/" aria-label="Read in full:`), "homepage newsletter remains");
   assert.match(home, /data-count-to="9925"/);
   assert.match(home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || "", /instagram\.com\/thefriendsofashley/);
   const newsletter = await readFile(path.join(dist, "newsletter/christmas-round-up-2026/index.html"), "utf8");

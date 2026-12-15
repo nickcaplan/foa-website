@@ -12,7 +12,7 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  // Nick, 12 Dec 2026: a compact newsletter preview styled like the issue page
  // replaces the photo grid; the Fayre photos stay on the Christmas Round-up issue.
  await expect(hero.locator('.thanks-hero__photos')).toHaveCount(0);
- const teaser=hero.locator('.thanks-hero__newsletter');
+ const teaser=page.locator('.thanks-hero__newsletter');
  await expect(teaser.locator('.newsletter-letterhead')).toContainText('The Friends of Ashley');
  await expect(teaser.locator('.newsletter-letterhead-date')).toContainText('Friday 11th December');
  await expect(teaser.getByRole('heading',{name:'Christmas Round‑up', exact:true})).toBeVisible();
