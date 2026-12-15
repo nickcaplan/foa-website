@@ -39,7 +39,7 @@ const photos = [
       <ul class="gallery-grid" role="list" aria-labelledby="gallery-heading">
         {photos.map((photo) => (
           <li data-album={photo.album}>
-            <a class="gallery-tile" href={photo.full} data-full={photo.full} data-title={photo.title} data-alt={photo.alt}>
+            <a class="gallery-tile" href={photo.full} data-full={photo.full} data-title={photo.title} data-album-name={photo.album} data-alt={photo.alt}>
               <img src={photo.thumb} width="525" height="350" alt={photo.alt} loading="lazy" decoding="async" />
               <span class="gallery-tile__text"><span class="gallery-tile__album">{photo.album}</span><span class="gallery-tile__title">{photo.title}</span></span>
             </a>
@@ -60,6 +60,7 @@ const photos = [
         <p class="gallery-viewer__count" data-viewer-count aria-live="polite"></p>
         <button type="button" class="gallery-viewer__arrow" data-next aria-label="Next photo">›</button>
       </div>
+      <p class="gallery-viewer__album" data-viewer-album></p>
     </dialog>
   </div>
 </BaseLayout>
@@ -102,7 +103,7 @@ const photos = [
     background: rgb(12 20 16 / 94%); color: #fff;
   }
   .gallery-viewer:not([open]) { display: none; }
-  .gallery-viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; padding: 3.5rem 1rem 1rem; box-sizing: border-box; }
+  .gallery-viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; justify-items: center; padding: 3.5rem 1rem 1rem; box-sizing: border-box; }
   .gallery-viewer::backdrop { background: rgb(12 20 16 / 94%); }
   .gallery-viewer__close {
     position: absolute; top: 0.75rem; right: 0.75rem; width: 2.75rem; height: 2.75rem; border-radius: 50%;
@@ -113,6 +114,7 @@ const photos = [
   .gallery-viewer__title { margin: 0.75rem 0 0; text-align: center; font-weight: 700; overflow-wrap: break-word; max-width: 100%; }
   .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem minmax(6rem, auto) 2.75rem; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.75rem; }
   .gallery-viewer__count { margin: 0; text-align: center; }
+  .gallery-viewer__album { margin: 0.5rem 0 0; text-align: center; font-size: 0.9rem; color: rgb(255 255 255 / 80%); }
   .gallery-viewer__arrow {
     width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 45%);
     background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
@@ -132,6 +134,7 @@ const photos = [
     const stage = viewer.querySelector<HTMLElement>("[data-stage]")!;
     const image = viewer.querySelector<HTMLImageElement>("[data-viewer-image]")!;
     const title = viewer.querySelector<HTMLElement>("[data-viewer-title]")!;
+    const album_ = viewer.querySelector<HTMLElement>("[data-viewer-album]")!;
     const counter = viewer.querySelector<HTMLElement>("[data-viewer-count]")!;
     const prev = viewer.querySelector<HTMLButtonElement>("[data-prev]")!;
     const next = viewer.querySelector<HTMLButtonElement>("[data-next]")!;
@@ -162,6 +165,8 @@ const photos = [
       image.src = tile.dataset.full!;
       image.alt = tile.dataset.alt!;
       title.textContent = tile.dataset.title!;
+      album_.textContent = tile.dataset.albumName!;
+      viewer.setAttribute("aria-label", `Photo viewer, ${tile.dataset.albumName} album`);
       counter.textContent = `${index + 1} of ${list.length}`;
       prev.disabled = index === 0;
       next.disabled = index === list.length - 1;

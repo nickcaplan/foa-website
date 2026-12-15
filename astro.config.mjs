@@ -20,5 +20,5 @@ export default defineConfig({
   vite: { build: { assetsInlineLimit: (filePath, content) =>
     filePath.endsWith('.css') ? content.byteLength <= SMALL_CSS_INLINE_LIMIT : undefined } },
   publicDir: "./assets",
-  integrations: [sitemap({ filter: (page) => !page.includes("/preview/") && !/\/(events\/fireworks-2026|events\/christmas-fayre-2026|fireworks-volunteering|christmas-fayre-volunteering|christmas-fayre-supporters|christmas-fayre-art-competition)\/?$/.test(page) })],
+  integrations: [sitemap({ filter: (page) => !page.includes("/preview/") && !/\/gallery\/?$/.test(page) && !/\/(events\/fireworks-2026|events\/christmas-fayre-2026|fireworks-volunteering|christmas-fayre-volunteering|christmas-fayre-supporters|christmas-fayre-art-competition)\/?$/.test(page) })],
 });

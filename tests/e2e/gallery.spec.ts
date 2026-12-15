@@ -26,6 +26,7 @@ test("a tile opens its exact position in the filtered set, with arrows, keyboard
   await expect(viewer).toBeVisible();
   await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 2");
   await expect(page.locator("[data-viewer-title]")).toHaveText("Presents under the tree");
+  await expect(page.locator("[data-viewer-album]")).toHaveText("Grotto");
   await expect(page.locator("[data-next]")).toBeDisabled();
   const arrow = await page.locator("[data-prev]").boundingBox();
   await page.keyboard.press("ArrowLeft");
@@ -85,4 +86,32 @@ test.describe("without JavaScript", () => {
     await expect(page.locator(".gallery-filters")).toBeHidden();
     expect(await page.locator(".gallery-tile").first().getAttribute("href")).toMatch(/-1050\.webp$/);
   });
+});
+
+test("the skip link is the first Tab stop, fully visible with focus, and gone once used", async ({ page }) => {
+  await open(page, 320);
+  await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to main content" });
+  await expect(skip).toBeFocused();
+  const box = (await skip.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  await page.keyboard.press("Enter");
+  await expect(skip).not.toBeFocused();
+  await expect(skip).not.toBeInViewport();
+});
+
+test("the viewer names its album for assistive technology and Escape returns to the same filter and tile", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "Fireworks" }).click();
+  const tile = page.locator(".gallery-grid > li:visible a").first();
+  await tile.click();
+  await expect(page.getByRole("dialog", { name: "Photo viewer, Fireworks album" })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("img", { name: "Gold fireworks above a dark line of trees" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tile).toBeFocused();
+  await expect(page.getByRole("button", { name: "Fireworks" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(2);
 });
