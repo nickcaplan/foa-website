@@ -10,6 +10,7 @@ test("the homepage shows the standalone grotto after the Fayre and before fundra
   assert.ok(section, "the grotto section exists");
   assert.ok(html.indexOf("data-homepage-thanks") < section.index && section.index < html.indexOf('class="fundraising-update"'));
   assert.match(section[1], /datetime="2026-12-14"[^>]*>Monday 14th December 2026</);
+  assert.match(section[1], /A big thank you to all the Elves who helped make it happen\.<\/p>[\s\S]*?class="grotto-gallery"/);
   const images = [...section[1].matchAll(/<img\b[^>]*>/g)].map(([img]) => img);
   assert.equal(images.length, 2);
   for (const [index, slug] of ["grotto-santa", "grotto-group"].entries()) {
