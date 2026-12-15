@@ -158,6 +158,8 @@ test("navigation exposes the menu on Home and both menus on interior pages", asy
       const expected = ["/", "/newsletter/", "/whats-on/", "/fundraising/", "/get-involved/", "/uniform/"];
       if (label === "Mobile navigation") {
         // Nick, 10 Dec 2026: Get Involved returns, Committee and About join; Minutes and Reps Hub stay out.
+        // Nick, 15 Dec 2026: Gallery joins after What's On.
+        expected.splice(3, 0, "/gallery/");
         expected.push("/committee/", "/about/");
       }
       assert.deepEqual(destinations, expected.map((destination) => `${basePath}${destination}`));

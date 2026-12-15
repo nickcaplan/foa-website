@@ -9,7 +9,7 @@ const open = async (page: import("@playwright/test").Page, width = 390) => {
 test("gallery defaults to all photos, filters by event and keeps the count", async ({ page }) => {
   await open(page);
   await expect(page.locator("[data-gallery-heading]")).toHaveText("All photos");
-  await expect(page.locator("[data-gallery-count]")).toHaveText("8 photos");
+  await expect(page.locator("[data-gallery-count]")).toHaveText("9 photos");
   await page.getByRole("button", { name: "Grotto" }).click();
   await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto");
   await expect(page.locator("[data-gallery-count]")).toHaveText("2 photos");
@@ -73,6 +73,127 @@ test("a tile opens its exact position in the filtered set, with arrows, keyboard
   await expect(viewer).toBeHidden();
   await expect(second).toBeFocused();
   await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto"); // filter kept
+});
+
+test("a deliberate drag moves the photo with the finger, snaps back when short or canceled, and resists the ends", async ({ page }) => {
+  await open(page);
+  await page.locator(".gallery-grid a").first().click();
+  const image = page.locator("[data-viewer-image]");
+  const count = page.locator("[data-viewer-count]");
+  await expect(count).toHaveText("1 of 9");
+  const stage = await page.locator("[data-stage]").boundingBox();
+  const y = stage!.y + stage!.height / 2;
+  const offsetX = () => image.evaluate((img) => new DOMMatrixReadOnly(getComputedStyle(img).transform).e);
+  const settled = async () => expect.poll(async () => image.evaluate((img) => img.style.transform || "none")).toBe("none");
+  const arrow = await page.locator("[data-next]").boundingBox();
+
+  // Mid-drag the photo follows the finger one for one, and the controls do not move.
+  await page.mouse.move(stage!.x + stage!.width - 60, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + stage!.width - 160, y, { steps: 4 });
+  expect(await offsetX()).toBe(-100);
+  expect(await page.locator("[data-next]").boundingBox()).toEqual(arrow);
+
+  // Releasing past the threshold advances once and the new photo settles back to centre.
+  await page.mouse.move(stage!.x + 60, y, { steps: 4 });
+  await page.mouse.up();
+  await expect(count).toHaveText("2 of 9");
+  await expect(image).toHaveAttribute("src", /thanks-wardrobe-720/);
+  await settled();
+
+  // A short drag snaps back without navigating.
+  await page.mouse.move(stage!.x + 200, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + 170, y, { steps: 3 });
+  expect(await offsetX()).toBe(-30);
+  await page.mouse.up();
+  await expect(count).toHaveText("2 of 9");
+  await settled();
+
+  // A canceled drag snaps back without navigating.
+  await page.mouse.move(stage!.x + 200, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + 120, y, { steps: 3 });
+  await page.locator("[data-stage]").dispatchEvent("pointercancel");
+  await expect(count).toHaveText("2 of 9");
+  await settled();
+
+  // A mostly vertical gesture never moves the photo and never navigates.
+  await page.mouse.move(stage!.x + 200, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + 180, y + 120, { steps: 4 });
+  expect(await offsetX()).toBe(0);
+  await page.mouse.up();
+  await expect(count).toHaveText("2 of 9");
+
+  // The first photo resists a rightward drag (damped, no wrap).
+  await page.keyboard.press("ArrowLeft");
+  await expect(count).toHaveText("1 of 9");
+  await page.mouse.move(stage!.x + 100, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + 200, y, { steps: 4 });
+  const resisted = await offsetX();
+  expect(resisted).toBeGreaterThan(10);
+  expect(resisted).toBeLessThan(50);
+  await page.mouse.up();
+  await expect(count).toHaveText("1 of 9");
+  await settled();
+});
+
+test("an earlier snap-back cannot recenter a second touch drag while held", async ({ page }) => {
+  await open(page, 320);
+  await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+  await page.locator(".gallery-tile").first().click();
+  const stage = (await page.locator("[data-stage]").boundingBox())!;
+  const image = page.locator("[data-viewer-image]");
+  const count = page.locator("[data-viewer-count]");
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  const controls = page.locator("[data-close]");
+  const closeBox = await controls.boundingBox();
+  const x = Math.round(stage.x + stage.width * 0.72);
+  const y = Math.round(stage.y + stage.height * 0.45);
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", dx = 0) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y }] });
+  const offset = () => image.evaluate((img) => new DOMMatrixReadOnly(getComputedStyle(img).transform).e);
+
+  await send("touchStart");
+  await send("touchMove", -30);
+  await send("touchEnd");
+  await send("touchStart");
+  await send("touchMove", -90);
+  const held = await offset();
+  expect(held).toBeLessThanOrEqual(-90);
+  // Keep the finger stationary beyond the first drag's 200ms cleanup.
+  await page.waitForTimeout(260);
+  expect(await offset()).toBe(held);
+  expect(await controls.boundingBox()).toEqual(closeBox);
+  await expect(count).toHaveText("1 of 9");
+  if (process.env.FOA_DRAG_PROOF) await page.screenshot({ path: `${process.env.FOA_DRAG_PROOF}-held.png` });
+  await send("touchEnd");
+  await expect(count).toHaveText("2 of 9");
+  await expect.poll(offset).toBe(0);
+  if (process.env.FOA_DRAG_PROOF) await page.screenshot({ path: `${process.env.FOA_DRAG_PROOF}-settled.png` });
+});
+
+test("reduced motion keeps swipe navigation without moving the photo, hinting the applicable arrow", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page);
+  await page.locator(".gallery-grid a").first().click();
+  const image = page.locator("[data-viewer-image]");
+  const count = page.locator("[data-viewer-count]");
+  const stage = await page.locator("[data-stage]").boundingBox();
+  const y = stage!.y + stage!.height / 2;
+
+  await page.mouse.move(stage!.x + stage!.width - 60, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + stage!.width - 180, y, { steps: 4 });
+  expect(await image.evaluate((img) => getComputedStyle(img).transform)).toBe("none"); // no spatial motion
+  await expect(page.locator("[data-next]")).toHaveClass(/gallery-viewer__arrow--hint/); // static cue instead
+  await page.mouse.up();
+  await expect(count).toHaveText("2 of 9"); // a completed swipe still navigates
+  await expect(page.locator("[data-next]")).not.toHaveClass(/gallery-viewer__arrow--hint/);
+  expect(await image.evaluate((img) => getComputedStyle(img).transform)).toBe("none");
 });
 
 test("the opened photo is shown whole, not cropped", async ({ page }) => {
@@ -141,7 +262,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("every photo is listed and links to its full image, with no dead filter buttons", async ({ page }) => {
     await page.goto("/gallery/");
-    await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(8);
+    await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(9);
     await expect(page.locator(".gallery-filters")).toBeHidden();
     expect(await page.locator(".gallery-tile").first().getAttribute("href")).toBe("/events/grotto-group-960.webp");
   });

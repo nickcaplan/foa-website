@@ -3,7 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import { withBase } from "../lib/urls";
 
-// Use the same checked assets that are published on the FOA homepage and in the Christmas round-up.
+// The first eight are the same checked assets that are published on the FOA homepage and in the
+// Christmas round-up (the four thanks-/fayre- ones no longer appear on a page but stay served).
+// The Quiz Night hosts photo is cropped from a photo collage Nick supplied for the parent
+// newsletter and cleared for the site if no children appear. Only the checked crop is included.
 const photos = [
   { file: "grotto-group", width: 480, fullWidth: 960, album: "Grotto", title: "The Grotto helpers", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents." },
   { file: "thanks-wardrobe", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Through the wardrobe", alt: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." },
@@ -13,6 +16,7 @@ const photos = [
   { file: "thanks-narnia-welcome", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
   { file: "fayre-craft-table", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "The Beaver's Lodge Craft Workshop", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table." },
   { file: "fayre-gift-room", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "The Gift Room", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables." },
+  { file: "quiz-night-hosts", width: 400, fullWidth: 720, album: "Quiz Night", title: "The Quiz Night hosts", position: "50% 30%", alt: "Two Quiz Night hosts in green caps stand together with a microphone in the school hall." },
 ].map((photo) => ({
   ...photo,
   thumb: withBase(`/events/${photo.file}-${photo.width}.webp`),
@@ -47,7 +51,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
           </li>
         ))}
       </ul>
-      <p class="gallery-footnote">This gallery is a preview and is not linked from the FOA website.</p>
+      <p class="gallery-footnote">This gallery is a preview and is not linked from the live FOA website.</p>
     </div>
 
     <dialog class="gallery-viewer" aria-label="Photo viewer" data-viewer>
@@ -117,7 +121,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     width: 2.75rem; height: 2.75rem; border-radius: 50%;
     border: 1px solid rgb(255 255 255 / 45%); background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
   }
-  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; }
+  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: pan-y; overflow: clip; }
   .gallery-viewer__stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; user-select: none; -webkit-user-drag: none; }
   .gallery-viewer__title { margin: 0.75rem 0 0; text-align: center; font-weight: 700; overflow-wrap: break-word; max-width: 100%; }
   .gallery-viewer__barwrap { width: 100%; max-width: 20rem; container-type: inline-size; }
@@ -135,6 +139,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
   }
   .gallery-viewer__arrow:disabled { opacity: 0.35; cursor: default; }
+  .gallery-viewer__arrow--hint { background: rgb(255 255 255 / 25%); border-color: #fff; }
   .gallery-viewer button:focus-visible { outline: 3px solid #ffc571; outline-offset: 2px; }
 </style>
 
@@ -173,6 +178,16 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       if (button) applyFilter(button.dataset.album ?? "");
     });
 
+    const preloadAround = (position: number) => {
+      const list = visible();
+      for (const offset of [-1, 1]) {
+        const neighbour = list[position + offset]?.querySelector<HTMLAnchorElement>("a");
+        if (neighbour) {
+          const warm = new Image();
+          warm.src = neighbour.dataset.full!;
+        }
+      }
+    };
     const show = (position: number) => {
       const list = visible();
       index = Math.min(Math.max(position, 0), list.length - 1);
@@ -185,6 +200,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       counter.textContent = `${index + 1} of ${list.length}`;
       prev.disabled = index === 0;
       next.disabled = index === list.length - 1;
+      preloadAround(index);
     };
     const step = (delta: number) => {
       const target = index + delta;
@@ -210,17 +226,107 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
     });
 
+    // Swipe feedback: a deliberate horizontal drag moves the photo with the finger inside its stage;
+    // controls stay fixed. Vertical gestures keep native scrolling, short or canceled drags snap back,
+    // the ends resist without wrapping, and reduced-motion users keep swipe navigation with no movement.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let startX = 0;
     let startY = 0;
     let tracking = false;
-    stage.addEventListener("pointerdown", (event) => { tracking = true; startX = event.clientX; startY = event.clientY; });
-    stage.addEventListener("pointercancel", () => { tracking = false; });
-    stage.addEventListener("pointerup", (event) => {
-      if (!tracking) return;
-      tracking = false;
+    let dragging = false;
+    let vertical = false;
+    let offsetAtStart = 0;
+    let settleTimer = 0;
+    let settleFrame = 0;
+    const stopSettling = () => {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleFrame);
+      settleTimer = 0;
+      settleFrame = 0;
+    };
+    const clearDrag = () => {
+      stopSettling();
+      image.style.transition = "";
+      image.style.transform = "";
+    };
+    const snapBack = () => {
+      if (reduceMotion.matches || (!dragging && !offsetAtStart)) { clearDrag(); return; }
+      image.style.transition = "transform 180ms ease-out";
+      image.style.transform = "translateX(0px)";
+      settleTimer = window.setTimeout(clearDrag, 200);
+    };
+    stage.addEventListener("pointerdown", (event) => {
+      tracking = true;
+      dragging = false;
+      vertical = false;
+      // A new gesture owns the image immediately. Keep its current position, but
+      // cancel the previous animation and its cleanup so neither can move it.
+      const transform = getComputedStyle(image).transform;
+      offsetAtStart = !reduceMotion.matches && transform !== "none" ? new DOMMatrixReadOnly(transform).e : 0;
+      stopSettling();
+      image.style.transition = "";
+      image.style.transform = offsetAtStart ? `translateX(${offsetAtStart}px)` : "";
+      startX = event.clientX;
+      startY = event.clientY;
+      stage.setPointerCapture(event.pointerId);
+    });
+    stage.addEventListener("pointermove", (event) => {
+      if (!tracking || vertical) return;
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+      if (!dragging) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) { vertical = true; return; }
+        dragging = true;
+      }
+      event.preventDefault();
+      if (reduceMotion.matches) {
+        // Static cue only: highlight where a release would go, no movement.
+        const valid = Math.abs(dx) > 40;
+        prev.classList.toggle("gallery-viewer__arrow--hint", valid && dx > 0 && index > 0);
+        next.classList.toggle("gallery-viewer__arrow--hint", valid && dx < 0 && index < visible().length - 1);
+        return;
+      }
+      const blocked = (dx > 0 && index === 0) || (dx < 0 && index === visible().length - 1);
+      image.style.transition = "";
+      image.style.transform = `translateX(${offsetAtStart + (blocked ? dx * 0.3 : dx)}px)`;
     });
+    const finishDrag = (event: PointerEvent, canceled: boolean) => {
+      if (!tracking) return;
+      tracking = false;
+      prev.classList.remove("gallery-viewer__arrow--hint");
+      next.classList.remove("gallery-viewer__arrow--hint");
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      const completes = dragging && !canceled && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      const target = index + (dx < 0 ? 1 : -1);
+      const navigates = completes && target >= 0 && target < visible().length;
+      if (!navigates) {
+        snapBack();
+        dragging = false;
+        return;
+      }
+      if (reduceMotion.matches) {
+        step(dx < 0 ? 1 : -1);
+        clearDrag();
+        dragging = false;
+        return;
+      }
+      // The neighbour is already preloaded, so the swap cannot flash blank; settle the new photo in from the drag side.
+      const direction = dx < 0 ? 1 : -1;
+      show(target);
+      const entry = direction * (stage.clientWidth || 320) * 0.4;
+      image.style.transition = "";
+      image.style.transform = `translateX(${entry}px)`;
+      settleFrame = requestAnimationFrame(() => {
+        settleFrame = 0;
+        image.style.transition = "transform 200ms ease-out";
+        image.style.transform = "translateX(0px)";
+        settleTimer = window.setTimeout(clearDrag, 220);
+      });
+      dragging = false;
+    };
+    stage.addEventListener("pointerup", (event) => finishDrag(event, false));
+    stage.addEventListener("pointercancel", (event) => finishDrag(event, true));
   }
 </script>
