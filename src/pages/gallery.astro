@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import MobilePageHeading from "../components/MobilePageHeading.astro";
+import PageHero from "../components/PageHero.astro";
 import { withBase } from "../lib/urls";
 
 // The first eight are the same checked assets that are published on the FOA homepage and in the
@@ -8,19 +8,19 @@ import { withBase } from "../lib/urls";
 // Quiz Night uses five individual crops from a collage Nick supplied for the parent newsletter.
 // He confirmed it was adults-only and approved the four additional crops for this preview.
 const photos = [
-  { file: "grotto-group", width: 480, fullWidth: 960, album: "Grotto", title: "The Grotto helpers", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents." },
-  { file: "thanks-wardrobe", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Through the wardrobe", alt: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." },
-  { file: "thanks-joy-letters", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "JOY at the Fayre", position: "50% 90%", alt: "Decoupage JOY letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes." },
-  { file: "grotto-santa", width: 480, fullWidth: 960, album: "Grotto", title: "Santa at the Grotto", alt: "Santa waves, with four adults behind him beside a decorated Christmas tree." },
-  { file: "thanks-dioramas", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Narnia dioramas", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth." },
-  { file: "thanks-narnia-welcome", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "Welcome to Narnia", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
-  { file: "fayre-craft-table", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "The Beaver's Lodge Craft Workshop", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table." },
-  { file: "fayre-gift-room", width: 400, fullWidth: 720, album: "Christmas Fayre", title: "The Gift Room", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables." },
-  { file: "quiz-night-hosts", width: 400, fullWidth: 720, album: "Quiz Night", title: "The Quiz Night hosts", position: "50% 30%", alt: "Two Quiz Night hosts in green caps stand together with a microphone in the school hall." },
-  { file: "quiz-night-table", width: 400, fullWidth: 720, album: "Quiz Night", title: "Around the quiz table", alt: "Three adults talk around one of the tables at Quiz Night, with bottles and snacks in front of them." },
-  { file: "quiz-night-tables", width: 400, fullWidth: 720, album: "Quiz Night", title: "Quiz teams in the hall", alt: "Teams of adults sit at tables across the school hall, seen from beside the speakers." },
-  { file: "quiz-night-teams", width: 400, fullWidth: 720, album: "Quiz Night", title: "A view across the teams", alt: "A quiz host in a green cap walks between the tables as adults gather in the hall." },
-  { file: "quiz-night-hall", width: 400, fullWidth: 720, album: "Quiz Night", title: "A full hall for Quiz Night", alt: "A view down an aisle between tables full of adult quiz guests in the school hall." },
+  { file: "grotto-group", width: 480, fullWidth: 960, album: "Grotto", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents." },
+  { file: "thanks-wardrobe", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." },
+  { file: "thanks-joy-letters", width: 400, fullWidth: 720, album: "Christmas Fayre", position: "50% 90%", alt: "Decoupage JOY letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes." },
+  { file: "grotto-santa", width: 480, fullWidth: 960, album: "Grotto", alt: "Santa waves, with four adults behind him beside a decorated Christmas tree." },
+  { file: "thanks-dioramas", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth." },
+  { file: "thanks-narnia-welcome", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
+  { file: "fayre-craft-table", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table." },
+  { file: "fayre-gift-room", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables." },
+  { file: "quiz-night-hosts", width: 400, fullWidth: 720, album: "Quiz Night", position: "50% 30%", alt: "Two Quiz Night hosts in green caps stand together with a microphone in the school hall." },
+  { file: "quiz-night-table", width: 400, fullWidth: 720, album: "Quiz Night", alt: "Three adults talk around one of the tables at Quiz Night, with bottles and snacks in front of them." },
+  { file: "quiz-night-tables", width: 400, fullWidth: 720, album: "Quiz Night", alt: "Teams of adults sit at tables across the school hall, seen from beside the speakers." },
+  { file: "quiz-night-teams", width: 400, fullWidth: 720, album: "Quiz Night", alt: "A quiz host in a green cap walks between the tables as adults gather in the hall." },
+  { file: "quiz-night-hall", width: 400, fullWidth: 720, album: "Quiz Night", alt: "A view down an aisle between tables full of adult quiz guests in the school hall." },
 ].map((photo) => ({
   ...photo,
   thumb: withBase(`/events/${photo.file}-${photo.width}.webp`),
@@ -30,12 +30,8 @@ const albums = [...new Set(photos.map(({ album }) => album))];
 ---
 <BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/brand/foa-logo-og.png" imageAlt="The Friends of Ashley logo." noindex>
   <div class="gallery-page" data-gallery>
+    <PageHero eyebrow="Preview" title="Photo gallery" compact />
     <div class="site-width">
-      <div class="gallery-heading-frame">
-        <MobilePageHeading>
-          <h1 class="gallery-title">Photo gallery <span class="gallery-preview-tag">Preview</span></h1>
-        </MobilePageHeading>
-      </div>
       <div class="gallery-filters" role="group" aria-label="Filter photos by event" hidden>
         <button type="button" class="gallery-filter" data-album="" aria-pressed="true">All photos</button>
         {albums.map((album) => <button type="button" class="gallery-filter" data-album={album} aria-pressed="false">{album}</button>)}
@@ -49,9 +45,9 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       <ul class:list={["gallery-grid", { "gallery-grid--four": photos.length === 4 }]} role="list" aria-labelledby="gallery-heading">
         {photos.map((photo) => (
           <li data-album={photo.album}>
-            <a class="gallery-tile" href={photo.full} data-full={photo.full} data-title={photo.title} data-album-name={photo.album} data-alt={photo.alt}>
+            <a class="gallery-tile" href={photo.full} data-full={photo.full} data-album-name={photo.album} data-alt={photo.alt}>
               <img src={photo.thumb} width="525" height="350" alt={photo.alt} style={photo.position ? `object-position: ${photo.position}` : undefined} loading="lazy" decoding="async" />
-              <span class="gallery-tile__text"><span class="gallery-tile__album">{photo.album}</span><span class="gallery-tile__title">{photo.title}</span></span>
+              <span class="gallery-tile__text"><span class="gallery-tile__album">{photo.album}</span></span>
             </a>
           </li>
         ))}
@@ -67,7 +63,6 @@ const albums = [...new Set(photos.map(({ album }) => album))];
         <div class="gallery-viewer__peek" data-peek-prev aria-hidden="true" hidden><img alt="" /></div>
         <div class="gallery-viewer__peek" data-peek-next aria-hidden="true" hidden><img alt="" /></div>
       </div>
-      <p class="gallery-viewer__title" data-viewer-title></p>
       <div class="gallery-viewer__barwrap"><div class="gallery-viewer__bar">
         <button type="button" class="gallery-viewer__arrow" data-prev aria-label="Previous photo">‹</button>
         <button type="button" class="gallery-viewer__zoombtn" data-zoom-out aria-label="Zoom out" disabled>−</button>
@@ -85,30 +80,6 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   .gallery-page { padding-bottom: 3rem; }
   /* The shared skip link can run past a 320px screen at enlarged text once its focus ring is added; keep it (and its ring) on screen on this page. */
   body:has(.gallery-page) .skip-link { box-sizing: border-box; max-width: calc(100vw - 1.5rem - 12px); }
-  .gallery-page { --mobile-page-logo-size: 4rem; }
-  .gallery-title { margin: 0 0 0.75rem; font-family: var(--font-display); font-size: clamp(2.65rem, 6vw, 4rem); font-weight: 500; letter-spacing: -0.055em; line-height: 0.92; color: var(--heading); }
-  .gallery-preview-tag { display: inline-block; vertical-align: middle; margin-left: 0.5rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.6rem; }
-  @container (max-width: 11rem) {
-    .gallery-preview-tag { font-size: 0.6rem; letter-spacing: 0.02em; padding: 0.15rem 0.45rem; }
-  }
-  @media (max-width: 63.99rem) {
-    /* Lift the crest off the top edge and keep the Preview tag clear of the fixed menu button. */
-    .gallery-page .mobile-page-heading { padding-top: 1rem; }
-    .gallery-title { padding-right: 3rem; }
-    /* Shared display serif at the compact newsletter size: cqi follows the
-       heading lane, and the var cap keeps whole words fitting at text zoom. */
-    .gallery-title { font-size: min(clamp(1.5rem, 13cqi, 2.1rem), var(--heading-zoom-cap)); }
-  }
-  /* Container em units follow text enlargement, unlike viewport media queries:
-     once enlarged text squeezes the title lane, stack the crest above the
-     title and drop the menu-button clearance (same pattern as the hero). */
-  .gallery-heading-frame { container: gallery-heading / inline-size; }
-  @container gallery-heading (max-width: 14em) {
-    .gallery-heading-frame .mobile-page-heading { grid-template-columns: minmax(0, 1fr); }
-    .gallery-heading-frame .mobile-page-heading-brand { max-width: var(--mobile-page-logo-size); }
-    .gallery-heading-frame .gallery-title { padding-right: 0; }
-  }
-
   .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
   .gallery-filters[hidden] { display: none; }
   .gallery-filter {
@@ -133,9 +104,8 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden;
   }
   .gallery-tile img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; height: auto; }
-  .gallery-tile__text { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.85rem 0.9rem; min-width: 0; overflow-wrap: break-word; }
+  .gallery-tile__text { display: flex; flex-direction: column; padding: 0.45rem 0.85rem 0.55rem; min-width: 0; overflow-wrap: break-word; }
   .gallery-tile__album { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
-  .gallery-tile__title { font-weight: 700; color: var(--heading); }
   .gallery-tile:hover { border-color: var(--green); }
 
   .gallery-viewer {
@@ -145,7 +115,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   .gallery-viewer:not([open]) { display: none; }
   .gallery-viewer[open] { display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
   .gallery-viewer__top { flex: none; display: flex; justify-content: flex-end; padding: 0.75rem; }
-  .gallery-viewer__scroll { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-rows: minmax(40vh, 1fr) auto auto auto; justify-items: center; padding: 0 1rem 1rem; }
+  .gallery-viewer__scroll { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-rows: minmax(40vh, 1fr) auto auto; justify-items: center; padding: 0 1rem 1rem; }
   .gallery-viewer::backdrop { background: rgb(12 20 16 / 94%); }
   .gallery-viewer__close {
     width: 2.75rem; height: 2.75rem; border-radius: 50%;
@@ -155,7 +125,6 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   .gallery-viewer__peek { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; visibility: hidden; }
   .gallery-viewer__stage[data-swiping] .gallery-viewer__peek:not([hidden]) { visibility: visible; }
   .gallery-viewer__stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; user-select: none; -webkit-user-drag: none; }
-  .gallery-viewer__title { margin: 0.75rem 0 0; text-align: center; font-weight: 700; overflow-wrap: break-word; max-width: 100%; }
   .gallery-viewer__barwrap { width: 100%; max-width: 20rem; container-type: inline-size; }
   .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem; align-items: center; gap: 0.75rem; width: 100%; margin-top: 0.75rem; }
   @container (max-width: 17rem) {
@@ -179,8 +148,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     .gallery-viewer__scroll { display: block; position: relative; overflow: hidden; padding: 0; }
     .gallery-viewer__stage { position: absolute; inset: 0; height: 100%; }
     .gallery-viewer__stage img { border-radius: 0; }
-    .gallery-viewer__title { position: absolute; top: 0.75rem; bottom: auto; left: 1rem; right: 6rem; z-index: 2; margin: 0; text-align: left; text-shadow: 0 1px 4px rgb(0 0 0 / 85%); }
-    .gallery-viewer__album { position: absolute; top: 2.5rem; bottom: auto; left: 1rem; z-index: 2; margin: 0; text-align: left; text-shadow: 0 1px 4px rgb(0 0 0 / 85%); }
+    .gallery-viewer__album { position: absolute; top: 0.75rem; bottom: auto; left: 1rem; z-index: 2; margin: 0; text-align: left; text-shadow: 0 1px 4px rgb(0 0 0 / 85%); }
     .gallery-viewer__barwrap { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0.5rem; z-index: 2; width: min(20rem, calc(100% - 1rem)); }
     .gallery-viewer__bar { width: auto; margin-top: 0; padding: 0.3rem 0.55rem; background: rgb(12 20 16 / 60%); border-radius: 999px; }
   }
@@ -202,7 +170,6 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       { delta: -1, pane: stage.querySelector<HTMLElement>("[data-peek-prev]")! },
       { delta: 1, pane: stage.querySelector<HTMLElement>("[data-peek-next]")! },
     ];
-    const title = viewer.querySelector<HTMLElement>("[data-viewer-title]")!;
     const album_ = viewer.querySelector<HTMLElement>("[data-viewer-album]")!;
     const counter = viewer.querySelector<HTMLElement>("[data-viewer-count]")!;
     const prev = viewer.querySelector<HTMLButtonElement>("[data-prev]")!;
@@ -254,7 +221,6 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       const tile = list[index].querySelector<HTMLAnchorElement>("a")!;
       image.src = tile.dataset.full!;
       image.alt = tile.dataset.alt!;
-      title.textContent = tile.dataset.title!;
       album_.textContent = tile.dataset.albumName!;
       viewer.setAttribute("aria-label", `Photo viewer, ${tile.dataset.albumName} album`);
       counter.textContent = `${index + 1} of ${list.length}`;
@@ -363,6 +329,8 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       settleFrame = 0;
     };
     const clampDrag = (offset: number) => Math.min(stage.clientWidth, Math.max(-stage.clientWidth, offset));
+    // The photo changes only once the drag carries it past half its own width.
+    const swipeThreshold = () => Math.min(image.clientWidth || stage.clientWidth, stage.clientWidth) / 2;
     const paintDrag = (offset: number, transition = "") => {
       stage.toggleAttribute("data-swiping", !reduceMotion.matches);
       image.style.transition = transition;
@@ -470,7 +438,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       event.preventDefault();
       if (reduceMotion.matches) {
         // Static cue only: highlight where a release would go, no movement.
-        const valid = Math.abs(dx) > 40;
+        const valid = Math.abs(dx) > swipeThreshold();
         prev.classList.toggle("gallery-viewer__arrow--hint", valid && dx > 0 && index > 0);
         next.classList.toggle("gallery-viewer__arrow--hint", valid && dx < 0 && index < visible().length - 1);
         return;
@@ -485,7 +453,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       next.classList.remove("gallery-viewer__arrow--hint");
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
-      const completes = dragging && !canceled && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5;
+      const completes = dragging && !canceled && Math.abs(dx) > swipeThreshold() && Math.abs(dx) > Math.abs(dy) * 1.5;
       const target = index + (dx < 0 ? 1 : -1);
       const navigates = completes && target >= 0 && target < visible().length;
       if (!navigates) {
@@ -499,19 +467,16 @@ const albums = [...new Set(photos.map(({ album }) => album))];
         dragging = false;
         return;
       }
-      // Replace the preview pane with the same photo at the same offset, then settle it.
+      // Slide both photos through to the neighbour's final position first, then
+      // swap it in: the incoming photo arrives at its real size, so photos of
+      // different sizes never jump or rescale mid-change.
       const direction = dx < 0 ? 1 : -1;
-      const entry = clampDrag(offsetAtStart + dx) + direction * stage.clientWidth;
-      stage.removeAttribute("data-swiping");
-      show(target);
-      image.style.transition = "";
-      image.style.transform = `translateX(${entry}px)`;
-      settleFrame = requestAnimationFrame(() => {
-        settleFrame = 0;
-        image.style.transition = "transform 200ms ease-out";
-        image.style.transform = "translateX(0px)";
-        settleTimer = window.setTimeout(clearDrag, 220);
-      });
+      paintDrag(-direction * stage.clientWidth, "transform 200ms ease-out");
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        show(target);
+        clearDrag();
+      }, 210);
       dragging = false;
     };
     const endPointer = (event: PointerEvent, canceled: boolean) => {

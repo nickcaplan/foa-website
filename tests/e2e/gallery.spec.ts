@@ -61,8 +61,10 @@ test("a tile opens its exact position in the filtered set, with arrows, keyboard
   const viewer = page.locator("[data-viewer]");
   await expect(viewer).toBeVisible();
   await expect(page.locator("[data-viewer-count]")).toHaveText("2 of 2");
-  await expect(page.locator("[data-viewer-title]")).toHaveText("Santa at the Grotto");
   await expect(page.locator("[data-viewer-album]")).toHaveText("Grotto");
+  // Captions were removed by request: only the album tag remains, on tiles and in the viewer.
+  await expect(page.locator("[data-viewer-title]")).toHaveCount(0);
+  await expect(page.locator(".gallery-tile__title")).toHaveCount(0);
   await expect(page.locator("[data-next]")).toBeDisabled();
   const arrow = await page.locator("[data-prev]").boundingBox();
   await page.keyboard.press("ArrowLeft");
@@ -125,6 +127,24 @@ test("a deliberate drag moves the photo with the finger, snaps back when short o
   await expect(count).toHaveText("2 of 13");
   await settled();
 
+  // The threshold is half the photo's own width: 45% snaps back, 55% advances.
+  const half = await page.locator("[data-viewer-image]").evaluate((img) => img.clientWidth / 2);
+  await page.mouse.move(stage!.x + stage!.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + stage!.width / 2 - half * 0.9, y, { steps: 3 });
+  await page.mouse.up();
+  await expect(count).toHaveText("2 of 13");
+  await settled();
+  await page.mouse.move(stage!.x + stage!.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(stage!.x + stage!.width / 2 - half * 1.1, y, { steps: 3 });
+  await page.mouse.up();
+  await expect(count).toHaveText("3 of 13");
+  await settled();
+  await page.keyboard.press("ArrowLeft");
+  await expect(count).toHaveText("2 of 13");
+  await settled();
+
   // A canceled drag snaps back without navigating.
   await page.mouse.move(stage!.x + 200, y);
   await page.mouse.down();
@@ -182,6 +202,8 @@ test("a held touch swipe reveals the incoming photo before the index changes", a
   await expect(viewer.locator("[data-peek-next] img")).toHaveAttribute("src", /thanks-wardrobe-720/);
   await expect(count).toHaveText("1 of 13");
   expect(await viewer.locator("[data-close]").boundingBox()).toEqual(close);
+  // The threshold is half the photo: carry the held drag past it before releasing.
+  await send("touchMove", Math.round(stage.x + stage.width * .2));
   await send("touchEnd");
   await expect(count).toHaveText("2 of 13");
   await expect.poll(() => exposure("[data-peek-next]")).toBe(0);
@@ -192,6 +214,7 @@ test("a held touch swipe reveals the incoming photo before the index changes", a
   await expect.poll(() => exposure("[data-peek-prev]")).toBeGreaterThan(100);
   await expect(viewer.locator("[data-peek-prev] img")).toHaveAttribute("src", /grotto-group-960/);
   await expect(count).toHaveText("2 of 13");
+  await send("touchMove", Math.round(stage.x + stage.width * .8));
   await send("touchEnd");
   await expect(count).toHaveText("1 of 13");
 });
@@ -217,9 +240,9 @@ test("an earlier snap-back cannot recenter a second touch drag while held", asyn
   await send("touchMove", -30);
   await send("touchEnd");
   await send("touchStart");
-  await send("touchMove", -90);
+  await send("touchMove", -200);
   const held = await offset();
-  expect(held).toBeLessThanOrEqual(-90);
+  expect(held).toBeLessThanOrEqual(-200);
   // Keep the finger stationary beyond the first drag's 200ms cleanup.
   await page.waitForTimeout(260);
   expect(await offset()).toBe(held);
@@ -241,11 +264,11 @@ test("reduced motion keeps swipe navigation without moving the photo, hinting th
   const stage = await page.locator("[data-stage]").boundingBox();
   const y = stage!.y + stage!.height / 2;
 
-  await page.mouse.move(stage!.x + stage!.width - 60, y);
+  await page.mouse.move(stage!.x + stage!.width - 20, y);
   await page.mouse.down();
-  await page.mouse.move(stage!.x + stage!.width - 180, y, { steps: 4 });
+  await page.mouse.move(stage!.x + 20, y, { steps: 4 });
   expect(await image.evaluate((img) => getComputedStyle(img).transform)).toBe("none"); // no spatial motion
-  await expect(page.locator("[data-next]")).toHaveClass(/gallery-viewer__arrow--hint/); // static cue instead
+  await expect(page.locator("[data-next]")).toHaveClass(/gallery-viewer__arrow--hint/); // static cue instead, once past half the photo
   await expect(page.locator("[data-peek-next]")).toBeHidden(); // no sliding neighbour in reduced motion
   await page.mouse.up();
   await expect(count).toHaveText("2 of 13"); // a completed swipe still navigates
@@ -287,10 +310,9 @@ test("layout: one column on phones, two from 600px, three on desktop, and no ove
   await page.setViewportSize({ width: 320, height: 800 });
   await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  // The viewer controls stay on screen at 200% text, even with a long photo title.
-  await page.evaluate(() => { document.querySelector<HTMLElement>(".gallery-tile")!.dataset.title = "A very long title for the Grotto photograph taken at the Christmas Fayre"; });
+  // The viewer controls stay on screen at 200% text.
   await page.locator(".gallery-tile").first().click();
-  // The photo is not squeezed out by a long title (poll: the image may still be loading on a slow runner).
+  // The photo keeps its room at enlarged text (poll: the image may still be loading on a slow runner).
   await expect.poll(async () => (await page.locator("[data-viewer-image]").boundingBox())?.height ?? 0).toBeGreaterThan(150);
   await page.evaluate(() => { document.querySelector("[data-viewer-count]")!.textContent = "12 of 24"; });
   await page.locator("[data-next]").scrollIntoViewIfNeeded();
@@ -304,8 +326,8 @@ test("layout: one column on phones, two from 600px, three on desktop, and no ove
   const closeBox = (await page.locator("[data-close]").boundingBox())!;
   const scrollTop = (await page.locator(".gallery-viewer__scroll").boundingBox())!.y;
   expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(scrollTop);
-  await page.locator("[data-viewer-title]").scrollIntoViewIfNeeded();
-  expect((await page.locator("[data-viewer-title]").boundingBox())!.y).toBeGreaterThanOrEqual(scrollTop);
+  await page.locator("[data-viewer-album]").scrollIntoViewIfNeeded();
+  expect((await page.locator("[data-viewer-album]").boundingBox())!.y).toBeGreaterThanOrEqual(scrollTop);
   for (const control of ["[data-close]", "[data-prev]", "[data-next]"]) {
     await page.locator(control).scrollIntoViewIfNeeded();
     const box = (await page.locator(control).boundingBox())!;
@@ -445,8 +467,8 @@ test("in landscape the photo fills the screen with the controls overlaid", async
   // A landscape photo fills the height of the screen; a portrait one fills the width.
   const imageBox = (await viewer.locator("[data-viewer-image]").boundingBox())!;
   expect(Math.abs(imageBox.height - 390) < 2 || Math.abs(imageBox.width - 844) < 2).toBe(true);
-  // Title, album, counter and zoom controls overlay the photo instead of shrinking it.
-  for (const selector of ["[data-viewer-title]", "[data-viewer-album]", "[data-viewer-count]", "[data-zoom-in]", "[data-zoom-out]", "[data-close]"]) {
+  // Album tag, counter and zoom controls overlay the photo instead of shrinking it.
+  for (const selector of ["[data-viewer-album]", "[data-viewer-count]", "[data-zoom-in]", "[data-zoom-out]", "[data-close]"]) {
     const box = (await viewer.locator(selector).boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.y).toBeGreaterThanOrEqual(0);
