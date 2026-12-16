@@ -178,8 +178,11 @@ test("a deliberate drag moves the photo with the finger, snaps back when short o
 test("a held drag between different-size photos keeps the neighbour beside the outgoing edge, both directions", async ({ page }) => {
   await open(page);
   await page.setViewportSize({ width: 844, height: 390 });
-  await page.locator(".gallery-tile").first().click();
+  // The Wardrobe tile's neighbours include the portrait JOY photo: the
+  // distinctive 518px to 312px width change from independent QA.
+  await page.locator(".gallery-tile").nth(1).click();
   const viewer = page.locator("[data-viewer]");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("2 of 13");
   await viewer.locator("[data-viewer-image]").evaluate((img: HTMLImageElement) => img.decode());
   const stage = (await viewer.locator("[data-stage]").boundingBox())!;
   const y = Math.round(stage.y + stage.height / 2);
@@ -204,7 +207,7 @@ test("a held drag between different-size photos keeps the neighbour beside the o
   const leftIncoming = await viewer.locator("[data-peek-next] img").boundingBox();
   expect(leftIncoming!.x, "incoming photo already on screen past half").toBeLessThan(stage.x + stage.width);
   await send("touchEnd");
-  await expect(viewer.locator("[data-viewer-count]")).toHaveText("2 of 13");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("3 of 13");
 
   // Rightward back, same guarantee toward the previous photo.
   await viewer.locator("[data-viewer-image]").evaluate((img: HTMLImageElement) => img.decode());
@@ -216,7 +219,7 @@ test("a held drag between different-size photos keeps the neighbour beside the o
   expect(rightGap, "previous photo rests beside the outgoing edge").toBeGreaterThan(0);
   expect(rightGap, "only the gutter separates the photos").toBeLessThan(30);
   await send("touchEnd");
-  await expect(viewer.locator("[data-viewer-count]")).toHaveText("1 of 13");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("2 of 13");
 });
 
 test("a held touch swipe reveals the incoming photo before the index changes", async ({ page }) => {
