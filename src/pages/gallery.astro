@@ -81,6 +81,10 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   /* The shared skip link can run past a 320px screen at enlarged text once its focus ring is added; keep it (and its ring) on screen on this page. */
   body:has(.gallery-page) .skip-link { box-sizing: border-box; max-width: calc(100vw - 1.5rem - 12px); }
   .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+  @media (max-width: 63.99rem) {
+    /* Same 10px the newsletter's compact hero gives its content (design, 16 Dec 2026). */
+    .gallery-page .view-hero--compact + .site-width { padding-top: 10px; }
+  }
   .gallery-filters[hidden] { display: none; }
   .gallery-filter {
     font: inherit; font-weight: 700; cursor: pointer; min-height: 2.75rem; padding: 0.5rem 1.2rem;
@@ -331,13 +335,28 @@ const albums = [...new Set(photos.map(({ album }) => album))];
     const clampDrag = (offset: number) => Math.min(stage.clientWidth, Math.max(-stage.clientWidth, offset));
     // The photo changes only once the drag carries it past half its own width.
     const swipeThreshold = () => Math.min(image.clientWidth || stage.clientWidth, stage.clientWidth) / 2;
+    // Filmstrip spacing: the neighbour photo rests beside the current photo's
+    // edge (plus a small gutter), so a centered photo narrower than the stage
+    // never leaves a black gap while both slide.
+    const PEEK_GUTTER = 12;
+    const containWidth = (img: HTMLImageElement) => {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      if (!img.naturalWidth || !img.naturalHeight || !w || !h) return w;
+      return Math.min(w, (h * img.naturalWidth) / img.naturalHeight);
+    };
+    const peekDistance = (delta: number) => {
+      const neighbour = peeks.find((peek) => peek.delta === delta)!.pane.querySelector("img")!;
+      const neighbourWidth = neighbour.naturalWidth ? containWidth(neighbour) : stage.clientWidth;
+      return (containWidth(image) + neighbourWidth) / 2 + PEEK_GUTTER;
+    };
     const paintDrag = (offset: number, transition = "") => {
       stage.toggleAttribute("data-swiping", !reduceMotion.matches);
       image.style.transition = transition;
       image.style.transform = `translateX(${offset}px)`;
       for (const { delta, pane } of peeks) {
         pane.style.transition = transition;
-        pane.style.transform = `translateX(calc(${delta * 100}% + ${offset}px))`;
+        pane.style.transform = `translateX(${delta * peekDistance(delta) + offset}px)`;
       }
     };
     const clearDrag = () => {
@@ -471,7 +490,7 @@ const albums = [...new Set(photos.map(({ album }) => album))];
       // swap it in: the incoming photo arrives at its real size, so photos of
       // different sizes never jump or rescale mid-change.
       const direction = dx < 0 ? 1 : -1;
-      paintDrag(-direction * stage.clientWidth, "transform 200ms ease-out");
+      paintDrag(-direction * peekDistance(direction), "transform 200ms ease-out");
       settleTimer = window.setTimeout(() => {
         settleTimer = 0;
         show(target);

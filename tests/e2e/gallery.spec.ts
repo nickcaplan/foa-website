@@ -175,6 +175,50 @@ test("a deliberate drag moves the photo with the finger, snaps back when short o
   await settled();
 });
 
+test("a held drag between different-size photos keeps the neighbour beside the outgoing edge, both directions", async ({ page }) => {
+  await open(page);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.locator(".gallery-tile").first().click();
+  const viewer = page.locator("[data-viewer]");
+  await viewer.locator("[data-viewer-image]").evaluate((img: HTMLImageElement) => img.decode());
+  const stage = (await viewer.locator("[data-stage]").boundingBox())!;
+  const y = Math.round(stage.y + stage.height / 2);
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  const gap = async (peekSelector: string, direction: "next" | "prev") => {
+    const current = await viewer.locator("[data-viewer-image]").boundingBox();
+    const incoming = await viewer.locator(`${peekSelector} img`).boundingBox();
+    return direction === "next" ? incoming!.x - (current!.x + current!.width) : current!.x - (incoming!.x + incoming!.width);
+  };
+
+  // Leftward, just past half of the outgoing photo: the incoming photo is
+  // already beside it, with only the gutter between them and no black middle.
+  const x0 = Math.round(stage.x + stage.width * 0.8);
+  await send("touchStart", x0);
+  await send("touchMove", Math.round(x0 - stage.width * 0.35));
+  await expect.poll(async () => viewer.locator("[data-peek-next] img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const leftGap = await gap("[data-peek-next]", "next");
+  expect(leftGap, "next photo rests beside the outgoing edge").toBeGreaterThan(0);
+  expect(leftGap, "only the gutter separates the photos").toBeLessThan(30);
+  const leftIncoming = await viewer.locator("[data-peek-next] img").boundingBox();
+  expect(leftIncoming!.x, "incoming photo already on screen past half").toBeLessThan(stage.x + stage.width);
+  await send("touchEnd");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("2 of 13");
+
+  // Rightward back, same guarantee toward the previous photo.
+  await viewer.locator("[data-viewer-image]").evaluate((img: HTMLImageElement) => img.decode());
+  const x1 = Math.round(stage.x + stage.width * 0.2);
+  await send("touchStart", x1);
+  await send("touchMove", Math.round(x1 + stage.width * 0.35));
+  await expect.poll(async () => viewer.locator("[data-peek-prev] img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const rightGap = await gap("[data-peek-prev]", "prev");
+  expect(rightGap, "previous photo rests beside the outgoing edge").toBeGreaterThan(0);
+  expect(rightGap, "only the gutter separates the photos").toBeLessThan(30);
+  await send("touchEnd");
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("1 of 13");
+});
+
 test("a held touch swipe reveals the incoming photo before the index changes", async ({ page }) => {
   await open(page);
   await page.locator(".gallery-tile").first().click();
