@@ -1,0 +1,75 @@
+---
+import { withBase } from "../lib/urls";
+
+const photos = [
+  { slug: "grotto-group", caption: "Together at Santa's Grotto", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents.", sizes: "auto, (min-width: 48rem) min(60vw, 45rem), calc(100vw - 2rem)" },
+  { slug: "grotto-santa", caption: "Santa at the grotto", alt: "Santa waves, with four adults behind him beside a decorated Christmas tree.", sizes: "auto, (min-width: 48rem) min(40vw, 30rem), calc(100vw - 2rem)" },
+];
+---
+<section class="content-section content-section--compact content-section--desktop-snug homepage-grotto" aria-labelledby="homepage-grotto-title">
+  <div class="site-width">
+    <div class="section-heading">
+      <h2 id="homepage-grotto-title">Thank you to all the Elves</h2>
+      <p>Santa's Grotto, <time datetime="2026-12-14">Monday 14th December 2026</time></p>
+    </div>
+    <div class="grotto-gallery">
+      {photos.map(({ slug, caption, alt, sizes }) => (
+        <figure>
+          <div class="grotto-gallery__frame">
+            <img src={withBase(`/events/${slug}-480.webp`)}
+              srcset={`${withBase(`/events/${slug}-480.webp`)} 480w, ${withBase(`/events/${slug}-960.webp`)} 960w`}
+              sizes={sizes}
+              width="960" height="720" alt={alt} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>{caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-heading {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    border-inline-start: 0.2rem solid var(--logo-gold);
+    padding: .2rem 0 .2rem .85rem;
+    margin-bottom: 1.35rem;
+  }
+  .section-heading h2 { color: var(--green); }
+  .section-heading p { margin-top: .5rem; }
+  h2, .section-heading p { text-wrap: balance; }
+
+  @container seasonal (min-width: 68rem) {
+    .section-heading h2 { font-size: clamp(2rem, 3.5vw, 3.25rem); }
+  }
+
+  .grotto-gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.5rem, 2vw, 1rem);
+  }
+
+  @media (min-width: 48rem) {
+    .grotto-gallery { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  }
+
+  figure { margin: 0; min-width: 0; }
+
+  .grotto-gallery__frame {
+    padding: clamp(4px, 0.75vw, 8px);
+    border: 1px solid var(--line);
+    border-radius: min(var(--radius-sm), 12px);
+    background: var(--paper-deep);
+  }
+
+  img { display: block; width: 100%; height: auto; border-radius: 0.25rem; }
+
+  figcaption {
+    margin-block-start: 0.35em;
+    color: var(--ink-soft);
+    font-size: 0.78em;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+</style>

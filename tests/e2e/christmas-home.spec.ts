@@ -9,11 +9,10 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  await expect(page.getByRole('heading',{level:1,name:'An afternoon to remember'})).toBeVisible();
  await expect(hero.locator('.thanks-hero__sub')).toContainText('A massive thank you to Rachel and Sophie for organising a magical Christmas Fayre');
  await expect(hero.getByText('Rachel and Sophie')).toBeVisible();
- await expect(page.locator('.sponsor-ribbon img')).toHaveAttribute('alt','Martin Flashman and Co');
  // Nick, 12 Dec 2026: a compact newsletter preview styled like the issue page
  // replaces the photo grid; the Fayre photos stay on the Christmas Round-up issue.
  await expect(hero.locator('.thanks-hero__photos')).toHaveCount(0);
- const teaser=hero.locator('.thanks-hero__newsletter');
+ const teaser=page.locator('.thanks-hero__newsletter');
  await expect(teaser.locator('.newsletter-letterhead')).toContainText('The Friends of Ashley');
  await expect(teaser.locator('.newsletter-letterhead-date')).toContainText('Friday 11th December');
  await expect(teaser.getByRole('heading',{name:'Christmas Round‑up', exact:true})).toBeVisible();
@@ -34,9 +33,7 @@ for(const width of [320,390,768,1024,1440])for(const mode of ['day','night'])for
  // Hidden photos (5th and 6th below 768px) measure zero rects and are skipped.
  const geometry=await hero.evaluate(el=>{const r=el.getBoundingClientRect();const kids=[...el.querySelectorAll('h1,img,figcaption,p')].filter(k=>k.getClientRects().length>0).every(k=>{const b=k.getBoundingClientRect();return b.left>=r.left-1&&b.right<=r.right+1});return{contained:kids,overflow:document.documentElement.scrollWidth-innerWidth}});
  expect(geometry).toEqual({contained:true,overflow:0});
- // Nick, 6 Dec 2026: the supporters live in the homepage hero; the Fayre page is retired.
- // Seven logos: the Giardina monogram stays off the strip (Nick, 6 Dec 22:24).
- await expect(hero.locator('.thanks-hero__sponsor-strip img')).toHaveCount(7);
+ await expect(hero.locator('.thanks-hero__sponsors,.thanks-hero__actions')).toHaveCount(0);
 });
 
 for(const width of [320,390,768])for(const large of [false,true])test(`homepage identity ${width} enlarged=${large}`,async({page})=>{

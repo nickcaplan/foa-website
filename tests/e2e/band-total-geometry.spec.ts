@@ -16,9 +16,8 @@ const measure=async(page:import('@playwright/test').Page)=>{
   const lead=el.querySelector('.thanks-hero__total-lead')!;
   const words=lead.textContent!.trim().split(/\s+/);const text=lead.firstChild!;const range=document.createRange();
   let i=0;const ws=words.map(w=>{range.setStart(text,i);range.setEnd(text,i+w.length);const rr=range.getBoundingClientRect();i+=w.length+1;return{top:rr.top,bottom:rr.bottom,left:rr.left,right:rr.right}});
-  const strong=el.querySelector('strong')!;
-  const amountText=strong.firstChild!;
-  if(amountText.nodeType!==Node.TEXT_NODE||!amountText.textContent!.includes('£'))throw new Error('amount text node not found');
+  const amountText=el.querySelector('[data-fayre-total] > span:not([aria-hidden])')?.firstChild;
+  if(amountText?.nodeType!==Node.TEXT_NODE||!amountText.textContent!.includes('£'))throw new Error('amount text node not found');
   range.selectNodeContents(amountText);
   const amount=range.getBoundingClientRect();
   const note=el.querySelector('.thanks-hero__total-note')!.getBoundingClientRect();
