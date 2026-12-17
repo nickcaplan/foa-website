@@ -37,11 +37,13 @@ for (const width of [320, 390, 768, 1023]) {
         // 12 Dec 2026: the newsletter hub hero is the shared compact variant,
         // with a deliberate 4rem crest and 16px panel padding; every other
         // page keeps the approved 128px crest and 40px top anchor.
-        // 16 Dec 2026: the gallery adopts the same shared compact variant.
-        const compactHero = route === "/newsletter/" || route === "/gallery/";
-        expect(logoBox.width, `${route}: approved ${compactHero ? 64 : 128}px logo size`).toBe(compactHero ? 64 : 128);
+        const compactHero = route === "/newsletter/";
+        // 16 Dec 2026: the gallery uses the compact utility heading (design,
+        // 16 Dec): a 36px mark whose row rides the menu control's centerline.
+        const utilityHero = route === "/gallery/";
+        expect(logoBox.width, `${route}: approved ${compactHero ? 64 : utilityHero ? 36 : 128}px logo size`).toBe(compactHero ? 64 : utilityHero ? 36 : 128);
         expect(logoBox.x, `${route}: consistent left anchor`).toBe(32);
-        expect(logoBox.y, `${route}: consistent top anchor`).toBe(compactHero ? 32 : 40);
+        expect(logoBox.y, `${route}: consistent top anchor`).toBe(utilityHero ? 24 : compactHero ? 32 : 40);
         if(route.includes("fireworks"))expect(heading.y, `${route}: heading stacks below the crest`).toBeGreaterThanOrEqual(logoBox.y+logoBox.height);
         else expect(heading.x, `${route}: the heading sits beside the logo`).toBeGreaterThanOrEqual(logoBox.x + logoBox.width);
       }

@@ -80,9 +80,20 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   /* The shared skip link can run past a 320px screen at enlarged text once its focus ring is added; keep it (and its ring) on screen on this page. */
   body:has(.gallery-page) .skip-link { box-sizing: border-box; max-width: calc(100vw - 1.5rem - 12px); }
   .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+  @media (min-width: 64rem) {
+    /* Desktop filter separation (design reference, 16 Dec 2026). */
+    .gallery-filters { margin-top: 1rem; }
+  }
   @media (max-width: 63.99rem) {
     /* Same 10px the newsletter's compact hero gives its content (design, 16 Dec 2026). */
     .gallery-page .view-hero--compact + .site-width { padding-top: 10px; }
+    /* Compact utility heading (design, 16 Dec 2026): the title rides on the
+       menu control's centerline beside a small mark, instead of sitting under
+       a 2rem clearance band, so the photos start higher. The menu keeps its
+       real hit area and the drawer is untouched. */
+    .gallery-page .view-hero.view-hero--compact { --mobile-page-logo-size: 2.25rem; --mobile-heading-control-clearance: 0px; padding: 0.5rem 0; }
+    .gallery-page .mobile-page-heading { align-items: center; }
+    .gallery-page .mobile-page-heading-copy h1 { padding-right: 3.5rem; }
   }
   .gallery-filters[hidden] { display: none; }
   .gallery-filter {
