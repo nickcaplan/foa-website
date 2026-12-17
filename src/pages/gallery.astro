@@ -1,0 +1,551 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import { withBase } from "../lib/urls";
+
+// The first eight are the same checked assets that are published on the FOA homepage and in the
+// Christmas round-up (the four thanks-/fayre- ones no longer appear on a page but stay served).
+// Quiz Night uses five individual crops from a collage Nick supplied for the parent newsletter.
+// He confirmed it was adults-only and approved the four additional crops for this preview.
+const photos = [
+  { file: "grotto-group", width: 480, fullWidth: 960, album: "Grotto", alt: "Five adults pose in front of a fireplace backdrop with stockings and wrapped presents." },
+  { file: "thanks-wardrobe", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." },
+  { file: "thanks-joy-letters", width: 400, fullWidth: 720, album: "Christmas Fayre", position: "50% 90%", alt: "Decoupage JOY letters on a festive tablecloth beside a lit wreath and a stack of printed Fayre programmes." },
+  { file: "grotto-santa", width: 480, fullWidth: 960, album: "Grotto", alt: "Santa waves, with four adults behind him beside a decorated Christmas tree." },
+  { file: "thanks-dioramas", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "Cardboard Narnia dioramas made by the children, lined up on a Christmas tablecloth." },
+  { file: "thanks-narnia-welcome", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "A lamp post and a signpost reading Welcome to Narnia in the playground, with stalls behind." },
+  { file: "fayre-craft-table", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "A child's hands decorating a Christmas card at the Beaver's Lodge Craft Workshop table." },
+  { file: "fayre-gift-room", width: 400, fullWidth: 720, album: "Christmas Fayre", alt: "The Gift Room laid out with presents, wrapping paper and games on classroom tables." },
+  { file: "quiz-night-hosts", width: 400, fullWidth: 720, album: "Quiz Night", position: "50% 30%", alt: "Two Quiz Night hosts in green caps stand together with a microphone in the school hall." },
+  { file: "quiz-night-table", width: 400, fullWidth: 720, album: "Quiz Night", alt: "Three adults talk around one of the tables at Quiz Night, with bottles and snacks in front of them." },
+  { file: "quiz-night-tables", width: 400, fullWidth: 720, album: "Quiz Night", alt: "Teams of adults sit at tables across the school hall, seen from beside the speakers." },
+  { file: "quiz-night-teams", width: 400, fullWidth: 720, album: "Quiz Night", alt: "A quiz host in a green cap walks between the tables as adults gather in the hall." },
+  { file: "quiz-night-hall", width: 400, fullWidth: 720, album: "Quiz Night", alt: "A view down an aisle between tables full of adult quiz guests in the school hall." },
+].map((photo) => ({
+  ...photo,
+  thumb: withBase(`/events/${photo.file}-${photo.width}.webp`),
+  full: withBase(`/events/${photo.file}-${photo.fullWidth}.webp`),
+}));
+const albums = [...new Set(photos.map(({ album }) => album))];
+---
+<BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/brand/foa-logo-og.png" imageAlt="The Friends of Ashley logo." noindex>
+  <div class="gallery-page" data-gallery>
+    <PageHero title="Photo gallery" compact />
+    <div class="site-width">
+      <div class="gallery-filters" role="group" aria-label="Filter photos by event" hidden>
+        <button type="button" class="gallery-filter" data-album="" aria-pressed="true">All photos</button>
+        {albums.map((album) => <button type="button" class="gallery-filter" data-album={album} aria-pressed="false">{album}</button>)}
+      </div>
+
+      <div class="gallery-head">
+        <h2 id="gallery-heading" data-gallery-heading>All photos</h2>
+        <p class="gallery-count" data-gallery-count aria-live="polite">{photos.length} photos</p>
+      </div>
+
+      <ul class:list={["gallery-grid", { "gallery-grid--four": photos.length === 4 }]} role="list" aria-labelledby="gallery-heading">
+        {photos.map((photo) => (
+          <li data-album={photo.album}>
+            <a class="gallery-tile" href={photo.full} data-full={photo.full} data-album-name={photo.album} data-alt={photo.alt}>
+              <img src={photo.thumb} width="525" height="350" alt={photo.alt} style={photo.position ? `object-position: ${photo.position}` : undefined} loading="lazy" decoding="async" />
+              <span class="gallery-tile__text"><span class="gallery-tile__album">{photo.album}</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <dialog class="gallery-viewer" aria-label="Photo viewer" data-viewer>
+      <div class="gallery-viewer__top"><button type="button" class="gallery-viewer__close" data-close aria-label="Close photo">×</button></div>
+      <div class="gallery-viewer__scroll">
+      <div class="gallery-viewer__stage" data-stage>
+        <img data-viewer-image alt="" />
+        <div class="gallery-viewer__peek" data-peek-prev aria-hidden="true" hidden><img alt="" /></div>
+        <div class="gallery-viewer__peek" data-peek-next aria-hidden="true" hidden><img alt="" /></div>
+      </div>
+      <div class="gallery-viewer__barwrap"><div class="gallery-viewer__bar">
+        <button type="button" class="gallery-viewer__arrow" data-prev aria-label="Previous photo">‹</button>
+        <button type="button" class="gallery-viewer__zoombtn" data-zoom-out aria-label="Zoom out" disabled>−</button>
+        <p class="gallery-viewer__count" data-viewer-count aria-live="polite"></p>
+        <button type="button" class="gallery-viewer__zoombtn" data-zoom-in aria-label="Zoom in">+</button>
+        <button type="button" class="gallery-viewer__arrow" data-next aria-label="Next photo">›</button>
+      </div></div>
+      <p class="gallery-viewer__album" data-viewer-album></p>
+      </div>
+    </dialog>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .gallery-page { padding-bottom: 3rem; }
+  /* The shared skip link can run past a 320px screen at enlarged text once its focus ring is added; keep it (and its ring) on screen on this page. */
+  body:has(.gallery-page) .skip-link { box-sizing: border-box; max-width: calc(100vw - 1.5rem - 12px); }
+  .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+  @media (min-width: 64rem) {
+    /* Desktop filter separation (design reference, 16 Dec 2026). */
+    .gallery-filters { margin-top: 1rem; }
+  }
+  @media (max-width: 63.99rem) {
+    /* Same 10px the newsletter's compact hero gives its content (design, 16 Dec 2026). */
+    .gallery-page .view-hero--compact + .site-width { padding-top: 10px; }
+    /* Compact utility heading (design, 16 Dec 2026): the title rides on the
+       menu control's centerline beside a small mark, instead of sitting under
+       a 2rem clearance band, so the photos start higher. The menu keeps its
+       real hit area and the drawer is untouched. */
+    .gallery-page .view-hero.view-hero--compact { --mobile-page-logo-size: 2.25rem; --mobile-heading-control-clearance: 0px; padding: 0.5rem 0; }
+    .gallery-page .mobile-page-heading { align-items: center; }
+    .gallery-page .mobile-page-heading-copy h1 { padding-right: 3.5rem; }
+  }
+  .gallery-filters[hidden] { display: none; }
+  .gallery-filter {
+    font: inherit; font-weight: 700; cursor: pointer; min-height: 2.75rem; padding: 0.5rem 1.2rem;
+    border: 1px solid var(--line); border-radius: 999px;
+    background: var(--surface); color: var(--ink);
+  }
+  .gallery-filter[aria-pressed="true"] { background: var(--action-background); border-color: var(--action-background); color: var(--action-foreground); }
+
+  .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
+  .gallery-head h2 { color: var(--heading); margin: 0; font-size: 1.1rem; }
+  .gallery-count { color: var(--ink-soft); margin: 0; }
+
+  .gallery-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  @media (min-width: 37.5rem) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 48rem) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; } }
+  @media (min-width: 48rem) { .gallery-grid--four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .gallery-grid > li[hidden] { display: none; }
+  .gallery-tile {
+    display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden;
+  }
+  .gallery-tile img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; height: auto; }
+  .gallery-tile__text { display: flex; flex-direction: column; padding: 0.45rem 0.85rem 0.55rem; min-width: 0; overflow-wrap: break-word; }
+  .gallery-tile__album { font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+  .gallery-tile:hover { border-color: var(--green); }
+
+  .gallery-viewer {
+    border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100%; height: 100%;
+    background: rgb(12 20 16 / 94%); color: #fff;
+  }
+  .gallery-viewer:not([open]) { display: none; }
+  .gallery-viewer[open] { display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
+  .gallery-viewer__top { flex: none; display: flex; justify-content: flex-end; padding: 0.75rem; }
+  .gallery-viewer__scroll { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-rows: minmax(40vh, 1fr) auto auto; justify-items: center; padding: 0 1rem 1rem; }
+  .gallery-viewer::backdrop { background: rgb(12 20 16 / 94%); }
+  .gallery-viewer__close {
+    width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 45%); background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
+  }
+  .gallery-viewer__stage { min-height: 0; min-width: 0; width: 100%; display: flex; align-items: center; justify-content: center; touch-action: none; overflow: clip; position: relative; }
+  .gallery-viewer__peek { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; visibility: hidden; }
+  .gallery-viewer__stage[data-swiping] .gallery-viewer__peek:not([hidden]) { visibility: visible; }
+  .gallery-viewer__stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0.5rem; user-select: none; -webkit-user-drag: none; }
+  .gallery-viewer__barwrap { width: 100%; max-width: 20rem; container-type: inline-size; }
+  .gallery-viewer__bar { display: grid; grid-template-columns: 2.75rem 2.75rem minmax(0, 1fr) 2.75rem 2.75rem; align-items: center; gap: 0.75rem; width: 100%; margin-top: 0.75rem; }
+  @container (max-width: 17rem) {
+    .gallery-viewer__bar { grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; }
+    .gallery-viewer__count { grid-column: 1 / -1; grid-row: 1; }
+    .gallery-viewer__arrow[data-prev] { grid-column: 1; grid-row: 2; }
+    .gallery-viewer__arrow[data-next] { grid-column: 3; grid-row: 2; }
+    .gallery-viewer__zoombtn[data-zoom-out] { grid-column: 1; grid-row: 3; }
+    .gallery-viewer__zoombtn[data-zoom-in] { grid-column: 3; grid-row: 3; }
+  }
+  .gallery-viewer__count { margin: 0; text-align: center; white-space: nowrap; font-size: 0.8rem; }
+  .gallery-viewer__album { margin: 0.5rem 0 0; text-align: center; font-size: 0.9rem; color: rgb(255 255 255 / 80%); }
+  .gallery-viewer__arrow, .gallery-viewer__zoombtn {
+    width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgb(255 255 255 / 45%);
+    background: transparent; color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
+  }
+  .gallery-viewer__arrow:disabled, .gallery-viewer__zoombtn:disabled { opacity: 0.35; cursor: default; }
+  /* Landscape: the photo fills the screen and the controls overlay it. */
+  @media (orientation: landscape) {
+    .gallery-viewer__top { position: absolute; top: 0; right: 0; z-index: 2; }
+    .gallery-viewer__scroll { display: block; position: relative; overflow: hidden; padding: 0; }
+    .gallery-viewer__stage { position: absolute; inset: 0; height: 100%; }
+    .gallery-viewer__stage img { border-radius: 0; }
+    .gallery-viewer__album { position: absolute; top: 0.75rem; bottom: auto; left: 1rem; z-index: 2; margin: 0; text-align: left; text-shadow: 0 1px 4px rgb(0 0 0 / 85%); }
+    .gallery-viewer__barwrap { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0.5rem; z-index: 2; width: min(20rem, calc(100% - 1rem)); }
+    .gallery-viewer__bar { width: auto; margin-top: 0; padding: 0.3rem 0.55rem; background: rgb(12 20 16 / 60%); border-radius: 999px; }
+  }
+  .gallery-viewer__arrow--hint { background: rgb(255 255 255 / 25%); border-color: #fff; }
+  .gallery-viewer button:focus-visible { outline: 3px solid #ffc571; outline-offset: 2px; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-gallery]");
+  if (root) {
+    const filters = root.querySelector<HTMLElement>(".gallery-filters")!;
+    const items = [...root.querySelectorAll<HTMLLIElement>(".gallery-grid > li")];
+    const heading = root.querySelector<HTMLElement>("[data-gallery-heading]")!;
+    const count = root.querySelector<HTMLElement>("[data-gallery-count]")!;
+    const viewer = root.querySelector<HTMLDialogElement>("[data-viewer]")!;
+    const stage = viewer.querySelector<HTMLElement>("[data-stage]")!;
+    const image = viewer.querySelector<HTMLImageElement>("[data-viewer-image]")!;
+    const peeks = [
+      { delta: -1, pane: stage.querySelector<HTMLElement>("[data-peek-prev]")! },
+      { delta: 1, pane: stage.querySelector<HTMLElement>("[data-peek-next]")! },
+    ];
+    const album_ = viewer.querySelector<HTMLElement>("[data-viewer-album]")!;
+    const counter = viewer.querySelector<HTMLElement>("[data-viewer-count]")!;
+    const prev = viewer.querySelector<HTMLButtonElement>("[data-prev]")!;
+    const zoomInBtn = viewer.querySelector<HTMLButtonElement>("[data-zoom-in]")!;
+    const zoomOutBtn = viewer.querySelector<HTMLButtonElement>("[data-zoom-out]")!;
+    const scroller = viewer.querySelector<HTMLElement>(".gallery-viewer__scroll")!;
+    const next = viewer.querySelector<HTMLButtonElement>("[data-next]")!;
+    let album = "";
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const visible = () => items.filter((item) => !item.hidden);
+    filters.hidden = false;
+
+    const applyFilter = (value: string) => {
+      album = value;
+      for (const item of items) item.hidden = Boolean(value) && item.dataset.album !== value;
+      for (const button of filters.querySelectorAll<HTMLButtonElement>("button")) button.setAttribute("aria-pressed", String(button.dataset.album === value));
+      const total = visible().length;
+      heading.textContent = value || "All photos";
+      count.textContent = `${total} ${total === 1 ? "photo" : "photos"}`;
+    };
+    filters.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
+      if (button) applyFilter(button.dataset.album ?? "");
+    });
+
+    const loadNeighbours = (position: number) => {
+      const list = visible();
+      for (const { delta, pane } of peeks) {
+        const neighbour = list[position + delta]?.querySelector<HTMLAnchorElement>("a");
+        const preview = pane.querySelector<HTMLImageElement>("img")!;
+        pane.hidden = !neighbour;
+        if (neighbour) preview.src = neighbour.dataset.full!;
+        else preview.removeAttribute("src");
+      }
+    };
+    const resetZoom = () => {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+      zoomInBtn.disabled = false;
+      zoomOutBtn.disabled = true;
+    };
+    const show = (position: number) => {
+      const list = visible();
+      index = Math.min(Math.max(position, 0), list.length - 1);
+      resetZoom();
+      const tile = list[index].querySelector<HTMLAnchorElement>("a")!;
+      image.src = tile.dataset.full!;
+      image.alt = tile.dataset.alt!;
+      album_.textContent = tile.dataset.albumName!;
+      viewer.setAttribute("aria-label", `Photo viewer, ${tile.dataset.albumName} album`);
+      counter.textContent = `${index + 1} of ${list.length}`;
+      prev.disabled = index === 0;
+      next.disabled = index === list.length - 1;
+      loadNeighbours(index);
+    };
+    const step = (delta: number) => {
+      const target = index + delta;
+      if (target >= 0 && target < visible().length) { clearDrag(); show(target); }
+    };
+
+    root.querySelector(".gallery-grid")!.addEventListener("click", (event) => {
+      const tile = (event.target as HTMLElement).closest<HTMLAnchorElement>("a.gallery-tile");
+      if (!tile) return;
+      event.preventDefault();
+      opener = tile;
+      show(visible().indexOf(tile.parentElement as HTMLLIElement));
+      viewer.showModal();
+      viewer.querySelector<HTMLButtonElement>("[data-close]")!.focus();
+    });
+    viewer.querySelector("[data-close]")!.addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
+    viewer.addEventListener("close", () => { clearDrag(); opener?.focus(); opener = null; });
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
+      if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
+      if (event.key === "+" || event.key === "=") { event.preventDefault(); setZoom(zoom * 1.6); }
+      if (event.key === "-" || event.key === "_") { event.preventDefault(); setZoom(zoom / 1.6); }
+      if (event.key === "0") { event.preventDefault(); setZoom(1); }
+    });
+
+    // Swipe feedback: a deliberate horizontal drag moves the photo with the finger inside its stage;
+    // controls stay fixed. Vertical gestures keep native scrolling, short or canceled drags snap back,
+    // the ends resist without wrapping, and reduced-motion users keep swipe navigation with no movement.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Zoom state: scale 1..MAX_ZOOM with pan offsets, applied around the stage centre.
+    const MAX_ZOOM = 4;
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    const stagePoint = (clientX: number, clientY: number) => {
+      const rect = stage.getBoundingClientRect();
+      return { x: clientX - (rect.left + rect.width / 2), y: clientY - (rect.top + rect.height / 2) };
+    };
+    const clampPan = () => {
+      if (zoom <= 1) { panX = 0; panY = 0; return; }
+      const maxX = Math.max(0, (image.clientWidth * zoom - stage.clientWidth) / 2);
+      const maxY = Math.max(0, (image.clientHeight * zoom - stage.clientHeight) / 2);
+      panX = Math.min(maxX, Math.max(-maxX, panX));
+      panY = Math.min(maxY, Math.max(-maxY, panY));
+    };
+    const renderZoom = (transition = "") => {
+      image.style.transition = transition;
+      if (zoom <= 1) image.style.transform = "";
+      else {
+        clampPan();
+        image.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      }
+      zoomInBtn.disabled = zoom >= MAX_ZOOM;
+      zoomOutBtn.disabled = zoom <= 1;
+    };
+    const setZoom = (target: number, point = { x: 0, y: 0 }, animate = true) => {
+      const nextScale = Math.min(MAX_ZOOM, Math.max(1, target));
+      if (nextScale === zoom) { renderZoom(); return; }
+      // Keep the content under the gesture point stationary while the scale changes.
+      panX = point.x - (point.x - panX) * (nextScale / zoom);
+      panY = point.y - (point.y - panY) * (nextScale / zoom);
+      zoom = nextScale;
+      renderZoom(animate && !reduceMotion.matches ? "transform 160ms ease-out" : "");
+    };
+    zoomInBtn.addEventListener("click", () => setZoom(zoom * 1.6));
+    zoomOutBtn.addEventListener("click", () => setZoom(zoom / 1.6));
+    let tapZoomAt = 0;
+    stage.addEventListener("dblclick", (event) => {
+      event.preventDefault();
+      // Touch double-taps already zoomed via the pointer path; ignore their synthetic click pair.
+      if (performance.now() - tapZoomAt < 600) return;
+      setZoom(zoom > 1 ? 1 : 2.5, stagePoint(event.clientX, event.clientY));
+    });
+    stage.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      setZoom(zoom * (event.deltaY < 0 ? 1.25 : 0.8), stagePoint(event.clientX, event.clientY), false);
+    }, { passive: false });
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinch: { d0: number; z0: number; x0: number; y0: number; m0: { x: number; y: number } } | null = null;
+    let panning = false;
+    let panX0 = 0;
+    let panY0 = 0;
+    let lastTap = { t: 0, x: 0, y: 0 };
+    let lastClientY = 0;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    let dragging = false;
+    let vertical = false;
+    let offsetAtStart = 0;
+    let settleTimer = 0;
+    let settleFrame = 0;
+    const stopSettling = () => {
+      window.clearTimeout(settleTimer);
+      cancelAnimationFrame(settleFrame);
+      settleTimer = 0;
+      settleFrame = 0;
+    };
+    const clampDrag = (offset: number) => Math.min(stage.clientWidth, Math.max(-stage.clientWidth, offset));
+    // The photo changes only once the drag carries it past half its own width.
+    const swipeThreshold = () => Math.min(image.clientWidth || stage.clientWidth, stage.clientWidth) / 2;
+    // Filmstrip spacing: the neighbour photo rests beside the current photo's
+    // edge (plus a small gutter), so a centered photo narrower than the stage
+    // never leaves a black gap while both slide.
+    const PEEK_GUTTER = 12;
+    const containWidth = (img: HTMLImageElement) => {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      if (!img.naturalWidth || !img.naturalHeight || !w || !h) return w;
+      return Math.min(w, (h * img.naturalWidth) / img.naturalHeight);
+    };
+    const peekDistance = (delta: number) => {
+      const neighbour = peeks.find((peek) => peek.delta === delta)!.pane.querySelector("img")!;
+      const neighbourWidth = neighbour.naturalWidth ? containWidth(neighbour) : stage.clientWidth;
+      return (containWidth(image) + neighbourWidth) / 2 + PEEK_GUTTER;
+    };
+    const paintDrag = (offset: number, transition = "") => {
+      stage.toggleAttribute("data-swiping", !reduceMotion.matches);
+      image.style.transition = transition;
+      image.style.transform = `translateX(${offset}px)`;
+      for (const { delta, pane } of peeks) {
+        pane.style.transition = transition;
+        pane.style.transform = `translateX(${delta * peekDistance(delta) + offset}px)`;
+      }
+    };
+    const clearDrag = () => {
+      stopSettling();
+      stage.removeAttribute("data-swiping");
+      image.style.transition = "";
+      image.style.transform = "";
+      resetZoom();
+    };
+    const snapBack = () => {
+      if (reduceMotion.matches || (!dragging && !offsetAtStart)) { clearDrag(); return; }
+      paintDrag(0, "transform 180ms ease-out");
+      settleTimer = window.setTimeout(clearDrag, 200);
+    };
+    stage.addEventListener("pointerdown", (event) => {
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      lastClientY = event.clientY;
+      try { stage.setPointerCapture(event.pointerId); } catch { /* synthetic pointers in tests */ }
+      // A fresh gesture owns the image: cancel any pending settle cleanup so it
+      // cannot clear a pinch or pan that starts before the old timer would fire.
+      stopSettling();
+      if (pointers.size === 2) {
+        // A second finger turns the gesture into a pinch. An interrupted swipe drag
+        // returns to rest synchronously; a delayed snap-back would wipe the pinch zoom.
+        tracking = false;
+        dragging = false;
+        panning = false;
+        stage.removeAttribute("data-swiping");
+        image.style.transition = "";
+        renderZoom();
+        const [a, b] = [...pointers.values()];
+        pinch = {
+          d0: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+          z0: zoom, x0: panX, y0: panY,
+          m0: stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2),
+        };
+        return;
+      }
+      if (zoom > 1) {
+        // Zoomed: a single drag pans the photo instead of navigating.
+        panning = true;
+        panX0 = panX;
+        panY0 = panY;
+        startX = event.clientX;
+        startY = event.clientY;
+        return;
+      }
+      tracking = true;
+      dragging = false;
+      vertical = false;
+      // A new gesture owns the image immediately. Keep its current position, but
+      // cancel the previous animation and its cleanup so neither can move it.
+      const transform = getComputedStyle(image).transform;
+      offsetAtStart = !reduceMotion.matches && transform !== "none" ? new DOMMatrixReadOnly(transform).e : 0;
+      stopSettling();
+      if (offsetAtStart && stage.hasAttribute("data-swiping")) paintDrag(offsetAtStart);
+      else {
+        image.style.transition = "";
+        image.style.transform = offsetAtStart ? `translateX(${offsetAtStart}px)` : "";
+      }
+      startX = event.clientX;
+      startY = event.clientY;
+    });
+    stage.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const stepY = event.clientY - lastClientY;
+      lastClientY = event.clientY;
+      if (pinch) {
+        if (pointers.size < 2) return;
+        event.preventDefault();
+        const [a, b] = [...pointers.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        const mid = stagePoint((a.x + b.x) / 2, (a.y + b.y) / 2);
+        const nextScale = Math.min(MAX_ZOOM, Math.max(1, pinch.z0 * distance / pinch.d0));
+        panX = mid.x - (nextScale / pinch.z0) * (pinch.m0.x - pinch.x0);
+        panY = mid.y - (nextScale / pinch.z0) * (pinch.m0.y - pinch.y0);
+        zoom = nextScale;
+        renderZoom();
+        return;
+      }
+      if (panning && zoom > 1) {
+        event.preventDefault();
+        panX = panX0 + (event.clientX - startX);
+        panY = panY0 + (event.clientY - startY);
+        renderZoom();
+        return;
+      }
+      if (vertical) { scroller.scrollTop -= stepY; return; }
+      if (!tracking) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (!dragging) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx)) { vertical = true; return; }
+        dragging = true;
+      }
+      event.preventDefault();
+      if (reduceMotion.matches) {
+        // Static cue only: highlight where a release would go, no movement.
+        const valid = Math.abs(dx) > swipeThreshold();
+        prev.classList.toggle("gallery-viewer__arrow--hint", valid && dx > 0 && index > 0);
+        next.classList.toggle("gallery-viewer__arrow--hint", valid && dx < 0 && index < visible().length - 1);
+        return;
+      }
+      const blocked = (dx > 0 && index === 0) || (dx < 0 && index === visible().length - 1);
+      paintDrag(clampDrag(offsetAtStart + (blocked ? dx * 0.3 : dx)));
+    });
+    const finishDrag = (event: PointerEvent, canceled: boolean) => {
+      if (!tracking) return;
+      tracking = false;
+      prev.classList.remove("gallery-viewer__arrow--hint");
+      next.classList.remove("gallery-viewer__arrow--hint");
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      const completes = dragging && !canceled && Math.abs(dx) > swipeThreshold() && Math.abs(dx) > Math.abs(dy) * 1.5;
+      const target = index + (dx < 0 ? 1 : -1);
+      const navigates = completes && target >= 0 && target < visible().length;
+      if (!navigates) {
+        snapBack();
+        dragging = false;
+        return;
+      }
+      if (reduceMotion.matches) {
+        step(dx < 0 ? 1 : -1);
+        clearDrag();
+        dragging = false;
+        return;
+      }
+      // Slide both photos through to the neighbour's final position first, then
+      // swap it in: the incoming photo arrives at its real size, so photos of
+      // different sizes never jump or rescale mid-change.
+      const direction = dx < 0 ? 1 : -1;
+      paintDrag(-direction * peekDistance(direction), "transform 200ms ease-out");
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        show(target);
+        clearDrag();
+      }, 210);
+      dragging = false;
+    };
+    const endPointer = (event: PointerEvent, canceled: boolean) => {
+      pointers.delete(event.pointerId);
+      if (pinch) {
+        if (pointers.size < 2) {
+          pinch = null;
+          if (zoom <= 1.02) {
+            zoom = 1;
+            renderZoom(reduceMotion.matches ? "" : "transform 160ms ease-out");
+          }
+          // The remaining finger starts a fresh pan or swipe from where it rests.
+          const rest = [...pointers.values()][0];
+          if (rest) {
+            startX = rest.x;
+            startY = rest.y;
+            lastClientY = rest.y;
+            if (zoom > 1) { panning = true; panX0 = panX; panY0 = panY; }
+            else { tracking = true; dragging = false; vertical = false; offsetAtStart = 0; }
+          }
+        }
+        return;
+      }
+      if (panning) { panning = false; return; }
+      if (tracking && !dragging && !canceled && event.pointerType !== "mouse") {
+        const moved = Math.hypot(event.clientX - startX, event.clientY - startY);
+        if (moved < 10) {
+          const now = performance.now();
+          if (now - lastTap.t < 320 && Math.hypot(event.clientX - lastTap.x, event.clientY - lastTap.y) < 48) {
+            lastTap = { t: 0, x: 0, y: 0 };
+            tracking = false;
+            tapZoomAt = now;
+            setZoom(zoom > 1 ? 1 : 2.5, stagePoint(event.clientX, event.clientY));
+            return;
+          }
+          lastTap = { t: now, x: event.clientX, y: event.clientY };
+        }
+      }
+      finishDrag(event, canceled);
+    };
+    stage.addEventListener("pointerup", (event) => endPointer(event, false));
+    stage.addEventListener("pointercancel", (event) => endPointer(event, true));
+  }
+</script>

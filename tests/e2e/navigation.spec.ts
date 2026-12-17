@@ -107,6 +107,18 @@ test("cookie choices are unobtrusive, remembered and can be changed", async ({ p
 test.describe("mobile navigation", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
+  test("the Gallery link opens the gallery and marks it current", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const link = page.locator("[data-mobile-menu]").getByRole("link", { name: "Gallery" });
+    await expect(link).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(/\/gallery\/$/);
+    await expect(page.getByRole("heading", { name: "Photo gallery" })).toBeVisible();
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.locator("[data-mobile-menu]").getByRole("link", { name: "Gallery" })).toHaveAttribute("aria-current", "page");
+  });
+
   for (const width of [320, 360, 390, 430]) {
     test(`Instagram and Donate fit without scrolling at ${width}px wide`, async ({ page }) => {
       await page.setViewportSize({ width, height: 667 });
@@ -209,8 +221,9 @@ test.describe("mobile navigation", () => {
       // Nick, 10-11 Dec 2026: Get Involved returns, Committee and About join;
       // Minutes and Reps Hub stay out, and Contact Us leaves the drawer for
       // the Instagram and Donate pills below the list.
-      .toHaveText(["Home", "Newsletter", "What's On", "Fundraising", "Get Involved", "Uniform", "Committee", "About the FOA"]);
-    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(8);
+      // Nick, 15 Dec 2026: Gallery joins after What's On.
+      .toHaveText(["Home", "Newsletter", "What's On", "Gallery", "Fundraising", "Get Involved", "Uniform", "Committee", "About the FOA"]);
+    await expect(navigation.locator(".mobile-menu-arrow")).toHaveCount(9);
     for (const arrow of await navigation.locator(".mobile-menu-arrow").all()) {
       await expect(arrow).toHaveAttribute("aria-hidden", "true");
     }
