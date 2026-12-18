@@ -1736,7 +1736,14 @@ html:has(.newsletter-standalone-page) {
      giving up the 12px phone gutters set in the 10 Dec design review. */
   .newsletter-page.site-width,
   .view-hero--compact:has(+ .newsletter-reader-container > .newsletter-page) {
-    width: min(calc(100% - 24px), var(--max-width));
+    --newsletter-phone-gutter: 12px;
+    width: min(calc(100% - 2 * var(--newsletter-phone-gutter)), var(--max-width));
+  }
+
+  /* Widen the panel, not its inner grid: the crest and the heading keep the
+     common mobile anchor and their established line breaks. */
+  .view-hero--compact:has(+ .newsletter-reader-container > .newsletter-page) > .site-width {
+    padding-inline: calc(var(--mobile-heading-inset) + 16px - var(--newsletter-phone-gutter));
   }
 
   /* Keep the existing decorative rule out of the photo pair and captions at
