@@ -1732,10 +1732,10 @@ html:has(.newsletter-standalone-page) {
     padding-inline: 0.75rem;
   }
 
-  /* Give the newsletter reading column more of a 320px phone: 12px page
-     gutters instead of 16px, still within the 12-16px phone range from the
-     design review (10 Dec 2026). */
-  .newsletter-page.site-width {
+  /* Keep the newsletter hub masthead on the reading boards' grid without
+     giving up the 12px phone gutters set in the 10 Dec design review. */
+  .newsletter-page.site-width,
+  .view-hero--compact:has(+ .newsletter-reader-container > .newsletter-page) {
     width: min(calc(100% - 24px), var(--max-width));
   }
 
