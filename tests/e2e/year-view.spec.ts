@@ -51,6 +51,26 @@ for (const width of [320, 390, 768, 1440]) {
   }
 }
 
+for (const [width, height, complete] of [[320, 568, 1], [390, 744, 2]]) {
+  test(`the upcoming cards are easy to reach on a ${width}x${height} phone`, async ({ page }) => {
+    // Two real events in different terms reproduce the cumulative spacing problem.
+    await page.clock.setFixedTime(new Date("2026-12-21T12:00:00Z"));
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+    await page.goto("/whats-on/");
+    const rows = page.locator("[data-yearview-term] [data-yearview-event]:visible");
+    expect(await rows.count()).toBeGreaterThanOrEqual(2);
+    const measured = await rows.evaluateAll(async (items) => {
+      await document.fonts.ready;
+      return items.map((row) => {
+        const box = row.getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
+      });
+    });
+    expect(measured.slice(0, complete)).toEqual(Array(complete).fill(true));
+  });
+}
+
 test("the current month disappears when its last event expires and upcoming months lead", async ({ page }) => {
   const tea = load("welcome-tea-2026");
   const expiry = Date.parse(tea.archiveFrom ?? tea.end ?? tea.start);

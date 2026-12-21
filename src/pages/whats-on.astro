@@ -118,6 +118,28 @@ const year = academicYearLabel();
     color: var(--amber-dark);
   }
   :root[data-theme="night"] .term-chip { color: var(--night-amber-ink); }
+  @media (max-width: 47.99rem) {
+    [data-yearview-term] { padding-block: 0.4375rem; }
+    [data-yearview-term] .section-heading { margin-bottom: 0.375rem; }
+    [data-yearview-term] .section-heading h2 { font-size: min(1.85rem, var(--heading-zoom-cap)); }
+    [data-yearview-term] .term-months { gap: 1.25rem; }
+    [data-yearview-term] .term-month-heading {
+      margin-bottom: 0.1875rem;
+      padding-block: 0.25rem;
+      line-height: 1.15;
+    }
+    [data-yearview-term] :global(.event-list-item) {
+      padding-block: 0.375rem;
+      row-gap: 0.5rem;
+    }
+    [data-yearview-term] :global(.event-list-item[data-pill-ctas] .add-calendar) { margin-top: 0.5rem; }
+    /* Keep the date alongside the copy only while the text-relative lane fits. */
+    @container (min-width: 17rem) {
+      [data-yearview-term] .term-month :global(.event-list-item) {
+        grid-template-columns: max-content minmax(0, 1fr);
+      }
+    }
+  }
   .term-earlier summary { cursor: pointer; min-height: 44px; }
   .term-earlier summary h2 { display: inline; }
   .term-earlier[open] summary { margin-bottom: 1.5rem; }
