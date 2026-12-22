@@ -15,6 +15,19 @@ for (const route of routes) {
         const controls = page.locator(".gallery-filters button");
         await expect(controls).toHaveCount(4);
         expect(await controls.evaluateAll(buttons => buttons.every(button => button.classList.contains("button")))).toBe(true);
+        if (width < 600) {
+          await expect(controls.first()).toBeHidden();
+          const picker = page.getByRole("button", { name: /^Filter by event/ });
+          await expect(picker).toBeVisible();
+          await picker.click();
+          const choices = page.getByRole("group", { name: "Event choices" }).getByRole("button");
+          await expect(choices).toHaveCount(4);
+          for (const control of [picker, ...(await choices.all())]) {
+            expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(50);
+            await expect(control).toHaveCSS("border-top-left-radius", "25px");
+            await expect(control).toHaveCSS("font-size", width <= 415 ? "15px" : "16px");
+          }
+        }
       }
       const rows = await page.evaluate(() =>
         [...document.querySelectorAll<HTMLElement>("main a.button, main button.button, main .fayre-supporters__button, main .event-list-cta--button")]
@@ -25,7 +38,8 @@ for (const route of routes) {
             return { label: (e.textContent || "").replace(/\s+/g, " ").trim().slice(0, 30), height: box.height, radius: style.borderTopLeftRadius, size: parseFloat(style.fontSize) };
           }),
       );
-      expect(rows.length).toBeGreaterThan(0);
+      // Phone Gallery uses a themed disclosure; viewer buttons are covered in gallery.spec.ts.
+      if (route !== "/gallery/" || width >= 600) expect(rows.length).toBeGreaterThan(0);
       const expectedSize = width <= 415 ? 15 : 16;
       for (const row of rows) {
         expect(row.height, `${row.label} height`).toBeGreaterThanOrEqual(49.5);

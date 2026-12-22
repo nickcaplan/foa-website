@@ -27,6 +27,9 @@ const photos = [
   full: withBase(`/events/${photo.file}-${photo.fullWidth}.webp`),
 }));
 const albums = [...new Set(photos.map(({ album }) => album))];
+const filterLabels = ["All photos", ...albums];
+const formatCount = (total: number) => `${total} ${total === 1 ? "photo" : "photos"}`;
+const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.filter((photo) => photo.album === album).length)])].map(formatCount);
 ---
 <BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/social/gallery-v1.jpg" imageWidth={1200} imageHeight={630} imageAlt="Photo gallery, with The Friends of Ashley crest on dark green." noindex>
   <div class="gallery-page" data-gallery>
@@ -39,8 +42,24 @@ const albums = [...new Set(photos.map(({ album }) => album))];
 
       <div class="gallery-head">
         <h2 id="gallery-heading" data-gallery-heading>All photos</h2>
-        <p class="gallery-count" data-gallery-count aria-live="polite">{photos.length} photos</p>
+        <button type="button" class="gallery-filter-toggle" data-gallery-filter-toggle aria-expanded="false" aria-controls="gallery-event-choices" hidden>
+          <span class="visually-hidden">Filter by event</span>
+          <span class="gallery-filter-selected">
+            <strong data-gallery-filter-label>All photos</strong>
+            {filterLabels.map((label) => <strong class="gallery-filter-sizer" aria-hidden="true">{label}</strong>)}
+          </span>
+          <span class="gallery-filter-toggle__arrow" aria-hidden="true"></span>
+        </button>
+        <p class="gallery-count" aria-live="polite">
+          <span data-gallery-count>{formatCount(photos.length)}</span>
+          {countLabels.map((label) => <span class="gallery-filter-sizer" aria-hidden="true">{label}</span>)}
+        </p>
         <p class="gallery-viewer-hint" data-gallery-viewer-hint hidden>Select a photo to view the slideshow.</p>
+      </div>
+
+      <div class="gallery-event-choices" id="gallery-event-choices" role="group" aria-label="Event choices" hidden>
+        <button type="button" data-album="" aria-pressed="true">All photos</button>
+        {albums.map((album) => <button type="button" data-album={album} aria-pressed="false">{album}</button>)}
       </div>
 
       <ul class:list={["gallery-grid", { "gallery-grid--four": photos.length === 4 }]} role="list" aria-labelledby="gallery-heading">
@@ -109,6 +128,68 @@ const albums = [...new Set(photos.map(({ album }) => album))];
 
   .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
   .gallery-head h2 { color: var(--heading); margin: 0; font-size: 1.1rem; }
+  .gallery-filter-toggle, .gallery-event-choices, .gallery-filter-sizer { display: none; }
+  /* The phone shows one themed disclosure instead of two rows of pills. The
+     opened choices stay in flow so nothing is clipped by a short viewport. */
+  @media (width < 37.5rem) {
+    .gallery-page > .site-width { container: gallery-label-rail / inline-size; }
+    .gallery-filters { display: none; }
+    .gallery-head:has(.gallery-filter-toggle:not([hidden])) { align-items: center; }
+    .gallery-head:has(.gallery-filter-toggle:not([hidden])) h2 {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .gallery-filter-toggle, .gallery-event-choices button {
+      min-width: 0; max-width: 100%; min-height: 50px; padding: 6px 12px;
+      border: 1px solid var(--line); border-radius: 25px; color: var(--ink); background: var(--surface);
+      font-size: 1rem; line-height: 1.2; text-align: start;
+      cursor: pointer; overflow-wrap: anywhere;
+    }
+    .gallery-filter-toggle { box-sizing: border-box; flex: 0 0 auto; display: inline-flex; justify-content: space-between; align-items: center; gap: .6em; width: min(100%, calc(12px + 11.25em)); }
+    @media (width <= 415px) {
+      .gallery-filter-toggle, .gallery-event-choices button { font-size: calc(1rem - 1px); }
+    }
+    .gallery-filter-toggle:hover, .gallery-event-choices button:hover { border-color: var(--green); }
+    .gallery-filter-selected { min-width: 0; }
+    /* Overlay invisible copies so every label and count reserves the same
+       footprint as the longest at the current width and text size. */
+    .gallery-filter-selected, .gallery-head:has(.gallery-filter-toggle:not([hidden])) .gallery-count { display: grid; }
+    .gallery-filter-selected > *, .gallery-count > * { grid-area: 1 / 1; }
+    .gallery-filter-selected > .gallery-filter-sizer,
+    .gallery-head:has(.gallery-filter-toggle:not([hidden])) .gallery-count > .gallery-filter-sizer { display: block; visibility: hidden; }
+    .gallery-filter-toggle__arrow {
+      flex: 0 0 .45em; width: .45em; height: .45em; border: solid currentColor;
+      border-width: 0 2px 2px 0; transform: translateY(-.12em) rotate(45deg);
+    }
+    .gallery-filter-toggle[aria-expanded="true"] .gallery-filter-toggle__arrow { transform: translateY(.12em) rotate(225deg); }
+    .gallery-event-choices {
+      display: grid; grid-auto-rows: 1fr; gap: 4px; padding: 6px; margin-bottom: .5rem;
+      border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+    }
+    .gallery-event-choices button { width: 100%; font-weight: 750; }
+    .gallery-event-choices [aria-pressed="true"] {
+      color: var(--action-foreground); background: var(--action-background); border-color: var(--action-background);
+    }
+  }
+  @container gallery-label-rail (width <= 11em) {
+    /* Put the small chevron on its own row at narrow enlarged sizes so the
+       full value gets the available width without a second line of copy. */
+    .gallery-filter-toggle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .gallery-filter-toggle__arrow { justify-self: end; margin-inline-end: .12em; }
+  }
+  @container gallery-label-rail (width <= 10.125em) {
+    /* Give enlarged controls eight extra pixels on each side, while their
+       text stays aligned with the photo rail and focus rings clear the edge. */
+    .gallery-filter-toggle { width: calc(100% + 16px); max-width: none; margin-inline: -8px; padding-inline: 8px; }
+    .gallery-event-choices { margin-inline: -8px; border: 0; padding: 4px 0; }
+    .gallery-event-choices button { padding-inline: 8px; }
+    @media (forced-colors: active) {
+      .gallery-event-choices button[aria-pressed="true"] { padding-inline: 6px; }
+    }
+  }
+  @media (forced-colors: active) {
+    .gallery-event-choices [aria-pressed="true"] { border: 3px double Highlight; padding: 4px 10px; }
+  }
   .gallery-count { color: var(--ink-soft); margin: 0; }
   .gallery-viewer-hint { display: none; color: var(--ink-soft); margin: 0; }
   @media (min-width: 64rem) {
@@ -191,6 +272,12 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   const root = document.querySelector<HTMLElement>("[data-gallery]");
   if (root) {
     const filters = root.querySelector<HTMLElement>(".gallery-filters")!;
+    const filterToggle = root.querySelector<HTMLButtonElement>("[data-gallery-filter-toggle]")!;
+    const filterLabel = root.querySelector<HTMLElement>("[data-gallery-filter-label]")!;
+    const filterChoices = root.querySelector<HTMLElement>("#gallery-event-choices")!;
+    const desktopButtons = [...filters.querySelectorAll<HTMLButtonElement>("button")];
+    const mobileButtons = [...filterChoices.querySelectorAll<HTMLButtonElement>("button")];
+    const mobileLayout = matchMedia("(width < 37.5rem)");
     const items = [...root.querySelectorAll<HTMLLIElement>(".gallery-grid > li")];
     const heading = root.querySelector<HTMLElement>("[data-gallery-heading]")!;
     const count = root.querySelector<HTMLElement>("[data-gallery-count]")!;
@@ -214,18 +301,76 @@ const albums = [...new Set(photos.map(({ album }) => album))];
 
     const visible = () => items.filter((item) => !item.hidden);
     filters.hidden = false;
+    filterToggle.hidden = false;
 
     const applyFilter = (value: string) => {
       album = value;
+      const label = value || "All photos";
+      filterLabel.textContent = label;
       for (const item of items) item.hidden = Boolean(value) && item.dataset.album !== value;
-      for (const button of filters.querySelectorAll<HTMLButtonElement>("button")) button.setAttribute("aria-pressed", String(button.dataset.album === value));
+      for (const button of [...desktopButtons, ...mobileButtons]) button.setAttribute("aria-pressed", String(button.dataset.album === value));
       const total = visible().length;
-      heading.textContent = value || "All photos";
+      heading.textContent = label;
       count.textContent = `${total} ${total === 1 ? "photo" : "photos"}`;
     };
+    const closeChoices = (restoreFocus: boolean) => {
+      filterChoices.hidden = true;
+      filterToggle.setAttribute("aria-expanded", "false");
+      if (!restoreFocus) return;
+      filterToggle.focus({ preventScroll: true });
+      // After the in-flow panel collapses, scroll only far enough to reveal
+      // the focused trigger and its ring. It can sit behind the fixed menu.
+      requestAnimationFrame(() => {
+        if (document.activeElement !== filterToggle) return;
+        const rect = filterToggle.getBoundingClientRect();
+        const menu = document.querySelector(".menu-toggle")?.getBoundingClientRect();
+        const menuClearance = (box: DOMRect) => menu && box.left < menu.right && box.right > menu.left ? menu.bottom + 6 : 6;
+        const countRect = count.getBoundingClientRect();
+        const above = Math.min(rect.top - menuClearance(rect), countRect.top - menuClearance(countRect));
+        const below = Math.max(0, rect.bottom - window.innerHeight + 6);
+        const delta = above < 0 ? above : Math.min(above, below);
+        if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+      });
+    };
+    filterToggle.addEventListener("click", () => {
+      if (!filterChoices.hidden) return closeChoices(true);
+      filterToggle.setAttribute("aria-expanded", "true");
+      filterChoices.hidden = false;
+      mobileButtons.find((button) => button.dataset.album === album)?.focus();
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || filterChoices.hidden || !(event.target === filterToggle || filterChoices.contains(event.target as Node))) return;
+      event.preventDefault();
+      closeChoices(true);
+    });
+    filterChoices.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
+      if (!button) return;
+      applyFilter(button.dataset.album ?? "");
+      closeChoices(true);
+    });
     filters.addEventListener("click", (event) => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>("button");
       if (button) applyFilter(button.dataset.album ?? "");
+    });
+    const transferFilterFocus = (target: EventTarget | null) => {
+      if (!(target instanceof Node)) return;
+      if (mobileLayout.matches) {
+        if (filters.contains(target)) filterToggle.focus();
+      } else if (target === filterToggle || filterChoices.contains(target)) {
+        desktopButtons.find((button) => button.dataset.album === album)?.focus();
+        closeChoices(false);
+      }
+    };
+    // Some browsers drop focus from a control hidden by the media query
+    // before dispatching its change event. Only repair a filter's own blur
+    // with no new focus target, and never transfer away from other controls.
+    root.addEventListener("focusout", (event) => {
+      if (!event.relatedTarget) transferFilterFocus(event.target);
+    });
+    mobileLayout.addEventListener("change", () => {
+      transferFilterFocus(document.activeElement);
+      if (!mobileLayout.matches) closeChoices(false);
     });
 
     const loadNeighbours = (position: number) => {

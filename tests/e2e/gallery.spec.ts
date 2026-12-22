@@ -6,15 +6,38 @@ const open = async (page: import("@playwright/test").Page, width = 390) => {
   await page.goto("/gallery/");
 };
 
+const mobilePicker = (page: import("@playwright/test").Page) => page.getByRole("button", { name: /^Filter by event/ });
+const eventChoices = (page: import("@playwright/test").Page) => page.getByRole("group", { name: "Event choices" });
+const pickEvent = async (page: import("@playwright/test").Page, name: string) => {
+  await mobilePicker(page).click();
+  await eventChoices(page).getByRole("button", { name, exact: true }).click();
+};
+
 test("gallery defaults to all photos, filters by event and keeps the count", async ({ page }) => {
   await open(page);
   await expect(page.locator("[data-gallery-heading]")).toHaveText("All photos");
   await expect(page.locator("[data-gallery-count]")).toHaveText("13 photos");
-  await page.getByRole("button", { name: "Grotto" }).click();
+  await pickEvent(page, "Grotto");
   await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto");
   await expect(page.locator("[data-gallery-count]")).toHaveText("2 photos");
   await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(2);
-  await expect(page.getByRole("button", { name: "Grotto" })).toHaveAttribute("aria-pressed", "true");
+  await expect(mobilePicker(page)).toHaveAccessibleName("Filter by event Grotto");
+});
+
+test("the closed phone filter shows only the current selection and keeps its accessible purpose", async ({ page }) => {
+  await open(page);
+  const toggle = mobilePicker(page);
+  await expect(toggle).toHaveAccessibleName("Filter by event All photos");
+  const purpose = toggle.getByText("Filter by event", { exact: true });
+  expect(await purpose.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return style.position === "absolute" && el.getBoundingClientRect().width <= 1;
+  })).toBe(true);
+  await expect(toggle.locator("[data-gallery-filter-label]")).toHaveText("All photos");
+  expect(await toggle.locator(".gallery-filter-toggle__arrow").evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(6);
+  await pickEvent(page, "Christmas Fayre");
+  await expect(toggle).toHaveAccessibleName("Filter by event Christmas Fayre");
+  await expect(toggle.locator("[data-gallery-filter-label]")).toHaveText("Christmas Fayre");
 });
 
 test("gallery shares the newsletter phone masthead and keeps compact-looking filters tappable", async ({ page }) => {
@@ -29,34 +52,250 @@ test("gallery shares the newsletter phone masthead and keeps compact-looking fil
   });
   const galleryMasthead = await masthead();
   await expect(page.locator(".view-hero .eyebrow")).toHaveText("The Friends of Ashley");
-  const sizes = () => page.locator(".gallery-filter").evaluateAll((buttons) => buttons.map((button) => {
-    const hit = button.getBoundingClientRect();
-    const pill = button.querySelector("span")!.getBoundingClientRect();
-    return { hitHeight: hit.height, hitWidth: hit.width, right: hit.right, pillHeight: pill.height };
-  }));
-  for (const width of [320, 390, 1440]) {
+  for (const width of [320, 360, 390, 412, 599]) {
     await page.setViewportSize({ width, height: 850 });
-    const rows = await sizes();
-    expect(rows).toHaveLength(4);
+    const picker = mobilePicker(page);
+    await expect(picker).toBeVisible();
+    await expect(eventChoices(page)).toBeHidden();
+    await expect(page.getByRole("group", { name: "Filter photos by event" })).toBeHidden();
+    const box = (await picker.boundingBox())!;
+    const count = (await page.locator("[data-gallery-count]").boundingBox())!;
+    const head = (await page.locator(".gallery-head").boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(50);
+    expect(box.width).toBeGreaterThanOrEqual(50);
+    expect(box.x + box.width).toBeLessThan(count.x);
+    expect(count.x + count.width).toBeLessThanOrEqual(width - 16);
+    expect(head.height).toBeLessThanOrEqual(76);
+  }
+  await page.setViewportSize({ width: 390, height: 850 });
+  const toggle = mobilePicker(page);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(eventChoices(page).getByRole("button")).toHaveText(["All photos", "Grotto", "Christmas Fayre", "Quiz Night"]);
+  await expect(eventChoices(page).getByRole("button", { name: "All photos" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(eventChoices(page).getByRole("button", { name: "Grotto" })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAccessibleName("Filter by event Grotto");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Space");
+  await expect(eventChoices(page).getByRole("button", { name: "Grotto" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(eventChoices(page)).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(eventChoices(page)).toBeVisible();
+  await expect(page.locator(".gallery-tile:visible")).toHaveCount(2);
+  for (const width of [600, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(mobilePicker(page)).toBeHidden();
+    await expect(eventChoices(page)).toBeHidden();
+    const buttons = page.getByRole("group", { name: "Filter photos by event" }).getByRole("button");
+    await expect(buttons).toHaveCount(4);
+    await expect(buttons.filter({ hasText: "Grotto" })).toHaveAttribute("aria-pressed", "true");
+    const rows = await buttons.evaluateAll((items) => items.map((button) => {
+      const hit = button.getBoundingClientRect();
+      const pill = button.querySelector("span")!.getBoundingClientRect();
+      return { hitHeight: hit.height, hitWidth: hit.width, pillHeight: pill.height };
+    }));
     for (const row of rows) {
       expect(row.hitHeight).toBeGreaterThanOrEqual(50);
       expect(row.hitWidth).toBeGreaterThanOrEqual(50);
       expect(row.pillHeight).toBeLessThanOrEqual(34);
-      expect(row.right).toBeLessThanOrEqual(width - 16);
     }
     if (width === 1440) expect(new Set(rows.map(row => row.hitWidth)).size).toBe(1);
   }
+  await page.getByRole("button", { name: "Quiz Night" }).click();
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+  await expect(mobilePicker(page)).toHaveAccessibleName("Filter by event Quiz Night");
+  await expect(page.locator(".gallery-tile:visible")).toHaveCount(5);
+  await pickEvent(page, "Christmas Fayre");
+  await expect(page.locator(".gallery-tile:visible")).toHaveCount(6);
+  const enlarged = (await mobilePicker(page).boundingBox())!;
+  expect(enlarged.height).toBeGreaterThanOrEqual(50);
+  expect(enlarged.x).toBeGreaterThanOrEqual(8);
+  expect(enlarged.x + enlarged.width).toBeLessThanOrEqual(312);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.setViewportSize({ width: 390, height: 850 });
-  for (const name of ["Grotto", "All photos"]) {
-    const button = page.getByRole("button", { name });
-    await button.focus();
-    await page.keyboard.press("Space");
-    await expect(button).toBeFocused();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-  }
   await page.goto("/newsletter/");
   await page.evaluate(() => document.fonts.ready);
   expect(await masthead()).toEqual(galleryMasthead);
+});
+
+test("the themed event choices fit at 320/200 and scroll into reach on a short viewport", async ({ page }) => {
+  await open(page, 320);
+  await page.setViewportSize({ width: 320, height: 280 });
+  await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+  await mobilePicker(page).click();
+  const choices = eventChoices(page).getByRole("button");
+  await expect(choices).toHaveText(["All photos", "Grotto", "Christmas Fayre", "Quiz Night"]);
+  for (const box of await choices.evaluateAll(options => options.map(option => {
+    const {x, right, height} = option.getBoundingClientRect();
+    return { x, right, height, overflow: option.scrollWidth > option.clientWidth };
+  }))) {
+    expect(box.x).toBeGreaterThanOrEqual(8);
+    expect(box.right).toBeLessThanOrEqual(312);
+    expect(box.height).toBeGreaterThanOrEqual(50);
+    expect(box.overflow).toBe(false);
+  }
+  await choices.last().click();
+  await expect(mobilePicker(page)).toBeFocused();
+  await expect(mobilePicker(page)).toHaveAccessibleName("Filter by event Quiz Night");
+  await expect(choices).toHaveCount(0);
+});
+
+for (const [width, scale] of [[320, 200], [361, 200], [568, 200], [599, 100]]) {
+  test(`closed event bar keeps its footprint for every album at ${width}/${scale}`, async ({ page }) => {
+    await open(page, width);
+    await page.evaluate((percent) => document.documentElement.style.setProperty("font-size", `${percent}%`, "important"), scale);
+    await page.evaluate(() => document.fonts.ready);
+    const geometry = () => page.evaluate(() => ["[data-gallery-filter-toggle]", ".gallery-count", ".gallery-grid"].map((selector) => {
+      const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+      return selector === ".gallery-grid" ? [x, y + scrollY, width] : [x, y + scrollY, width, height];
+    }));
+    const initial = await geometry();
+    await mobilePicker(page).click();
+    const options = eventChoices(page).getByRole("button");
+    await expect(options).toHaveText(["All photos", "Grotto", "Christmas Fayre", "Quiz Night"]);
+    const boxes = await options.evaluateAll(buttons => buttons.map((button) => {
+      const { x, right, height, width } = button.getBoundingClientRect();
+      return { x, right, height, width, overflow: button.scrollWidth > button.clientWidth };
+    }));
+    expect(new Set(boxes.map(box => box.width)).size).toBe(1);
+    expect(boxes.every(box => box.x >= 8 && box.right <= width - 8 && box.height >= 50 && !box.overflow)).toBe(true);
+    await page.keyboard.press("Escape");
+    for (const label of ["Christmas Fayre", "Grotto", "Quiz Night", "All photos"]) {
+      await pickEvent(page, label);
+      await expect(mobilePicker(page)).toHaveAccessibleName(`Filter by event ${label}`);
+      await expect(await geometry()).toEqual(initial);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await page.locator("[data-gallery-filter-label]").evaluate((text) => text.scrollWidth <= text.clientWidth)).toBe(true);
+    }
+  });
+}
+
+for (const theme of ["day", "night"]) {
+  for (const font of ["site stack", "wider fallback"]) {
+    test(`enlarged event lines fit or wrap without clipping in ${theme} with ${font} fonts`, async ({ page }) => {
+      await page.addInitScript((theme) => localStorage.setItem("foa-theme", theme), theme);
+      await open(page, 320);
+      if (font === "wider fallback") await page.addStyleTag({ content: `.gallery-filter-toggle, .gallery-event-choices button { font-family: Georgia, serif; letter-spacing: .02em; }` });
+      await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = () => page.evaluate(() => {
+        const lines = (element: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return [...range.getClientRects()].filter(rect => rect.width).length;
+        };
+        const buttons = [...document.querySelectorAll(".gallery-event-choices button")].map((button) => {
+          const style = getComputedStyle(button);
+          const { left, right, height } = button.getBoundingClientRect();
+          const outline = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+          return { height, lines: lines(button), safe: left >= outline && right + outline <= innerWidth && button.scrollWidth <= button.clientWidth };
+        });
+        const trigger = document.querySelector("[data-gallery-filter-label]")!;
+        return { buttons, triggerLines: lines(trigger), triggerFits: trigger.scrollWidth <= trigger.clientWidth, overflow: document.documentElement.scrollWidth !== innerWidth };
+      });
+      for (const width of [320, 356, 357, 300]) {
+        await page.setViewportSize({ width, height: 850 });
+        await pickEvent(page, "Christmas Fayre");
+        const toggle = mobilePicker(page);
+        await toggle.focus();
+        expect(await toggle.evaluate((el) => {
+          const { left, right } = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          const outline = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+          return left >= outline && right + outline <= innerWidth;
+        })).toBe(true);
+        await page.keyboard.press("Enter");
+        await expect(eventChoices(page).getByRole("button", { name: "Christmas Fayre" })).toBeFocused();
+        const result = await metrics();
+        expect(result.overflow).toBe(false);
+        expect(result.triggerFits).toBe(true);
+        expect(new Set(result.buttons.map(button => button.height)).size).toBe(1);
+        expect(result.buttons.every(button => button.safe && button.height >= 50)).toBe(true);
+        if (font === "site stack" && width >= 320) {
+          expect(result.triggerLines).toBe(1);
+          expect(result.buttons.every(button => button.lines === 1)).toBe(true);
+        }
+        if (font === "site stack" && width === 300) expect(result.buttons[2].lines).toBe(2);
+        await page.keyboard.press("Escape");
+      }
+    });
+  }
+}
+
+test("a scrolled event choice restores fully visible trigger focus without moving an already visible bar", async ({ page }) => {
+  await open(page, 568);
+  await page.evaluate(async () => {
+    document.documentElement.style.setProperty("font-size", "200%", "important");
+    document.documentElement.style.scrollBehavior = "auto";
+    await document.fonts.ready;
+  });
+  const toggle = mobilePicker(page);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(eventChoices(page)).toBeVisible();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await page.setViewportSize({ width: 568, height: 310 });
+  await toggle.click();
+  const choice = eventChoices(page).getByRole("button", { name: "Christmas Fayre" });
+  await expect(choice).toBeVisible();
+  await choice.evaluate((button) => {
+    (button as HTMLElement).focus({ preventScroll: true });
+    const trigger = document.querySelector("[data-gallery-filter-toggle]")!.getBoundingClientRect();
+    scrollTo({ top: scrollY + trigger.top + Math.min(16, trigger.height / 3), behavior: "instant" });
+  });
+  const partlyVisible = (await toggle.boundingBox())!;
+  expect(partlyVisible.y).toBeLessThan(0);
+  expect(partlyVisible.y + partlyVisible.height).toBeGreaterThan(0);
+  await page.keyboard.press("Enter");
+  await expect(toggle).toBeFocused();
+  await expect(eventChoices(page)).toBeHidden();
+  await expect.poll(() => page.evaluate(() => {
+    const trigger = document.querySelector("[data-gallery-filter-toggle]")!.getBoundingClientRect();
+    const count = document.querySelector(".gallery-count")!.getBoundingClientRect();
+    const menu = document.querySelector(".menu-toggle")!.getBoundingClientRect();
+    const clear = (box: DOMRect) => box.left >= menu.right || box.right <= menu.left || box.top >= menu.bottom + 5;
+    return trigger.top >= 5 && trigger.bottom <= innerHeight - 5 && clear(trigger) && clear(count);
+  })).toBe(true);
+});
+
+test.describe("mobile event filter across the layout seam", () => {
+  test.use({ isMobile: true, hasTouch: true });
+  test("focus follows the current album from 599 to 600 and back, without stealing unrelated focus", async ({ page }) => {
+    await open(page, 599);
+    const toggle = mobilePicker(page);
+    const choices = eventChoices(page);
+    const desktop = page.getByRole("group", { name: "Filter photos by event" });
+    await pickEvent(page, "Grotto");
+    await toggle.focus();
+    await page.keyboard.press("Enter");
+    await expect(choices.getByRole("button", { name: "Grotto" })).toBeFocused();
+    await page.setViewportSize({ width: 600, height: 850 });
+    await expect(desktop.getByRole("button", { name: "Grotto" })).toBeFocused();
+    await expect(desktop.getByRole("button", { name: "Grotto" })).toHaveAttribute("aria-pressed", "true");
+    await page.setViewportSize({ width: 599, height: 850 });
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle).toHaveAccessibleName("Filter by event Grotto");
+    await expect(page.locator(".gallery-tile:visible")).toHaveCount(2);
+    const tile = page.locator(".gallery-tile:visible").first();
+    await tile.focus();
+    for (const width of [600, 599]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await expect(tile).toBeFocused();
+    }
+  });
 });
 
 test("desktop explains the slideshow above the grid; phones keep the compact layout", async ({ page }) => {
@@ -90,7 +329,7 @@ test.describe("without scripting", () => {
 
 test("the Quiz Night filter shows five separate photos", async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Quiz Night" }).click();
+  await pickEvent(page, "Quiz Night");
   await expect(page.locator("[data-gallery-count]")).toHaveText("5 photos");
   const visible = page.locator(".gallery-tile:visible");
   await expect(visible).toHaveCount(5);
@@ -103,30 +342,34 @@ test("the Quiz Night filter shows five separate photos", async ({ page }) => {
   await expect(page.locator("[data-next]")).toBeDisabled();
 });
 
-test("selecting an album does not move or resize filters at either width", async ({ page }) => {
+test("selecting an album does not move or resize mobile or desktop filters", async ({ page }) => {
   await open(page);
+  await page.evaluate(() => document.fonts.ready);
+  const picker = mobilePicker(page);
+  const originalPicker = await picker.boundingBox();
+  for (const value of ["Christmas Fayre", "Grotto", "All photos"]) {
+    await pickEvent(page, value);
+    await expect(picker).toHaveAccessibleName(`Filter by event ${value}`);
+    expect(await picker.boundingBox()).toEqual(originalPicker);
+  }
+  await page.setViewportSize({ width: 1440, height: 850 });
   const filters = page.getByRole("group", { name: "Filter photos by event" });
   const geometry = () => filters.getByRole("button").evaluateAll((buttons) => buttons.map((button) => {
     const { x, y, width, height } = button.getBoundingClientRect();
     return { x, y, width, height };
   }));
-  await page.evaluate(() => document.fonts.ready);
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 850 });
-    await filters.getByRole("button", { name: "All photos" }).click();
-    const initial = await geometry();
-    for (const name of ["Christmas Fayre", "Grotto", "All photos"]) {
-      const button = filters.getByRole("button", { name });
-      await button.click();
-      await expect(button).toHaveAttribute("aria-pressed", "true");
-      expect(await geometry()).toEqual(initial);
-    }
+  const initial = await geometry();
+  for (const name of ["Christmas Fayre", "Grotto", "All photos"]) {
+    const button = filters.getByRole("button", { name });
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(await geometry()).toEqual(initial);
   }
 });
 
 test("a tile opens its exact position in the filtered set, with arrows, keyboard, swipe and focus return", async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Grotto" }).click();
+  await pickEvent(page, "Grotto");
   const second = page.locator(".gallery-grid > li:visible a").nth(1);
   await second.click();
   const viewer = page.locator("[data-viewer]");
@@ -527,10 +770,14 @@ test("layout: one column on phones, two from 600px, three on desktop, and no ove
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("every photo is listed and links to its full image, with no dead filter buttons", async ({ page }) => {
-    await page.goto("/gallery/");
+    await open(page);
     await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(13);
     await expect(page.locator(".gallery-filters")).toBeHidden();
+    await expect(mobilePicker(page)).toBeHidden();
+    await expect(eventChoices(page)).toBeHidden();
+    await expect(page.getByRole("heading", { name: "All photos" })).toBeVisible();
     expect(await page.locator(".gallery-tile").first().getAttribute("href")).toBe("/events/grotto-group-960.webp");
+    for (const link of await page.locator("a.gallery-tile").all()) await expect(link).toHaveAttribute("href", /\.webp$/);
   });
 });
 
@@ -554,14 +801,14 @@ test("the skip link is the first Tab stop, fully visible with focus, and gone on
 
 test("the viewer names its album for assistive technology and Escape returns to the same filter and tile", async ({ page }) => {
   await open(page);
-  await page.getByRole("button", { name: "Christmas Fayre" }).click();
+  await pickEvent(page, "Christmas Fayre");
   const tile = page.locator(".gallery-grid > li:visible a").first();
   await tile.click();
   await expect(page.getByRole("dialog", { name: "Photo viewer, Christmas Fayre album" })).toBeVisible();
   await expect(page.getByRole("dialog").getByRole("img", { name: "Wardrobe doors beneath a Welcome to Narnia banner, framed by decorated gates." })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(tile).toBeFocused();
-  await expect(page.getByRole("button", { name: "Christmas Fayre" })).toHaveAttribute("aria-pressed", "true");
+  await expect(mobilePicker(page)).toContainText("Christmas Fayre");
   await expect(page.locator(".gallery-grid > li:visible")).toHaveCount(6);
 });
 
