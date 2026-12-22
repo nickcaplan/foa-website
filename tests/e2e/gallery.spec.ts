@@ -17,6 +17,35 @@ test("gallery defaults to all photos, filters by event and keeps the count", asy
   await expect(page.getByRole("button", { name: "Grotto" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("desktop explains the slideshow above the grid; phones keep the compact layout", async ({ page }) => {
+  await open(page, 390);
+  const hint = page.getByText("Select a photo to view the slideshow.", { exact: true });
+  await expect(hint).toBeHidden();
+  await page.setViewportSize({ width: 1024, height: 850 });
+  await expect(hint).toBeVisible();
+  const tile = page.locator(".gallery-tile").first();
+  const h = await hint.boundingBox();
+  const t = await tile.boundingBox();
+  expect(h!.y + h!.height).toBeLessThan(t!.y);
+  expect(h!.x).toBe(t!.x);
+  await tile.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Photo viewer" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tile).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 850 });
+  await expect(hint).toBeHidden();
+});
+
+test.describe("without scripting", () => {
+  test.use({ javaScriptEnabled: false });
+  test("desktop does not advertise the slideshow if the viewer is unavailable", async ({ page }) => {
+    await open(page, 1440);
+    await expect(page.getByText("Select a photo to view the slideshow.", { exact: true })).toBeHidden();
+    await expect(page.locator(".gallery-tile").first()).toHaveAttribute("href", /\.webp$/);
+  });
+});
+
 test("the Quiz Night filter shows five separate photos", async ({ page }) => {
   await open(page);
   await page.getByRole("button", { name: "Quiz Night" }).click();
@@ -90,6 +119,75 @@ test("a tile opens its exact position in the filtered set, with arrows, keyboard
   await expect(viewer).toBeHidden();
   await expect(second).toBeFocused();
   await expect(page.locator("[data-gallery-heading]")).toHaveText("Grotto"); // filter kept
+});
+
+test("modified tile activation preserves the full-image link, without opening the viewer", async ({ page }) => {
+  await open(page, 1440);
+  const tile = page.locator(".gallery-tile").first();
+  const href = await tile.getAttribute("href");
+  const [photo] = await Promise.all([
+    page.context().waitForEvent("page", { timeout: 5000 }),
+    tile.click({ modifiers: ["ControlOrMeta"] }),
+  ]);
+  await expect(photo).toHaveURL(new RegExp(`${href}$`));
+  await photo.close();
+  await expect(page.locator("[data-viewer]")).toBeHidden();
+  // Meta, Shift and Alt have OS-specific default actions. Check that the
+  // delegated handler leaves them unconsumed, without triggering downloads.
+  const unconsumed = await tile.evaluate((link) => ["metaKey", "shiftKey", "altKey"].map((modifier) => {
+    let leftNative = false;
+    const record = (event: Event) => { leftNative = !event.defaultPrevented; event.preventDefault(); };
+    document.addEventListener("click", record, { once: true });
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, [modifier]: true }));
+    return leftNative;
+  }));
+  expect(unconsumed).toEqual([true, true, true]);
+  await tile.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-viewer]")).toBeVisible();
+});
+
+for (const [width, zoom, expectedSize] of [[320, 200, 23], [390, 100, 15], [1440, 100, 16]]) {
+  test(`viewer controls use shared button dimensions and type at ${width}px/${zoom}%`, async ({ page }) => {
+    await open(page, width);
+    if (zoom === 200) await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+    await page.locator(".gallery-tile").first().click();
+    const controls = page.locator("[data-viewer] button");
+    await expect(controls).toHaveCount(5);
+    const rows = await controls.evaluateAll(buttons => buttons.map(button => {
+      const css = getComputedStyle(button);
+      const rect = button.getBoundingClientRect();
+      return { standard: button.classList.contains("button"), label: button.getAttribute("aria-label"), radius: css.borderTopLeftRadius, size: parseFloat(css.fontSize), width: rect.width, height: rect.height, left: rect.left, right: rect.right };
+    }));
+    for (const row of rows) {
+      expect(row.standard, `${row.label}: shared button class`).toBe(true);
+      expect(row.radius, `${row.label}: radius`).toBe("25px");
+      expect(row.size, `${row.label}: type`).toBe(expectedSize);
+      expect(row.height, `${row.label}: height`).toBeGreaterThanOrEqual(50);
+      expect(row.width, `${row.label}: target width`).toBeGreaterThanOrEqual(50);
+      expect(row.left).toBeGreaterThanOrEqual(0);
+      expect(row.right).toBeLessThanOrEqual(width);
+    }
+  });
+}
+
+test.describe("on a short landscape phone with enlarged text", () => {
+  test.use({ hasTouch: true });
+  test("tapping the visible center of Close dismisses the viewer and returns focus", async ({ page }) => {
+    await open(page, 568);
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+    const opener = page.locator(".gallery-tile").nth(1);
+    const viewer = page.locator("[data-viewer]");
+    await opener.tap();
+    await expect(viewer).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const close = (await viewer.getByRole("button", { name: "Close photo" }).boundingBox())!;
+    // Tap the rendered coordinates, without Playwright's element hit-target retries.
+    await page.touchscreen.tap(close.x + close.width / 2, close.y + close.height / 2);
+    await expect(viewer).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
 });
 
 test("a deliberate drag moves the photo with the finger, snaps back when short or canceled, and resists the ends", async ({ page }) => {

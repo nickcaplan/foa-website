@@ -29,6 +29,38 @@ test("main task routes are reachable through normal navigation", async ({ page }
   }
 });
 
+for (const width of [390, 1440]) {
+  test(`both approved gallery links are in place and work at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+    await page.goto("/");
+    const grotto = page.getByRole("region", { name: "Thank you to all the Elves" });
+    const photos = grotto.locator("figure");
+    await expect(photos).toHaveCount(2);
+    const homeLink = grotto.getByRole("link", { name: "View the photo gallery", exact: true });
+    const ends = await photos.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().bottom));
+    expect((await homeLink.boundingBox())!.y).toBeGreaterThan(Math.max(...ends));
+    await homeLink.click();
+    await expect(page).toHaveURL(/\/gallery\/$/);
+    await expect(page.getByRole("heading", { name: "Photo gallery", exact: true })).toBeVisible();
+    await page.goto("/fundraising/");
+    await expect(page.getByRole("navigation", { name: "Primary navigation", includeHidden: true })
+      .getByRole("link", { name: /gallery/i, includeHidden: true })).toHaveCount(0);
+    const footer = page.getByRole("navigation", { name: "Footer navigation" });
+    const whatsOn = footer.getByRole("link", { name: "What's On", exact: true });
+    const gallery = footer.getByRole("link", { name: "Photo gallery", exact: true });
+    const from = await whatsOn.boundingBox();
+    const to = await gallery.boundingBox();
+    expect(to!.x).toBe(from!.x);
+    expect(to!.y).toBeGreaterThanOrEqual(from!.y + from!.height);
+    await whatsOn.focus();
+    await page.keyboard.press("Tab");
+    await expect(gallery).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/gallery\/$/);
+  });
+}
+
 test.describe("mobile menu touch journeys", () => {
   const { defaultBrowserType: _browserType, ...device } = devices["Pixel 5"];
   test.use(device);

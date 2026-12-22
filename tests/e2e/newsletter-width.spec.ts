@@ -1,4 +1,26 @@
 import {expect,test} from '@playwright/test';
+
+for (const theme of ['day', 'night']) for (const width of [320, 390]) {
+ test(`newsletter masthead and boards share the phone grid at ${width}px in ${theme} mode`, async ({page}) => {
+  await page.setViewportSize({width, height: 850});
+  await page.addInitScript(theme => {
+   localStorage.setItem('foa-theme', theme);
+   localStorage.setItem('foa-cookie-preferences', 'essential');
+  }, theme);
+  await page.goto('/newsletter/');
+  for (const size of [100, 200]) {
+   await page.evaluate(size => { document.documentElement.style.fontSize = `${size}%`; }, size);
+   const edges = await page.locator('main .view-hero, .newsletter-reading-board, .newsletter-archive').evaluateAll(nodes =>
+    nodes.map(node => {
+     const rect = node.getBoundingClientRect();
+     return [rect.left, rect.right];
+    })
+   );
+   expect(edges, `masthead and board edges at ${size}%`).toEqual([[12, width - 12], [12, width - 12], [12, width - 12]]);
+   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+ });
+}
 for(const theme of ['day','night'])for(const width of [390,768,1280,1440])test(`newsletter reading frame uses available width ${width} ${theme}`,async({page})=>{
  await page.setViewportSize({width,height:1000});await page.addInitScript(theme=>{localStorage.setItem('foa-theme',theme);localStorage.setItem('foa-cookie-preferences','essential')},theme);await page.goto('/newsletter/');
  const dimensions=()=>page.locator('.newsletter-reading-board article:visible').evaluate(el=>{const rect=el.getBoundingClientRect(),style=getComputedStyle(el);return{paper:rect.width,text:rect.width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),frame:el.parentElement!.getBoundingClientRect().width}});

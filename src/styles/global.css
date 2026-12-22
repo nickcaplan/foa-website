@@ -1741,11 +1741,18 @@ html:has(.newsletter-standalone-page) {
     padding-inline: 0.75rem;
   }
 
-  /* Give the newsletter reading column more of a 320px phone: 12px page
-     gutters instead of 16px, still within the 12-16px phone range from the
-     design review (10 Dec 2026). */
-  .newsletter-page.site-width {
-    width: min(calc(100% - 24px), var(--max-width));
+  /* Keep the newsletter hub masthead on the reading boards' grid without
+     giving up the 12px phone gutters set in the 10 Dec design review. */
+  .newsletter-page.site-width,
+  .view-hero--compact:has(+ .newsletter-reader-container > .newsletter-page) {
+    --newsletter-phone-gutter: 12px;
+    width: min(calc(100% - 2 * var(--newsletter-phone-gutter)), var(--max-width));
+  }
+
+  /* Widen the panel, not its inner grid: the crest and the heading keep the
+     common mobile anchor and their established line breaks. */
+  .view-hero--compact:has(+ .newsletter-reader-container > .newsletter-page) > .site-width {
+    padding-inline: calc(var(--mobile-heading-inset) + 16px - var(--newsletter-phone-gutter));
   }
 
   /* Keep the existing decorative rule out of the photo pair and captions at
@@ -2322,7 +2329,7 @@ html:has(.newsletter-standalone-page) {
   }
 }
 
-/* Wide footers have room for the link list in three balanced columns of four. */
+/* Wide footers keep three balanced columns even with the gallery link. */
 @container footer (min-width: 75em) {
   .site-width {
     grid-template-columns: minmax(0, 1fr) 1.3fr;
@@ -2330,7 +2337,7 @@ html:has(.newsletter-standalone-page) {
 
   .footer-links {
     display: grid;
-    grid: repeat(4, auto) / auto-flow max-content;
+    grid: repeat(5, auto) / auto-flow max-content;
     align-content: start;
     padding-top: 2.7rem;
     gap: 0.65rem 2rem;
@@ -2343,6 +2350,7 @@ html:has(.newsletter-standalone-page) {
   /* Every link fits on one line here, so the rows stay even. */
   .footer-links a {
     order: var(--footer-order);
+    grid-column: var(--footer-column);
     white-space: nowrap;
   }
 
@@ -4777,7 +4785,7 @@ main :is(a.button,.button,.event-list-cta--button) .cta-word{display:inline!impo
    wraps onto a line of its own instead of sitting after the last word. */
 main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not([href^="mailto:"]):not(.fayre-volunteer__email):not(.involved-action):not(.fayre-supporter .button):has(svg) .cta-label{width:auto!important;flex:0 1 auto!important;min-width:0}
 @media(max-width:47.99rem){
-main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not(.fayre-volunteer__email):not(.involved-action):not(.committee-note>.button):not(.narnia-landscape__action){width:100%!important}
+main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not(.fayre-volunteer__email):not(.involved-action):not(.committee-note>.button):not(.narnia-landscape__action):not(.gallery-filter){width:100%!important}
 /* Fixed 16px gutters and 12px card padding on phone, so enlarged text
    cannot balloon the em/rem spacing and squeeze buttons into breaking. */
 main :is(.fundraising-card,.message-card,.info-card,.committee-note,.involved-feature,.involved-closing,.newsletter-archive-action,.impact-callout,.newsletter-issue,.narnia-landscape__copy){padding-inline:12px!important}

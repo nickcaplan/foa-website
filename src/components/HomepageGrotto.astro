@@ -25,6 +25,7 @@ const photos = [
         </figure>
       ))}
     </div>
+    <p class="grotto-gallery-link"><a class="text-link" href={withBase("/gallery/")}>View the photo gallery</a></p>
   </div>
 </section>
 
@@ -53,6 +54,8 @@ const photos = [
   @media (min-width: 48rem) {
     .grotto-gallery { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   }
+
+  .grotto-gallery-link { margin: 1rem 0 0; }
 
   figure { margin: 0; min-width: 0; }
 
