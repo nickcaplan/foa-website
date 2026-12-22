@@ -22,9 +22,21 @@ for (const width of [1280, 1440, 1920]) {
   });
 }
 
-test("footer links keep two columns on a phone", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
-  await page.goto("/");
-  expect((await columnsOf(page)).perColumn).toEqual([8, 5]);
-});
+for (const [route, width] of [["/", 390], ["/gallery/", 390], ["/gallery/", 900]] as const) {
+  test(`footer links keep balanced two-column lists at ${width}px on ${route}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+    await page.goto(route);
+    const footer = page.getByRole("navigation", { name: "Footer navigation" });
+    expect((await columnsOf(page)).perColumn).toEqual([7, 6]);
+    const columns = footer.locator(".footer-link-column");
+    await expect(columns.nth(0).getByRole("link")).toHaveText([
+      "What's On", "Photo gallery", "Committee", "Uniform", "Meeting Minutes", "Contact Us", "Ashley School website",
+    ]);
+    await expect(columns.nth(1).getByRole("link")).toHaveText([
+      "Get Involved", "Reps Hub", "Newsletter", "About The FOA", "Privacy & cookies", "Donate via JustGiving",
+    ]);
+    await expect(footer.getByRole("link", { name: "Privacy & cookies" })).toHaveAttribute("href", "/privacy/#cookie-settings");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
