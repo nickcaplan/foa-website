@@ -193,9 +193,16 @@ for (const theme of ["day", "night"]) {
         };
         const buttons = [...document.querySelectorAll(".gallery-event-choices button")].map((button) => {
           const style = getComputedStyle(button);
-          const { left, right, height } = button.getBoundingClientRect();
+          const { left, right, width, height } = button.getBoundingClientRect();
           const outline = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
-          return { height, lines: lines(button), safe: left >= outline && right + outline <= innerWidth && button.scrollWidth <= button.clientWidth };
+          // Measure with the live font, weight, padding and borders. The available
+          // width for a one-line label varies with the browser's system fonts.
+          const probe = button.cloneNode(true) as HTMLElement;
+          Object.assign(probe.style, { position: "absolute", visibility: "hidden", width: "max-content", whiteSpace: "nowrap" });
+          button.parentElement!.append(probe);
+          const requiredWidth = probe.getBoundingClientRect().width;
+          probe.remove();
+          return { height, lines: lines(button), oneLineFits: requiredWidth <= width, safe: left >= outline && right + outline <= innerWidth && button.scrollWidth <= button.clientWidth };
         });
         const trigger = document.querySelector("[data-gallery-filter-label]")!;
         return { buttons, triggerLines: lines(trigger), triggerFits: trigger.scrollWidth <= trigger.clientWidth, overflow: document.documentElement.scrollWidth !== innerWidth };
@@ -222,8 +229,23 @@ for (const theme of ["day", "night"]) {
           expect(result.triggerLines).toBe(1);
           expect(result.buttons.every(button => button.lines === 1)).toBe(true);
         }
-        if (font === "site stack" && width === 300) expect(result.buttons[2].lines).toBe(2);
+        for (const button of result.buttons) expect(button.lines).toBe(button.oneLineFits ? 1 : 2);
         await page.keyboard.press("Escape");
+      }
+      if (font === "site stack") {
+        // At the final test width, make the longest option unambiguously below
+        // fit without changing wrapping rules or the production stylesheet.
+        await page.addStyleTag({ content: ".gallery-event-choices button { padding-inline: 32px !important; }" });
+        await mobilePicker(page).focus();
+        await page.keyboard.press("Enter");
+        await expect(eventChoices(page).getByRole("button", { name: "Christmas Fayre" })).toBeFocused();
+        const result = await metrics();
+        expect(result.overflow).toBe(false);
+        expect(result.triggerFits).toBe(true);
+        expect(result.buttons.map(button => button.oneLineFits)).toEqual([true, true, false, true]);
+        expect(result.buttons.map(button => button.lines)).toEqual([1, 1, 2, 1]);
+        expect(new Set(result.buttons.map(button => button.height)).size).toBe(1);
+        expect(result.buttons.every(button => button.safe && button.height >= 50)).toBe(true);
       }
     });
   }
