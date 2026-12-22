@@ -17,6 +17,48 @@ test("gallery defaults to all photos, filters by event and keeps the count", asy
   await expect(page.getByRole("button", { name: "Grotto" })).toHaveAttribute("aria-pressed", "true");
 });
 
+test("gallery shares the newsletter phone masthead and keeps compact-looking filters tappable", async ({ page }) => {
+  await open(page, 390);
+  await page.evaluate(() => document.fonts.ready);
+  const masthead = () => page.locator(".view-hero").evaluate((hero) => {
+    const crest = hero.querySelector(".page-logo-home")!.getBoundingClientRect();
+    const copy = hero.querySelector(".mobile-page-heading-copy")!.getBoundingClientRect();
+    const heading = hero.querySelector("h1")!;
+    const r = hero.getBoundingClientRect();
+    return [r.y, r.height, crest.x, crest.y, crest.width, copy.x, copy.y, getComputedStyle(heading).fontSize];
+  });
+  const galleryMasthead = await masthead();
+  await expect(page.locator(".view-hero .eyebrow")).toHaveText("The Friends of Ashley");
+  const sizes = () => page.locator(".gallery-filter").evaluateAll((buttons) => buttons.map((button) => {
+    const hit = button.getBoundingClientRect();
+    const pill = button.querySelector("span")!.getBoundingClientRect();
+    return { hitHeight: hit.height, hitWidth: hit.width, right: hit.right, pillHeight: pill.height };
+  }));
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    const rows = await sizes();
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(row.hitHeight).toBeGreaterThanOrEqual(50);
+      expect(row.hitWidth).toBeGreaterThanOrEqual(50);
+      expect(row.pillHeight).toBeLessThanOrEqual(34);
+      expect(row.right).toBeLessThanOrEqual(width - 16);
+    }
+    if (width === 1440) expect(new Set(rows.map(row => row.hitWidth)).size).toBe(1);
+  }
+  await page.setViewportSize({ width: 390, height: 850 });
+  for (const name of ["Grotto", "All photos"]) {
+    const button = page.getByRole("button", { name });
+    await button.focus();
+    await page.keyboard.press("Space");
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+  }
+  await page.goto("/newsletter/");
+  await page.evaluate(() => document.fonts.ready);
+  expect(await masthead()).toEqual(galleryMasthead);
+});
+
 test("desktop explains the slideshow above the grid; phones keep the compact layout", async ({ page }) => {
   await open(page, 390);
   const hint = page.getByText("Select a photo to view the slideshow.", { exact: true });

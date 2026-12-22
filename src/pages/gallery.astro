@@ -28,13 +28,13 @@ const photos = [
 }));
 const albums = [...new Set(photos.map(({ album }) => album))];
 ---
-<BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/brand/foa-logo-og.png" imageAlt="The Friends of Ashley logo." noindex>
+<BaseLayout title="Photo gallery" description="Photos from The Friends of Ashley events." image="/social/gallery-v1.jpg" imageWidth={1200} imageHeight={630} imageAlt="Photo gallery, with The Friends of Ashley crest on dark green." noindex>
   <div class="gallery-page" data-gallery>
-    <PageHero title="Photo gallery" compact />
+    <PageHero eyebrow="The Friends of Ashley" title="Photo gallery" compact />
     <div class="site-width">
       <div class="gallery-filters" role="group" aria-label="Filter photos by event" hidden>
-        <button type="button" class="button gallery-filter" data-album="" aria-pressed="true">All photos</button>
-        {albums.map((album) => <button type="button" class="button gallery-filter" data-album={album} aria-pressed="false">{album}</button>)}
+        <button type="button" class="button gallery-filter" data-album="" aria-pressed="true"><span>All photos</span></button>
+        {albums.map((album) => <button type="button" class="button gallery-filter" data-album={album} aria-pressed="false"><span>{album}</span></button>)}
       </div>
 
       <div class="gallery-head">
@@ -80,29 +80,32 @@ const albums = [...new Set(photos.map(({ album }) => album))];
   .gallery-page { padding-bottom: 3rem; }
   /* The shared skip link can run past a 320px screen at enlarged text once its focus ring is added; keep it (and its ring) on screen on this page. */
   body:has(.gallery-page) .skip-link { box-sizing: border-box; max-width: calc(100vw - 1.5rem - 12px); }
-  .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .gallery-filters { display: flex; flex-wrap: wrap; gap: 0 6px; margin-bottom: 0.5rem; }
   @media (min-width: 64rem) {
-    /* Desktop filter separation (design reference, 16 Dec 2026). */
-    .gallery-filters { margin-top: 1rem; }
+    /* One equal-width row at desktop, including the long event name. */
+    .gallery-filters { display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 100%; margin-top: 1rem; }
   }
   @media (max-width: 63.99rem) {
-    /* Same 10px the newsletter's compact hero gives its content (design, 16 Dec 2026). */
+    /* Match the newsletter's shared compact hero and following content inset. */
     .gallery-page .view-hero--compact + .site-width { padding-top: 10px; }
-    /* Compact utility heading (design, 16 Dec 2026): the title rides on the
-       menu control's centerline beside a small mark, instead of sitting under
-       a 2rem clearance band, so the photos start higher. The menu keeps its
-       real hit area and the drawer is untouched. */
-    .gallery-page .view-hero.view-hero--compact { --mobile-page-logo-size: 2.25rem; --mobile-heading-control-clearance: 0px; padding: 0.5rem 0; }
-    .gallery-page .mobile-page-heading { align-items: center; }
-    .gallery-page .mobile-page-heading-copy h1 { padding-right: 3.5rem; }
   }
   .gallery-filters[hidden] { display: none; }
   .button.gallery-filter {
-    border-color: var(--line); background: var(--surface); color: var(--ink);
+    min-width: 50px; max-width: 100%; padding: 0; border-color: transparent;
+    background: transparent; color: var(--ink); box-shadow: none;
   }
-  /* Selection must not move a filter or its siblings under the pointer. */
+  .gallery-filter > span {
+    display: block; max-width: 100%; box-sizing: border-box; padding: 4px 9px;
+    border: 1px solid var(--line); border-radius: 25px; background: var(--surface);
+    line-height: 1.4; text-align: center; overflow-wrap: break-word;
+  }
+  /* The painted pill is smaller; the full native button remains the hit area. */
   .gallery-filter.button:hover, .gallery-viewer__control.button:hover { transform: none; }
-  .gallery-filter[aria-pressed="true"] { background: var(--action-background); border-color: var(--action-background); color: var(--action-foreground); }
+  .gallery-filter.button:hover > span { border-color: var(--green); }
+  .gallery-filter[aria-pressed="true"] > span { background: var(--action-background); border-color: var(--action-background); color: var(--action-foreground); }
+  @media (forced-colors: active) {
+    .gallery-filter[aria-pressed="true"] > span { border: 2px solid Highlight; padding: 3px 8px; }
+  }
 
   .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
   .gallery-head h2 { color: var(--heading); margin: 0; font-size: 1.1rem; }

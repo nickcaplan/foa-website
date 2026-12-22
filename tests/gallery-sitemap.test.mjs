@@ -11,3 +11,18 @@ test("the draft gallery is noindex and left out of the sitemap, while establishe
   assert.doesNotMatch(urls, /\/gallery\//);
   for (const page of ["/whats-on/", "/fundraising/", "/newsletter/"]) assert.ok(urls.includes(page), `${page} stays in the sitemap`);
 });
+
+test("the gallery shares a named FOA card without selecting an event photograph", async () => {
+  const html = await readFile("dist/gallery/index.html", "utf8");
+  const og = (name) => html.match(new RegExp(`property="og:${name}" content="([^"]+)"`))?.[1];
+  const twitter = (name) => html.match(new RegExp(`name="twitter:${name}" content="([^"]+)"`))?.[1];
+  for (const name of ["title", "description", "image", "image:alt"]) {
+    assert.ok(og(name), `gallery has an OG ${name}`);
+    assert.equal(twitter(name), og(name));
+  }
+  assert.match(og("title"), /^Photo gallery \| The Friends of Ashley$/);
+  assert.match(og("description"), /^Photos from The Friends of Ashley events\.$/);
+  assert.match(new URL(og("image")).pathname, /\/social\/gallery-v1\.jpg$/);
+  assert.match(new URL(og("url")).pathname, /\/gallery\/$/);
+  assert.equal(html.match(/rel="canonical" href="([^"]+)"/)?.[1], og("url"));
+});
