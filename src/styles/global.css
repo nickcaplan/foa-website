@@ -632,6 +632,11 @@ a {
     .view-hero .mobile-page-heading-brand {
       max-width: var(--mobile-page-logo-size);
     }
+
+    /* The crest now clears the floating control for the row below it. */
+    .view-hero--compact .mobile-page-heading-copy {
+      padding-top: 0;
+    }
   }
 
   /* Root-relative twin of the container query above: container-query em follows
@@ -647,6 +652,10 @@ a {
 
     .view-hero .mobile-page-heading-brand {
       max-width: var(--mobile-page-logo-size);
+    }
+
+    .view-hero--compact .mobile-page-heading-copy {
+      padding-top: 0;
     }
   }
 
