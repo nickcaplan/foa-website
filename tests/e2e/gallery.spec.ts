@@ -198,7 +198,7 @@ for (const theme of ["day", "night"]) {
           // Measure with the live font, weight, padding and borders. The available
           // width for a one-line label varies with the browser's system fonts.
           const probe = button.cloneNode(true) as HTMLElement;
-          Object.assign(probe.style, { position: "absolute", visibility: "hidden", width: "max-content", whiteSpace: "nowrap" });
+          Object.assign(probe.style, { position: "absolute", visibility: "hidden", width: "max-content", maxWidth: "none", whiteSpace: "nowrap" });
           button.parentElement!.append(probe);
           const requiredWidth = probe.getBoundingClientRect().width;
           probe.remove();
@@ -233,12 +233,37 @@ for (const theme of ["day", "night"]) {
         await page.keyboard.press("Escape");
       }
       if (font === "site stack") {
-        // At the final test width, make the longest option unambiguously below
-        // fit without changing wrapping rules or the production stylesheet.
-        await page.addStyleTag({ content: ".gallery-event-choices button { padding-inline: 32px !important; }" });
         await mobilePicker(page).focus();
         await page.keyboard.press("Enter");
         await expect(eventChoices(page).getByRole("button", { name: "Christmas Fayre" })).toBeFocused();
+        // Choose a text width strictly between the longest and the next
+        // longest label in this browser. A fixed inset can still fit all
+        // four labels on a runner with narrower system fonts.
+        const fixture = await eventChoices(page).getByRole("button").evaluateAll(nodes => {
+          const buttons = nodes as HTMLButtonElement[];
+          const textWidths = buttons.map(button => {
+            const probe = button.cloneNode(true) as HTMLElement;
+            Object.assign(probe.style, { position: "absolute", visibility: "hidden", width: "max-content", maxWidth: "none", whiteSpace: "nowrap", padding: "0", border: "0" });
+            button.parentElement!.append(probe);
+            const width = probe.getBoundingClientRect().width;
+            probe.remove();
+            return width;
+          });
+          const longest = textWidths[2];
+          const next = Math.max(...textWidths.filter((_, index) => index !== 2));
+          const textWidth = (longest + next) / 2;
+          const insets = buttons.map(button => {
+            const style = getComputedStyle(button);
+            const border = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+            const inset = (button.getBoundingClientRect().width - border - textWidth) / 2;
+            button.style.setProperty("padding-inline", `${inset}px`, "important");
+            return inset;
+          });
+          return { longest, next, textWidth, insets };
+        });
+        expect(fixture.longest - fixture.textWidth).toBeGreaterThan(1);
+        expect(fixture.textWidth - fixture.next).toBeGreaterThan(1);
+        expect(fixture.insets.every(inset => inset > 0)).toBe(true);
         const result = await metrics();
         expect(result.overflow).toBe(false);
         expect(result.triggerFits).toBe(true);
