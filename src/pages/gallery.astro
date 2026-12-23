@@ -55,11 +55,10 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
           {countLabels.map((label) => <span class="gallery-filter-sizer" aria-hidden="true">{label}</span>)}
         </p>
         <p class="gallery-viewer-hint" data-gallery-viewer-hint hidden>Select a photo to view the slideshow.</p>
-      </div>
-
-      <div class="gallery-event-choices" id="gallery-event-choices" role="group" aria-label="Event choices" hidden>
-        <button type="button" data-album="" aria-pressed="true">All photos</button>
-        {albums.map((album) => <button type="button" data-album={album} aria-pressed="false">{album}</button>)}
+        <div class="gallery-event-choices" id="gallery-event-choices" role="group" aria-label="Event choices" hidden>
+          <button type="button" data-album="" aria-pressed="true">All photos</button>
+          {albums.map((album) => <button type="button" data-album={album} aria-pressed="false">{album}</button>)}
+        </div>
       </div>
 
       <ul class:list={["gallery-grid", { "gallery-grid--four": photos.length === 4 }]} role="list" aria-labelledby="gallery-heading">
@@ -129,12 +128,11 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
   .gallery-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
   .gallery-head h2 { color: var(--heading); margin: 0; font-size: 1.1rem; }
   .gallery-filter-toggle, .gallery-event-choices, .gallery-filter-sizer { display: none; }
-  /* The phone shows one themed disclosure instead of two rows of pills. The
-     opened choices stay in flow so nothing is clipped by a short viewport. */
+  /* The phone disclosure floats over the grid without moving the photos. */
   @media (width < 37.5rem) {
     .gallery-page > .site-width { container: gallery-label-rail / inline-size; }
     .gallery-filters { display: none; }
-    .gallery-head:has(.gallery-filter-toggle:not([hidden])) { align-items: center; }
+    .gallery-head:has(.gallery-filter-toggle:not([hidden])) { position: relative; align-items: center; }
     .gallery-head:has(.gallery-filter-toggle:not([hidden])) h2 {
       position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
       overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -163,7 +161,9 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
     }
     .gallery-filter-toggle[aria-expanded="true"] .gallery-filter-toggle__arrow { transform: translateY(.12em) rotate(225deg); }
     .gallery-event-choices {
-      display: grid; grid-auto-rows: 1fr; gap: 4px; padding: 6px; margin-bottom: .5rem;
+      position: absolute; z-index: 5; inset-block-start: calc(100% + .5rem); inset-inline-start: 0;
+      box-sizing: border-box; inline-size: max-content; min-inline-size: min(100%, calc(12px + 11.25em)); max-inline-size: 100%;
+      display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 4px; padding: 6px;
       border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
     }
     .gallery-event-choices button { width: 100%; font-weight: 750; }
@@ -181,7 +181,7 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
     /* Give enlarged controls eight extra pixels on each side, while their
        text stays aligned with the photo rail and focus rings clear the edge. */
     .gallery-filter-toggle { width: calc(100% + 16px); max-width: none; margin-inline: -8px; padding-inline: 8px; }
-    .gallery-event-choices { margin-inline: -8px; border: 0; padding: 4px 0; }
+    .gallery-event-choices { inset-inline-start: -8px; max-inline-size: calc(100% + 16px); min-inline-size: 0; border: 0; padding: 4px 0; }
     .gallery-event-choices button { padding-inline: 8px; }
     @media (forced-colors: active) {
       .gallery-event-choices button[aria-pressed="true"] { padding-inline: 6px; }
@@ -318,7 +318,7 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
       filterToggle.setAttribute("aria-expanded", "false");
       if (!restoreFocus) return;
       filterToggle.focus({ preventScroll: true });
-      // After the in-flow panel collapses, scroll only far enough to reveal
+      // Scroll only far enough to reveal
       // the focused trigger and its ring. It can sit behind the fixed menu.
       requestAnimationFrame(() => {
         if (document.activeElement !== filterToggle) return;
@@ -336,8 +336,20 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
       if (!filterChoices.hidden) return closeChoices(true);
       filterToggle.setAttribute("aria-expanded", "true");
       filterChoices.hidden = false;
-      mobileButtons.find((button) => button.dataset.album === album)?.focus();
+      const selected = mobileButtons.find((button) => button.dataset.album === album);
+      if (!selected) return;
+      selected.focus({ preventScroll: true });
+      const rect = selected.getBoundingClientRect();
+      if (rect.top < 6 || rect.bottom > window.innerHeight - 6) {
+        selected.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
     });
+    const closeOutside = (event: Event) => {
+      if (filterChoices.hidden || !(event.target instanceof Node)) return;
+      if (!filterToggle.contains(event.target) && !filterChoices.contains(event.target)) closeChoices(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
     root.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || filterChoices.hidden || !(event.target === filterToggle || filterChoices.contains(event.target as Node))) return;
       event.preventDefault();

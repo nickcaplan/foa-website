@@ -40,6 +40,68 @@ test("the closed phone filter shows only the current selection and keeps its acc
   await expect(toggle.locator("[data-gallery-filter-label]")).toHaveText("Christmas Fayre");
 });
 
+for (const [width, theme, zoom] of [[360, "day", 100], [390, "night", 100], [430, "day", 100], [320, "night", 200]] as const) {
+  test(`event choices overlay the gallery without layout shift at ${width}px, ${zoom}% text`, async ({ page }) => {
+    await page.addInitScript((theme) => localStorage.setItem("foa-theme", theme), theme);
+    await open(page, width);
+    if (zoom !== 100) await page.evaluate((zoom) => document.documentElement.style.setProperty("font-size", `${zoom}%`, "important"), zoom);
+    const toggle = mobilePicker(page);
+    const panel = eventChoices(page);
+    const grid = page.locator(".gallery-grid");
+    await page.evaluate(() => document.fonts.ready);
+    await grid.locator("img").first().evaluate((image: HTMLImageElement) => image.decode());
+    await page.evaluate(() => {
+      const state = { entries: [] as number[], observer: null as PerformanceObserver | null };
+      state.observer = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) state.entries.push((entry as PerformanceEntry & { value: number }).value);
+      });
+      state.observer.observe({ type: "layout-shift" });
+      (window as Window & { galleryShift?: typeof state }).galleryShift = state;
+    });
+    const geometry = () => page.evaluate(() => {
+      const boxes = [".gallery-head", ".gallery-count", ".gallery-grid", ".gallery-tile"].map(selector => {
+        const r = document.querySelector(selector)!.getBoundingClientRect();
+        return [r.x, r.y, r.width, r.height];
+      });
+      return { scroll: scrollY, boxes, pageHeight: document.documentElement.scrollHeight };
+    });
+    const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await settle();
+    const closed = await geometry();
+    await toggle.click();
+    await expect(panel.getByRole("button", { name: "All photos" })).toBeFocused();
+    await settle();
+    expect(await geometry()).toEqual(closed);
+    const choices = (await panel.boundingBox())!;
+    const trigger = (await toggle.boundingBox())!;
+    const photos = (await grid.boundingBox())!;
+    expect(choices.y).toBeGreaterThanOrEqual(trigger.y + trigger.height);
+    expect(choices.y).toBeLessThan(photos.y + 90);
+    if (zoom === 100) {
+      expect(choices.width).toBeLessThan(photos.width * 0.75);
+      expect(choices.width).toBeGreaterThanOrEqual(trigger.width);
+    }
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await settle();
+    expect(await geometry()).toEqual(closed);
+    await toggle.click();
+    await page.locator(".gallery-count").click();
+    await expect(panel).toBeHidden();
+    await settle();
+    expect(await geometry()).toEqual(closed);
+    const shifts = await page.evaluate(() => {
+      const state = (window as Window & { galleryShift?: { entries: number[]; observer: PerformanceObserver } }).galleryShift!;
+      const entries = [...state.entries, ...state.observer.takeRecords().map(entry => (entry as PerformanceEntry & { value: number }).value)];
+      state.observer.disconnect();
+      return entries;
+    });
+    // Include even user-initiated entries, which standard CLS may exclude.
+    expect(shifts.reduce((sum, value) => sum + value, 0)).toBe(0);
+  });
+}
+
 test("gallery shares the newsletter phone masthead and keeps compact-looking filters tappable", async ({ page }) => {
   await open(page, 390);
   await page.evaluate(() => document.fonts.ready);
