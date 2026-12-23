@@ -381,18 +381,29 @@ for (const theme of ["day", "night"]) {
           const longest = textWidths[2];
           const next = Math.max(...textWidths.filter((_, index) => index !== 2));
           const textWidth = (longest + next) / 2;
+          const panel = buttons[0].parentElement!;
+          const panelWidth = panel.getBoundingClientRect().width;
           const insets = buttons.map(button => {
             const style = getComputedStyle(button);
             const border = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
-            const inset = (button.getBoundingClientRect().width - border - textWidth) / 2;
-            button.style.setProperty("padding-inline", `${inset}px`, "important");
-            return inset;
+            return (button.getBoundingClientRect().width - border - textWidth) / 2;
           });
-          return { longest, next, textWidth, insets };
+          // Pin this synthetic fixture to its measured width. Otherwise each
+          // padding write can grow the max-content grid itself, defeating
+          // the deliberately narrowed text area on some system fonts.
+          panel.style.inlineSize = `${panelWidth}px`;
+          buttons.forEach((button, index) => button.style.setProperty("padding-inline", `${insets[index]}px`, "important"));
+          const textAreas = buttons.map(button => {
+            const style = getComputedStyle(button);
+            return button.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+              - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth);
+          });
+          return { longest, next, textWidth, insets, textAreas };
         });
         expect(fixture.longest - fixture.textWidth).toBeGreaterThan(1);
         expect(fixture.textWidth - fixture.next).toBeGreaterThan(1);
         expect(fixture.insets.every(inset => inset > 0)).toBe(true);
+        for (const textArea of fixture.textAreas) expect(textArea).toBeCloseTo(fixture.textWidth, 0);
         const result = await metrics();
         expect(result.overflow).toBe(false);
         expect(result.triggerFits).toBe(true);
