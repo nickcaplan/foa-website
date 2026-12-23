@@ -208,6 +208,25 @@ test.describe("mobile navigation", () => {
     }
   }
 
+  test("extremely short windows show a readable notice and recover when made taller", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 220 });
+    await page.goto("/");
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    const opener = page.getByRole("button", { name: "Open menu" });
+    const menu = page.locator("[data-mobile-menu]");
+    const notice = page.locator("[data-menu-status]");
+    await opener.click();
+    await expect(notice).toHaveText("Try a taller window.");
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    await expect(menu).toBeHidden();
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
+    await expect(opener).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 480 });
+    await opener.click();
+    await expect(notice).toBeHidden();
+    await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
+  });
+
   for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 30], [390, 844, 100, 84, 30], [375, 667, 140, 84, null], [320, 568, 200, 112, 60]] as const) {
     test(`drawer badge stays centred and clear of controls at ${width}px / ${scale}%`, async ({ page }) => {
       await page.setViewportSize({ width, height });

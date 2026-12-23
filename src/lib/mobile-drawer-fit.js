@@ -66,7 +66,7 @@ export function setupDrawer(menu, openButton, status) {
         // There is insufficient space even for one row with the controls.
         // Do not leave a clipped or inaccessible drawer open.
         setMenu(false);
-        if (status) status.textContent = "The menu needs more height. Make the window taller or rotate your device.";
+        if (status) status.textContent = "Try a taller window.";
         return;
       }
       pages = groups;
