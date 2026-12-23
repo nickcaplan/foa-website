@@ -354,7 +354,10 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
       const wasOpen = !filterChoices.hidden;
       closeOutside(event);
       if (!wasOpen || filterChoices.hidden === false) return;
-      const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation(); };
+      const swallow = (click: Event) => {
+        // Only the photo grid needs protecting; the menu and other controls keep working.
+        if (click.target instanceof Element && click.target.closest(".gallery-grid")) { click.preventDefault(); click.stopPropagation(); }
+      };
       document.addEventListener("click", swallow, { capture: true, once: true });
       setTimeout(() => document.removeEventListener("click", swallow, true), 600);
     }, true);

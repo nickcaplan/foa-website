@@ -153,6 +153,13 @@ test("tapping a photo while the event panel is open only closes the panel", asyn
   await expect(page.locator("[data-viewer]")).toHaveAttribute("open", "");
 });
 
+test("an outside tap on the menu button right after closing the panel still works", async ({ page }) => {
+  await open(page, 390);
+  await mobilePicker(page).click();
+  await page.locator(".menu-toggle").click();
+  await expect(page.locator(".menu-toggle")).toHaveAttribute("aria-expanded", "true");
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
   test("the event panel has no transition", async ({ page }) => {
