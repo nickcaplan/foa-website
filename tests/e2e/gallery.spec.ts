@@ -102,6 +102,66 @@ for (const [width, theme, zoom] of [[360, "day", 100], [390, "night", 100], [430
   });
 }
 
+for (const [width, height, zoom] of [[320, 568, 200], [360, 740, 100], [390, 744, 100], [390, 744, 200]] as const) {
+  test(`open event panel is bordered, one line per option and reachable at ${width}x${height}, ${zoom}%`, async ({ page }) => {
+    await open(page, width);
+    await page.setViewportSize({ width, height });
+    if (zoom !== 100) await page.evaluate((zoom) => document.documentElement.style.setProperty("font-size", `${zoom}%`, "important"), zoom);
+    await page.evaluate(() => document.fonts.ready);
+    await mobilePicker(page).click();
+    const panel = eventChoices(page);
+    const info = await panel.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const lines = (node: Element) => { const r = document.createRange(); r.selectNodeContents(node); return [...r.getClientRects()].filter(x => x.width).length; };
+      const buttons = [...el.querySelectorAll("button")];
+      return {
+        border: parseFloat(style.borderTopWidth), shadow: style.boxShadow, bg: style.backgroundColor,
+        lines: buttons.map(lines), heights: buttons.map(b => b.getBoundingClientRect().height),
+        left: el.getBoundingClientRect().left, triggerLeft: document.querySelector("[data-gallery-filter-toggle]")!.getBoundingClientRect().left,
+        zIndex: style.zIndex,
+      };
+    });
+    expect(info.border).toBeGreaterThanOrEqual(1);
+    expect(info.shadow).not.toBe("none");
+    expect(info.bg).not.toMatch(/rgba\(.*, 0\)$/);
+    expect(info.lines).toEqual([1, 1, 1, 1]);
+    expect(new Set(info.heights).size).toBe(1);
+    expect(Math.abs(info.left - info.triggerLeft)).toBeLessThanOrEqual(8);
+    const last = panel.getByRole("button").last();
+    await last.scrollIntoViewIfNeeded();
+    const box = (await last.boundingBox())!;
+    const menu = (await page.locator(".menu-toggle").boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    expect(box.x + box.width <= menu.x || box.x >= menu.x + menu.width || box.y >= menu.y + menu.height).toBe(true);
+    await page.keyboard.press("Tab");
+    await expect(panel).toBeVisible();
+  });
+}
+
+test("tapping a photo while the event panel is open only closes the panel", async ({ page }) => {
+  await open(page, 390);
+  await mobilePicker(page).click();
+  await expect(eventChoices(page)).toBeVisible();
+  const tile = page.locator(".gallery-tile:visible").first();
+  const box = (await tile.boundingBox())!;
+  const panelBox = (await eventChoices(page).boundingBox())!;
+  // Tap a photo area below the panel.
+  await page.mouse.click(box.x + box.width / 2, Math.max(panelBox.y + panelBox.height + 40, box.y + box.height / 2));
+  await expect(eventChoices(page)).toBeHidden();
+  await expect(page.locator("[data-viewer]")).not.toHaveAttribute("open", "");
+  await tile.click();
+  await expect(page.locator("[data-viewer]")).toHaveAttribute("open", "");
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+  test("the event panel has no transition", async ({ page }) => {
+    await open(page, 390);
+    await mobilePicker(page).click();
+    expect(await eventChoices(page).evaluate((el) => Math.max(...getComputedStyle(el).transitionDuration.split(",").map(parseFloat)))).toBeLessThan(0.001);
+  });
+});
+
 test("gallery shares the newsletter phone masthead and keeps compact-looking filters tappable", async ({ page }) => {
   await open(page, 390);
   await page.evaluate(() => document.fonts.ready);
