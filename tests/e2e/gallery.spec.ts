@@ -816,7 +816,7 @@ test("a held touch swipe reveals the incoming photo before the index changes", a
   await send("touchStart", right);
   await send("touchMove", right - 150);
   await expect.poll(() => exposure("[data-peek-next]")).toBeGreaterThan(100);
-  await expect(viewer.locator("[data-peek-next] img")).toHaveAttribute("src", /thanks-wardrobe-720/);
+  await expect(viewer.locator("[data-peek-next] img")).toHaveAttribute("src", /thanks-wardrobe-400/);
   await expect(count).toHaveText("1 of 13");
   expect(await viewer.locator("[data-close]").boundingBox()).toEqual(close);
   // The threshold is half the photo: carry the held drag past it before releasing.
@@ -829,7 +829,7 @@ test("a held touch swipe reveals the incoming photo before the index changes", a
   await send("touchStart", left);
   await send("touchMove", left + 150);
   await expect.poll(() => exposure("[data-peek-prev]")).toBeGreaterThan(100);
-  await expect(viewer.locator("[data-peek-prev] img")).toHaveAttribute("src", /grotto-group-960/);
+  await expect(viewer.locator("[data-peek-prev] img")).toHaveAttribute("src", /grotto-group-480/);
   await expect(count).toHaveText("2 of 13");
   await send("touchMove", Math.round(stage.x + stage.width * .8));
   await send("touchEnd");
@@ -1125,4 +1125,118 @@ test("a pinch started mid-swipe keeps its zoom after the interrupted drag would 
   expect(result.transform).not.toBe("none");
   expect(result.zoomOutDisabled).toBe(false);
   await expect(page.locator("[data-viewer-count]")).toHaveText("1 of 13");
+});
+
+const heldResponse = () => {
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => { release = resolve; });
+  return { wait, release };
+};
+
+test("a decoded thumbnail is visible before the selected full photo, with no resize or neighbour full-size requests", async ({ page }) => {
+  const full = heldResponse();
+  await page.route("**/events/thanks-joy-letters-720.webp", async (route) => { await full.wait; await route.continue(); });
+  const photoRequests: string[] = [];
+  page.on("request", (req) => { if (req.resourceType() === "image") photoRequests.push(req.url()); });
+  await open(page, 412);
+  const tile = page.locator('a[data-full$="thanks-joy-letters-720.webp"]');
+  await tile.scrollIntoViewIfNeeded();
+  const thumb = tile.locator("img");
+  await expect(thumb).toHaveAttribute("src", /thanks-joy-letters-400/);
+  await thumb.evaluate((img: HTMLImageElement) => img.decode());
+  await tile.click();
+  const viewer = page.getByRole("dialog");
+  const image = viewer.locator("[data-viewer-image]");
+  await expect(image).toHaveAttribute("src", /thanks-joy-letters-400/);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(image).toBeVisible();
+  const rect = await image.boundingBox();
+  const controls = await viewer.locator("[data-next]").boundingBox();
+  expect(photoRequests.filter((url) => /\/(?:thanks-wardrobe-720|grotto-santa-960)\.webp$/.test(url))).toEqual([]);
+  expect(photoRequests.some((url) => url.endsWith("quiz-night-hall-400.webp"))).toBe(false);
+  full.release();
+  await expect(image).toHaveAttribute("src", /thanks-joy-letters-720/);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  expect(await image.boundingBox()).toEqual(rect);
+  expect(await viewer.locator("[data-next]").boundingBox()).toEqual(controls);
+});
+
+test("rapid navigation and reopen keep the selected image when other full photos finish or fail", async ({ page }) => {
+  const initial = heldResponse();
+  const next = heldResponse();
+  await page.route("**/events/grotto-group-960.webp", async (route) => { await initial.wait; await route.continue().catch(() => {}); });
+  await page.route("**/events/thanks-wardrobe-720.webp", async (route) => { await next.wait; await route.abort().catch(() => {}); });
+  await page.route("**/events/thanks-joy-letters-720.webp", (route) => route.abort());
+  await open(page, 412);
+  const tiles = page.locator(".gallery-tile");
+  await tiles.first().locator("img").evaluate((img: HTMLImageElement) => img.decode());
+  await tiles.first().click();
+  const viewer = page.getByRole("dialog");
+  const image = viewer.locator("[data-viewer-image]");
+  await expect(image).toHaveAttribute("src", /grotto-group-480/);
+  await page.keyboard.press("ArrowRight");
+  await expect(image).toHaveAttribute("src", /thanks-wardrobe-400/);
+  await page.keyboard.press("ArrowLeft");
+  await expect(image).toHaveAttribute("src", /grotto-group-480/);
+  await page.keyboard.press("Escape");
+  await expect(tiles.first()).toBeFocused();
+  const reopen = tiles.nth(2);
+  await reopen.scrollIntoViewIfNeeded();
+  await expect(reopen.locator("img")).toHaveAttribute("src", /thanks-joy-letters-400/);
+  await reopen.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+  const failed = page.waitForEvent("requestfailed", (req) => req.url().endsWith("thanks-joy-letters-720.webp"));
+  await reopen.click();
+  await failed;
+  initial.release();
+  next.release();
+  await expect(image).toHaveAttribute("src", /thanks-joy-letters-400/);
+  await expect(image).toBeVisible();
+  await expect(viewer.locator("[data-viewer-status]")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(reopen).toBeFocused();
+});
+
+test("a failed thumbnail and full photo present a recoverable status, not a broken image", async ({ page }) => {
+  await page.route("**/events/grotto-group-*.webp", (route) => route.abort());
+  await open(page, 412);
+  await page.locator(".gallery-tile").first().click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer.getByRole("status")).toHaveText("Photo unavailable.");
+  await expect(viewer.locator("[data-viewer-image]")).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.locator("[data-viewer-image]")).toHaveAttribute("src", /thanks-wardrobe-720/);
+  await expect(viewer.getByRole("status")).toBeHidden();
+});
+
+test("an immediate swipe toward an uncached photo never slides into an empty stage", async ({ page }) => {
+  const delayedThumb = heldResponse();
+  const delayedFull = heldResponse();
+  await page.route("**/events/thanks-wardrobe-400.webp", async (route) => { await delayedThumb.wait; await route.continue(); });
+  await page.route("**/events/thanks-wardrobe-720.webp", async (route) => { await delayedFull.wait; await route.continue(); });
+  await open(page, 412);
+  const first = page.locator(".gallery-tile").first();
+  await first.locator("img").evaluate((img: HTMLImageElement) => img.decode());
+  await first.click();
+  const viewer = page.getByRole("dialog");
+  const image = viewer.locator("[data-viewer-image]");
+  await expect(image).toBeVisible();
+  const stage = (await viewer.locator("[data-stage]").boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  const y = Math.round(stage.y + stage.height / 2);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: stage.x + stage.width - 8, y }] });
+  await touch.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: stage.x + 8, y }] });
+  const held = (await image.boundingBox())!;
+  expect(held.x + held.width - stage.x).toBeGreaterThan(stage.width / 2);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("1 of 13");
+  await expect(image).toBeVisible();
+  delayedThumb.release();
+  await expect(viewer.locator("[data-viewer-count]")).toHaveText("2 of 13");
+  await expect(image).toHaveAttribute("src", /thanks-wardrobe-400/);
+  await expect(image).toBeVisible();
+  const thumbBox = await image.boundingBox();
+  delayedFull.release();
+  await expect(image).toHaveAttribute("src", /thanks-wardrobe-720/);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  expect(await image.boundingBox()).toEqual(thumbBox);
 });
