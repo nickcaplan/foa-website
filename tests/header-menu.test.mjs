@@ -2,18 +2,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
-import ts from "typescript";
-
-const source = await readFile(new URL("../src/components/Header.astro", import.meta.url), "utf8");
-const script = ts.transpileModule(source.match(/<script>([\s\S]*?)<\/script>/)[1], {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-}).outputText;
+const source = await readFile(new URL("../src/lib/mobile-drawer-fit.js", import.meta.url), "utf8");
+const script = source.replace(/^export function setupDrawer/m, "function setupDrawer");
 
 function harness() {
   const frames = [];
   const classes = new Set();
   const focus = [];
-  const windowListeners = new Map();
+  let dismiss;
   const menu = {
     hidden: true,
     inert: true,
@@ -24,10 +20,11 @@ function harness() {
     getBoundingClientRect() { return { width: 300, height: 500 }; },
     setAttribute() {},
     addEventListener() {},
+    querySelector: (selector) => selector === "[data-menu-close]" ? closeButton : null,
   };
   const openButton = { setAttribute() {}, addEventListener() {}, focus: () => focus.push("open") };
   const closeButton = {
-    addEventListener() {},
+    addEventListener(type, handler) { if (type === "click") dismiss = handler; },
     getBoundingClientRect() {
       assert.equal(menu.hidden, false);
       assert.equal(menu.inert, false);
@@ -36,31 +33,25 @@ function harness() {
     },
     focus: () => focus.push("close"),
   };
-  const window = {
-    addEventListener(type, listener) { windowListeners.set(type, listener); },
-  };
   const document = {
-    querySelector: (selector) => ({
-      "[data-mobile-menu]": menu,
-      "[data-menu-toggle]": openButton,
-      "[data-menu-close]": closeButton,
-    })[selector] ?? null,
+    fonts: { ready: Promise.resolve() },
     body: { classList: { toggle() {} } },
     addEventListener() {},
   };
   const context = vm.createContext({
     document,
-    window,
+    menu,
+    openButton,
+    ResizeObserver: class { observe() {} },
     requestAnimationFrame: (callback) => frames.push(callback),
     getComputedStyle: () => ({ visibility: classes.has("is-open") ? "visible" : "hidden" }),
   });
-  vm.runInContext(script, context);
+  const openMenu = vm.runInContext(`${script}\nsetupDrawer(menu, openButton)`, context);
   return {
     menu,
     focus,
     frames,
-    setMenu: (open) => vm.runInContext(`setMenu(${open})`, context),
-    dispatchWindow: (type) => windowListeners.get(type)?.(),
+    setMenu: (open) => open ? openMenu() : dismiss(),
   };
 }
 

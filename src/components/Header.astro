@@ -47,10 +47,11 @@ const isCurrent = (href: string) =>
 <button class="menu-toggle menu-toggle--floating" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
 </button>
+<p class="mobile-menu-load-status" role="status" data-menu-status></p>
 {import.meta.env.DEV && <div class="home-preview-tools"><DevMobilePreview mobile /></div>}
 
 <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true" data-mobile-menu inert hidden>
-  <div class="mobile-menu-panel">
+  <div class="mobile-menu-panel" data-drawer-panel>
     <div class="mobile-menu-head">
       <a class="mobile-menu-home" href={withBase("/")} aria-label="The Friends of Ashley home">
         <img class:list={["mobile-menu-logo", "reveal-on-load", { "brand-logo--festive": logo !== "/brand/foa-logo-ivory.svg", "brand-logo--fireworks": logo.includes("fireworks") }]} src={withBase(logo)} alt="" width="104" height="104" loading="lazy" decoding="async">
@@ -63,73 +64,42 @@ const isCurrent = (href: string) =>
     </div>
     <nav aria-label="Mobile navigation">
       {mobile.map((item) => <>
-        <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}><span class="cta-label"><span>{item.label.slice(0,-1)}<span class="cta-tail">{item.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>
+        <a data-drawer-row href={withBase(item.href)} aria-current={isCurrent(item.href) ? "page" : undefined}><span class="cta-label"><span>{item.label.slice(0,-1)}<span class="cta-tail">{item.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>
         {menuSubEvents.length > 0 && item.href === menuEvents[0]?.href && <div class="mobile-menu-events" role="group" aria-label="Christmas Fayre pages">
-          {menuSubEvents.map((event) => <a href={withBase(event.href)} aria-current={isCurrent(event.href) ? "page" : undefined}><span class="cta-label"><span>{event.label.slice(0,-1)}<span class="cta-tail">{event.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>)}
+          {menuSubEvents.map((event) => <a data-drawer-row href={withBase(event.href)} aria-current={isCurrent(event.href) ? "page" : undefined}><span class="cta-label"><span>{event.label.slice(0,-1)}<span class="cta-tail">{event.label.slice(-1)}<span class="mobile-menu-arrow cta-icon" aria-hidden="true"><svg data-cta-arrow="forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span></span></span></span></a>)}
         </div>}
       </>)}
     </nav>
     {/* 11 Dec 2026 (Nick): Instagram and Donate are the drawer's only actions;
         Contact Us and Facebook leave the menu. The pills share one fixed
         right-hand icon lane with the nav arrows. */}
-    <a class="mobile-menu-action mobile-menu-instagram" href="https://www.instagram.com/thefriendsofashley/" target="_blank" rel="noopener noreferrer" aria-label="Follow The FOA on Instagram (opens in a new tab)"><span>Instagram</span><span class="external-link-icon mobile-menu-action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.1" cy="6.9" r="1" fill="currentColor" stroke="none"></circle></svg></span></a>
-    <a class="mobile-menu-action" href="https://www.justgiving.com/charity/Friends-of-Ashley" target="_blank" rel="noopener noreferrer" aria-label="Donate via JustGiving (opens in a new tab)"><span>Donate<span class="mobile-menu-action__full">&nbsp;via JustGiving</span></span><span class="external-link-icon mobile-menu-action__icon" aria-hidden="true"><svg data-cta-arrow="external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></a>
+    <a class="mobile-menu-action mobile-menu-instagram" data-drawer-row href="https://www.instagram.com/thefriendsofashley/" target="_blank" rel="noopener noreferrer" aria-label="Follow The FOA on Instagram (opens in a new tab)"><span>Instagram</span><span class="external-link-icon mobile-menu-action__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.1" cy="6.9" r="1" fill="currentColor" stroke="none"></circle></svg></span></a>
+    <a class="mobile-menu-action" data-drawer-row href="https://www.justgiving.com/charity/Friends-of-Ashley" target="_blank" rel="noopener noreferrer" aria-label="Donate via JustGiving (opens in a new tab)"><span>Donate<span class="mobile-menu-action__full">&nbsp;via JustGiving</span></span><span class="external-link-icon mobile-menu-action__icon" aria-hidden="true"><svg data-cta-arrow="external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></span></a>
+    <div class="mobile-menu-pager" data-drawer-pager hidden>
+      <button type="button" data-drawer-previous>Previous</button>
+      <span data-drawer-page aria-live="polite" aria-atomic="true"></span>
+      <button type="button" data-drawer-next>Next</button>
+    </div>
+    <span class="mobile-menu-resize-probe" data-drawer-resize-probe aria-hidden="true"></span>
   </div>
 </div>
 
 <script>
+  import fitURL from "../lib/mobile-drawer-fit.js?url&no-inline";
   const menu = document.querySelector<HTMLElement>("[data-mobile-menu]");
   const openButton = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-  const closeButton = document.querySelector<HTMLButtonElement>("[data-menu-close]");
+  const menuStatus = document.querySelector<HTMLElement>("[data-menu-status]");
+  const prepareDrawer = () => import(/* @vite-ignore */ fitURL);
 
-  const setMenu = (open: boolean) => {
-    if (!menu || !openButton) return;
-    menu.hidden = !open;
-    menu.classList.toggle("is-open", open);
-    menu.setAttribute("aria-hidden", String(!open));
-    menu.inert = !open;
-    openButton.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("menu-open", open);
-    if (open) {
-      // Flush the close button's rendered state after removing hidden and inert.
-      // Focus must not depend on an animation frame or a visibility transition.
-      closeButton?.getBoundingClientRect();
-      closeButton?.focus({ preventScroll: true });
-    } else openButton.focus({ preventScroll: true });
-  };
-
-  openButton?.addEventListener("click", () => setMenu(true));
-  closeButton?.addEventListener("click", () => setMenu(false));
-  menu?.addEventListener("click", (event) => {
-    const target = event.target as HTMLElement;
-    if (target === menu || target.closest("a")) setMenu(false);
-  });
-  document.addEventListener("keydown", (event) => {
-    if (!menu?.classList.contains("is-open")) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setMenu(false);
-      return;
-    }
-    if (event.key !== "Tab") return;
-
-    const focusable = [...menu.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    )].filter((element) => !element.hasAttribute("hidden") && element.getClientRects().length > 0);
-    if (focusable.length === 0) {
-      event.preventDefault();
-      closeButton?.focus();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || !menu.contains(active))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (active === last || !menu.contains(active))) {
-      event.preventDefault();
-      first.focus();
+  let openDrawer: (() => void) | undefined;
+  openButton?.addEventListener("click", async () => {
+    if (!menu) return;
+    try {
+      openDrawer ??= (await prepareDrawer()).setupDrawer(menu, openButton, menuStatus);
+      if (menuStatus) menuStatus.textContent = "";
+      openDrawer?.();
+    } catch {
+      if (menuStatus) menuStatus.textContent = "The menu couldn't load. Reload this page to try again.";
     }
   });
 
