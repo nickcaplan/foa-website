@@ -34,10 +34,9 @@ for (const width of [320, 390, 768, 1023]) {
         expect(logoBox.x + logoBox.width, route).toBeLessThan(before!.x);
         await expect(logo.locator("p, strong, span")).toHaveCount(0);
         const heading = (await page.locator(".mobile-page-heading-copy:visible").boundingBox())!;
-        // 12 Dec 2026: the newsletter hub hero is the shared compact variant,
-        // with a deliberate 4rem crest and 16px panel padding; every other
-        // page keeps the approved 128px crest and 40px top anchor.
-        const compactHero = route === "/newsletter/";
+        // The gallery now shares the approved newsletter compact hero rather
+        // than an independent 36px utility bar. Standard pages keep 128px.
+        const compactHero = route === "/newsletter/" || route === "/gallery/";
         expect(logoBox.width, `${route}: approved ${compactHero ? 64 : 128}px logo size`).toBe(compactHero ? 64 : 128);
         expect(logoBox.x, `${route}: consistent left anchor`).toBe(32);
         expect(logoBox.y, `${route}: consistent top anchor`).toBe(compactHero ? 32 : 40);
@@ -50,8 +49,12 @@ for (const width of [320, 390, 768, 1023]) {
         // Identity-bar routes open with the bar flush to the top, so the hero panel starts below it instead of at the usual 16px.
         const identityBarRoute = route === "/";
         expect((await panel.boundingBox())!.y, route).toBe(identityBarRoute ? logoBottom : 16);
-        const eyebrow = await panel.locator(".eyebrow").boundingBox();
-        expect(eyebrow!.y, `${route}: eyebrow should clear the floating controls`).toBeGreaterThanOrEqual(before!.y + before!.height);
+        // Where an eyebrow exists it must clear the floating controls. The
+        // gallery uses the normal site eyebrow, not a preview label.
+        if (await panel.locator(".eyebrow").count()) {
+          const eyebrow = await panel.locator(".eyebrow").boundingBox();
+          expect(eyebrow!.y, `${route}: eyebrow should clear the floating controls`).toBeGreaterThanOrEqual(before!.y + before!.height);
+        }
         const introElement = panel.locator(".view-hero-copy > p");
         // Committee's mobile hero ends with the vacancy group, not a repeated intro.
         const compactCommittee = route === "/committee/" && width < 768;
@@ -59,7 +62,8 @@ for (const width of [320, 390, 768, 1023]) {
         // intro; the hub and latest issue have no return link. Panel checks still run.
         const newsletterIssueRoute = route.startsWith("/newsletter/") && route !== "/newsletter/";
         const newsletterRoute = route.startsWith("/newsletter/");
-        const noIntro = compactCommittee || newsletterRoute;
+        // The gallery hero is the shared compact variant without an intro line.
+        const noIntro = compactCommittee || newsletterRoute || route === "/gallery/";
         if (newsletterIssueRoute && route !== "/newsletter/christmas-round-up-2026/") {
           const wayfinding = panel.getByRole("link", { name: "All Newsletters", exact: true });
           await expect(wayfinding, route).toBeVisible();

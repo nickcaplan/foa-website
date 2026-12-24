@@ -121,7 +121,8 @@ test("the sitemap lists every public route once, and nothing else", async () => 
 
   const sitemap = await read(path.join(dist, "sitemap-0.xml"));
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]).sort();
-  const expected = publicRoutes.map((route) => `${siteUrl}${basePath}${route}`).sort();
+  // The draft gallery is noindex and deliberately left out of the sitemap (checked in gallery-sitemap.test.mjs).
+  const expected = publicRoutes.filter((route) => route !== "/gallery/").map((route) => `${siteUrl}${basePath}${route}`).sort();
 
   assert.deepEqual(locations, expected);
 });

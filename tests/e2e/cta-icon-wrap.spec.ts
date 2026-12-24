@@ -170,8 +170,8 @@ for (const width of [390,1440]) test(`paired CTA consistency and short labels at
 
 for (const width of [320,390]) test(`open menu shares arrow geometry at ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});await page.goto('/');await page.getByRole('button',{name:'Open menu'}).click();
- // Eight arrows: eight flat menu items since the 10 Dec 2026 menu update.
- await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(8);
+ // Gallery is the ninth top-level mobile menu item; each link keeps its arrow.
+ await expect(page.locator('.mobile-menu-arrow svg[data-cta-arrow="forward"]')).toHaveCount(9);
  expect(await strandedIcons(page)).toEqual([]);
 });
 
