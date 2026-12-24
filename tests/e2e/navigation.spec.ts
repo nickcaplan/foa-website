@@ -165,7 +165,7 @@ test.describe("mobile navigation", () => {
       expect(donate!.y + donate!.height).toBeLessThanOrEqual(667 - 16);
       const layout = await panel.evaluate((element) => ({
         overflow: element.scrollWidth - element.clientWidth,
-        targets: [...element.querySelectorAll("nav a, button")].map((target) => target.getBoundingClientRect().height),
+        targets: [...element.querySelectorAll("nav a, button")].filter(target => target.getClientRects().length).map((target) => target.getBoundingClientRect().height),
       }));
       expect(layout.overflow).toBeLessThanOrEqual(0);
       for (const height of layout.targets) expect(height).toBeGreaterThanOrEqual(44);
@@ -176,26 +176,102 @@ test.describe("mobile navigation", () => {
     });
   }
 
-  test("Instagram and Donate remain reachable on short screens with enlarged text", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 480 });
+  for (const [width, height] of [[390, 844], [320, 568], [320, 480]] as const) {
+    for (const scale of [100, 200]) {
+      for (const colorScheme of ["light", "dark"] as const) {
+        test(`no-scroll drawer at ${width}×${height}, ${scale}% text, ${colorScheme}`, async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await page.emulateMedia({ colorScheme });
+          await page.goto("/");
+          await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
+          const opener = page.getByRole("button", { name: "Open menu" });
+          const panel = page.locator("[data-drawer-panel]");
+          const closer = panel.getByRole("button", { name: "Close menu" });
+          const pager = panel.locator("[data-drawer-pager]");
+          const previous = pager.getByRole("button", { name: "Previous" });
+          const next = pager.getByRole("button", { name: "Next" });
+          const rows = panel.locator("[data-drawer-row]:visible");
+          const expected = ["/", "/newsletter/", "/whats-on/", "/gallery/", "/fundraising/", "/get-involved/", "/uniform/", "/committee/", "/about/", "https://www.instagram.com/thefriendsofashley/", "https://www.justgiving.com/charity/Friends-of-Ashley"];
+          const seen: string[] = [];
+          await page.evaluate(() => window.scrollTo(0, 120));
+          const originalScroll = await page.evaluate(() => window.scrollY);
+          await opener.click();
+          await expect(closer).toBeFocused();
+          await expect(panel.getByRole("button", { name: "Night mode" })).toBeInViewport({ ratio: 1 });
+          await panel.evaluate(async (element) => {
+            await document.fonts.ready;
+            await Promise.all(element.getAnimations().map(animation => animation.finished));
+          });
+          await page.mouse.move(width - 16, Math.floor(height / 2));
+          await page.mouse.wheel(0, 500);
+          const paginated = await pager.isVisible();
+          if (width === 390) expect(paginated).toBe(false);
+          for (let step = 1; step <= expected.length; step++) {
+            const layout = await panel.evaluate(element => {
+              const frame = element.getBoundingClientRect();
+              const targets = [...element.querySelectorAll("a,button")].filter(node => node.getClientRects().length);
+              return {
+                spill: targets.filter(node => {
+                  const rect = node.getBoundingClientRect();
+                  return rect.width < 43.95 || rect.height < 43.95 || rect.left < frame.left - .05 || rect.right > frame.right + .05 || rect.top < frame.top - .05 || rect.bottom > frame.bottom + .05 || node.scrollWidth > node.clientWidth + 1;
+                }).map(node => node.getAttribute("aria-label") || node.textContent),
+                dx: element.scrollWidth - element.clientWidth,
+                dy: element.scrollHeight - element.clientHeight,
+                scroll: window.scrollY,
+              };
+            });
+            expect(layout).toEqual({ spill: [], dx: 0, dy: 0, scroll: originalScroll });
+            seen.push(...await rows.evaluateAll(links => links.map(link => link.getAttribute("href")!)));
+            if (paginated) await expect(pager.getByText(new RegExp(`^${step} of `))).toBeVisible();
+            if (!paginated || await next.isDisabled()) break;
+            await next.focus();
+            await next.press("Enter");
+            await expect(rows.first()).toBeFocused();
+          }
+          expect(seen).toEqual(expected);
+          const donate = panel.getByRole("link", { name: /Donate via JustGiving/ });
+          await expect(donate).toBeInViewport({ ratio: 1 });
+          if (scale === 200) await expect(donate.locator(".mobile-menu-action__full")).toBeHidden();
+          if (paginated) {
+            await previous.focus();
+            await previous.press("Enter");
+            await expect(rows.first()).toBeFocused();
+            await page.setViewportSize({ width: 390, height: 844 });
+            await expect(pager).toBeHidden();
+            await expect(rows).toHaveCount(expected.length);
+          }
+          await page.keyboard.press("Escape");
+          await expect(opener).toBeFocused();
+          await opener.click();
+          await panel.getByRole("link", { name: "What's On", exact: true }).click();
+          await expect(page).toHaveURL(/\/whats-on\/$/);
+          await page.goBack();
+          await expect(closer).toBeHidden();
+        });
+      }
+    }
+  }
+
+  test("extremely short windows show a readable notice and recover when made taller", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 220 });
     await page.goto("/");
-    await page.addStyleTag({ content: "html { font-size: 200%; }" });
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const panel = page.locator(".mobile-menu-panel");
-    const instagram = panel.getByRole("link", { name: /Instagram/ });
-    await instagram.scrollIntoViewIfNeeded();
-    await expect(instagram).toBeInViewport({ ratio: 1 });
-    // 11 Dec 2026 approved mock: at 200% text the visible label shortens to
-    // "Donate"; the accessible name keeps the full destination.
-    const donate = panel.getByRole("link", { name: /Donate via JustGiving/ });
-    await donate.scrollIntoViewIfNeeded();
-    await expect(donate).toBeInViewport({ ratio: 1 });
-    await expect(donate.locator(".mobile-menu-action__full")).toBeHidden();
-    await expect(donate).toHaveAttribute("href", "https://www.justgiving.com/charity/Friends-of-Ashley");
-    expect(await panel.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    const opener = page.getByRole("button", { name: "Open menu" });
+    const menu = page.locator("[data-mobile-menu]");
+    const notice = page.locator("[data-menu-status]");
+    await opener.click();
+    await expect(notice).toHaveText("Try a taller window.");
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    await expect(menu).toBeHidden();
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
+    await expect(opener).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 480 });
+    await opener.click();
+    await expect(notice).toBeHidden();
+    await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
   });
 
-  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 30], [390, 844, 100, 84, 30], [375, 667, 140, 84, null], [320, 568, 200, 112, 104]] as const) {
+  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 30], [390, 844, 100, 84, 30], [375, 667, 140, 84, null], [320, 568, 200, 112, 60]] as const) {
     test(`drawer badge stays centred and clear of controls at ${width}px / ${scale}%`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/newsletter/");

@@ -64,6 +64,12 @@ for (const width of [320, 375, 390, 768, 1024]) {
         if (scale !== 100) await page.addStyleTag({ content: `html { font-size: ${scale}% !important; }` });
         await page.getByRole("button", { name: "Open menu" }).click();
         const menu = page.getByRole("dialog", { name: "Site menu" });
+        await expect(menu).toBeVisible();
+        const next = menu.getByRole("button", { name: "Next", exact: true });
+        for (let pageIndex = 0; await next.isVisible() && await next.isEnabled() && pageIndex < 10; pageIndex++) {
+          await next.click();
+        }
+        const previous = menu.getByRole("button", { name: "Previous", exact: true });
         const navigation = menu.getByRole("navigation", { name: "Mobile navigation" });
         const about = navigation.getByRole("link", { name: "About the FOA" });
         const instagram = menu.getByRole("link", { name: /Instagram/ });
@@ -78,7 +84,6 @@ for (const width of [320, 375, 390, 768, 1024]) {
           await expect(link).toHaveAttribute("href", href);
           await expect(link).toHaveAttribute("target", "_blank");
           await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-          await link.scrollIntoViewIfNeeded();
           await expect(link).toBeInViewport({ ratio: 0.99 }); // Fractional pixels round at the clip edge.
         }
         const layout = await menu.evaluate((root) => {
@@ -117,7 +122,15 @@ for (const width of [320, 375, 390, 768, 1024]) {
         await page.keyboard.press("Tab");
         await expect(donate).toBeFocused();
         await page.keyboard.press("Tab");
-        await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
+        if (await previous.isVisible()) {
+          await expect(previous).toBeFocused();
+          await page.keyboard.press("Tab");
+          await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
+          await page.keyboard.press("Shift+Tab");
+          await expect(previous).toBeFocused();
+        } else {
+          await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
+        }
         await page.keyboard.press("Shift+Tab");
         await expect(donate).toBeFocused();
         await page.keyboard.press("Shift+Tab");
