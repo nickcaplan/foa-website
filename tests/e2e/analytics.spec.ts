@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const storageKey = "foa-cookie-preferences";
 const measurementId = "G-V2X8ZMQ5XZ";
@@ -190,3 +190,56 @@ test.describe("Analytics consent", () => {
     expect(requests).toEqual([]);
   });
 });
+
+for (const [width, scale, theme] of [[320, 200, 'day'], [320, 200, 'night'], [390, 100, 'night'], [460, 100, 'day'], [480, 100, 'day'], [480, 100, 'night'], [480, 200, 'day'], [480, 200, 'night'], [1000, 200, 'day'], [1000, 200, 'night'], [1280, 100, 'night'], [1440, 100, 'day']] as const) {
+  test(`analytics choice icons stay contained and equal at ${width}px/${scale}% in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : width < 640 ? 844 : 900 });
+    await page.addInitScript((value) => localStorage.setItem('foa-theme', value), theme);
+    await page.goto('/');
+    await page.evaluate(async (size) => {
+      document.documentElement.style.fontSize = `${size}%`;
+      await document.fonts.ready;
+    }, scale);
+    const allow = page.getByRole('button', { name: 'Allow analytics cookies', exact: true });
+    const reject = page.getByRole('button', { name: 'Reject analytics cookies', exact: true });
+    await expect(allow).toBeVisible();
+    await expect(reject).toBeVisible();
+    const styles = async (button: Locator) => {
+      await expect(button.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+      return button.evaluate((element) => {
+        const b = element.getBoundingClientRect();
+        const svg = element.querySelector('svg')!.getBoundingClientRect();
+        const tail = element.querySelector('.consent-cta-tail')!.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const words = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const lines = new Set<number>();
+        for (let node = words.nextNode(); node; node = words.nextNode()) {
+          if (!node.textContent?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const rect of range.getClientRects()) if (rect.width) lines.add(Math.round(rect.top));
+        }
+        return {
+          lines: lines.size,
+          contained: svg.left >= tail.left && tail.left >= b.left && svg.right <= b.right && svg.top >= b.top && svg.bottom <= b.bottom,
+          onScreen: b.left >= 0 && b.right <= innerWidth,
+          size: [b.width, b.height],
+          palette: [style.backgroundColor, style.color, style.borderColor, style.fontWeight],
+        };
+      });
+    };
+    const first = await styles(allow);
+    const second = await styles(reject);
+    expect(first.contained && second.contained && first.onScreen && second.onScreen).toBe(true);
+    expect(first.size).toEqual(second.size);
+    expect(first.palette).toEqual(second.palette);
+    if (width === 480 && scale === 200) {
+      expect([first.lines, second.lines]).toEqual([1, 2]);
+    }
+    if (width === 460 || (width === 480 && scale === 100) || width === 1000) {
+      expect([first.lines, second.lines]).toEqual([1, 1]);
+      // Preserve the target height of the one-line pair at the same text size.
+      expect(first.size[1]).toBeCloseTo(2.65 * 16 * (scale / 100), 0);
+    }
+  });
+}

@@ -8,10 +8,15 @@ import { withBase } from "../lib/urls";
     <p>We would like to use Google Analytics cookies to understand how visitors use this site and improve it. They are off unless you allow them. <a href={withBase("/privacy/")}>Privacy notice</a></p>
   </div>
   <div class="cookie-banner-actions">
-    <button class="button button--primary" type="button" data-cookie-choice="analytics">Allow analytics cookies</button>
-    <button class="button button--secondary" type="button" data-cookie-choice="essential">Reject analytics cookies</button>
+    <button class="button button--secondary" type="button" data-cookie-choice="analytics"><span>Allow analytics <span class="consent-cta-tail">cookies<svg aria-hidden="true" class="consent-cta-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg></span></span></button>
+    <button class="button button--secondary" type="button" data-cookie-choice="essential"><span>Reject analytics <span class="consent-cta-tail">cookies<svg aria-hidden="true" class="consent-cta-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span></span></button>
   </div>
 </aside>
+
+<style>
+  .consent-cta-tail { white-space: nowrap; }
+  .consent-cta-icon { width: 1em; height: 1em; margin-inline-start: .22em; vertical-align: -.12em; }
+</style>
 
 <script>
   const storageKey = "foa-cookie-preferences";
