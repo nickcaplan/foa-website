@@ -25,21 +25,31 @@ for (const route of routes) {
   });
 }
 
-test("the skip link moves focus to the main landmark", async ({ page }) => {
-  // Chromium scrolls to a fragment target but only moves focus when the target
-  // is focusable, so main carries tabindex="-1"; without it focus stays on body.
-  await page.goto("/");
-  await page.keyboard.press("Tab");
-  await expect(page.locator(".skip-link"), "the skip link is the first stop").toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.locator("#main-content"), "activating the skip link focuses main").toBeFocused();
-  await page.keyboard.press("Tab");
-  const next = await page.evaluate(() => {
-    const el = document.activeElement;
-    return { insideMain: !!el?.closest("#main-content"), text: (el?.textContent ?? "").trim() };
+for (const [theme, outline] of [["day", "rgb(240, 169, 40)"], ["night", "rgb(255, 197, 113)"]] as const) {
+  test(`the skip link moves focus without outlining main in ${theme} mode`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("foa-theme", value), theme);
+    // The fragment target must stay focusable; otherwise focus can stay on body.
+    await page.goto("/");
+    if (theme === "night") await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+    else await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    const main = page.getByRole("main");
+    await page.keyboard.press("Tab");
+    await expect(skip, "the skip link is the first stop").toBeFocused();
+    await expect(skip).toBeInViewport();
+    await expect(skip).toHaveCSS("outline-width", "3px");
+    await expect(skip).toHaveCSS("outline-style", "solid");
+    await expect(skip).toHaveCSS("outline-color", outline);
+    await page.keyboard.press("Enter");
+    await expect(main, "activating the skip link focuses main").toBeFocused();
+    await expect(main).toHaveCSS("outline-style", "none");
+    await page.keyboard.press("Tab");
+    const next = main.locator(":focus-visible");
+    await expect(next, "the next Tab lands on a visible-focus control inside main").toBeFocused();
+    await expect(next).toHaveCSS("outline-width", "3px");
+    await expect(next).toHaveCSS("outline-style", "solid");
   });
-  expect(next.insideMain, `the next Tab stops inside main, got "${next.text}"`).toBe(true);
-});
+}
 
 test("full archived issues have no serious or critical accessibility violations", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
