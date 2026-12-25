@@ -4,11 +4,11 @@ import {routes} from './routes';
 // gutter (the Glitter Tree CTA used to out-widen every other CTA this
 // way). Routes come from the shared discovered list so new pages are
 // covered automatically; widths span the phone range and the 47.99rem
-// breakpoint edge.
+// breakpoint edge. The gallery's native phone filter shares the same gutter guard.
 for(const width of [320,375,390,768])for(const route of routes)test(`CTA widths ${width} ${route}`,async({page})=>{
   await page.setViewportSize({width,height:1000});
   await page.goto(route);
-  const boxes=await page.evaluate(()=>[...document.querySelectorAll('a.button, button.button')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const b=e.getBoundingClientRect();return {x:b.x,right:b.right,w:b.width,t:e.textContent!.trim().slice(0,30)}}));
+  const boxes=await page.evaluate(()=>[...document.querySelectorAll('a.button, button.button, .gallery-filter-toggle, .gallery-event-choices button')].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const b=e.getBoundingClientRect();return {x:b.x,right:b.right,w:b.width,t:e.textContent!.trim().slice(0,30)}}));
   expect(boxes.length,'page has buttons').toBeGreaterThan(0);
   for(const b of boxes){
     expect(b.x,`${route} "${b.t}" left edge inside gutter`).toBeGreaterThanOrEqual(15.5);
