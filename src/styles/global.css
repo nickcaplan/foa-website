@@ -126,6 +126,11 @@ a {
   outline-offset: 3px;
 }
 
+/* Keep the skip link's focus target, without outlining the whole page. */
+main#main-content[tabindex="-1"]:focus {
+  outline: none;
+}
+
 .skip-link {
   position: fixed;
   z-index: 100;
