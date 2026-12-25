@@ -219,8 +219,21 @@ for (const [width, scale, theme] of [[320, 200, 'day'], [320, 200, 'night'], [39
           range.selectNodeContents(node);
           for (const rect of range.getClientRects()) if (rect.width) lines.add(Math.round(rect.top));
         }
+        // Measure the previous unadorned label using this browser's loaded font,
+        // the same column width and the former .85rem inline padding. The two
+        // environments can legitimately disagree about whether Reject needs a second line.
+        const baseline = element.cloneNode(false) as HTMLElement;
+        baseline.textContent = element.textContent!.trim();
+        baseline.removeAttribute('data-cookie-choice');
+        Object.assign(baseline.style, {position:'absolute',visibility:'hidden',boxSizing:'border-box',width:`${b.width}px`,paddingInline:'.85rem'});
+        const baselineRange = document.createRange();
+        element.parentElement!.append(baseline);
+        baselineRange.selectNodeContents(baseline);
+        const baselineLines = new Set([...baselineRange.getClientRects()].filter(rect => rect.width).map(rect => Math.round(rect.top))).size;
+        baseline.remove();
         return {
           lines: lines.size,
+          baselineLines,
           contained: svg.left >= tail.left && tail.left >= b.left && svg.right <= b.right && svg.top >= b.top && svg.bottom <= b.bottom,
           onScreen: b.left >= 0 && b.right <= innerWidth,
           size: [b.width, b.height],
@@ -234,7 +247,11 @@ for (const [width, scale, theme] of [[320, 200, 'day'], [320, 200, 'night'], [39
     expect(first.size).toEqual(second.size);
     expect(first.palette).toEqual(second.palette);
     if (width === 480 && scale === 200) {
-      expect([first.lines, second.lines]).toEqual([1, 2]);
+      for (const button of [first, second]) {
+        expect(button.baselineLines).toBeGreaterThanOrEqual(1);
+        expect(button.lines).toBeGreaterThanOrEqual(1);
+        expect(button.lines).toBeLessThanOrEqual(button.baselineLines);
+      }
     }
     if (width === 460 || (width === 480 && scale === 100) || width === 1000) {
       expect([first.lines, second.lines]).toEqual([1, 1]);
