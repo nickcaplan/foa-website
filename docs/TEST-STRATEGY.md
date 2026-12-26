@@ -97,6 +97,8 @@ What's On contracts also check build-time `hidden` attributes and execute the ac
 
 Further browser scenarios now covered: clicking through from What's On opens the Fireworks page without a return breadcrumb; key event information stays reachable with JavaScript disabled (the footer is the mobile navigation fallback); and axe plus a no-horizontal-scroll check run at a 390px viewport, including the open mobile menu.
 
+The gallery viewer's focus regression also runs in WebKit: pointer opening and closing must move focus without painting a keyboard outline, while Tab, keyboard activation and Escape retain visible focus and return it to the opening tile.
+
 The Fireworks suite also runs in a focused `webkit-fireworks` project alongside Chromium. It checks static narrow/touch views (including direct landscape visits, orientation changes and wider touch screens), no initial canvas contexts or animation-frame requests, no new drawing work after scrolling or preference changes, and cancellation/buffer release when desktop switches into static mode. `tests/fireworks-motion.test.mjs` exercises the real initializer against a minimal browser harness to verify lazy canvas creation, cancellation and buffer release without launching a browser. The no-JavaScript page is static from its initial HTML. These are behavioural and compatibility checks, not physical-iPhone performance benchmarks; real-device follow-up is tracked in `ACTIONS.md`.
 
 Keep browser coverage concentrated on shared navigation and unique interactions. Static pages with no distinct behaviour should be covered by generated-site and accessibility checks rather than repetitive end-to-end tests.
