@@ -47,7 +47,7 @@ Independently verify the deployed revision and its behaviour on the intended sit
 ## The three kinds of run
 1. **Post-merge.** Runs when a repo's main branch gets a new commit. Nick lands squash commits, so confirm the merged change by comparing the tree of the landed commit with the tree of the last gated head, not the commit id. Wait for the deploy (it can lag about 10 minutes and can fail: check the deploy status first). Then run the repo's post-merge prompt against production and post the verdict on the merged PR.
 2. **Twice-daily.** At 08:00 and 18:00 London time, across FOA, Sam and Compass: break-the-site, enlarged text and phone, links and content, dependencies and security, page speed. WBN is covered after each WBN merge.
-3. **Pre-merge gate.** Follow the applicable repository gate before a merge decision.
+3. **Pre-merge gate.** Run this shared gate on every PR before it goes to Nick for a merge decision, in addition to the applicable repository gates.
    - Verdict is Happy only for the exact head commit verified from the PR ref on GitHub. If the head moves, the verdict no longer counts and the PR needs a new run.
    - CI must be green on that head. Happy is advice, never a merge.
    - Where there is no preview, build and serve the exact head locally and label that evidence local. Hold if the repo requires hosted evidence that is unavailable; do not create an unrequested preview.
