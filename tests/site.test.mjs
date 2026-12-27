@@ -518,3 +518,13 @@ test("new page sources explicitly select their social image", async()=>{
   const source=await readFile(file,'utf8');assert.match(source,/<BaseLayout[^>]*\simage=/,relative+' needs an explicit page-specific social image');
  }
 });
+
+test("llms.txt lists the public pages and nothing unlisted", async () => {
+  const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
+  assert.match(llms, /^# The Friends of Ashley\n\n> \S/);
+  assert.match(llms, /Registered charity 1024028/);
+  for (const route of ["", "about/", "whats-on/", "newsletter/", "fundraising/", "get-involved/", "uniform/", "committee/", "meeting-minutes/", "contact/", "privacy/", "reps/"]) {
+    assert.ok(llms.includes(`(https://www.thefriendsofashley.org/${route})`), route);
+  }
+  for (const excluded of ["/gallery/", "/preview/", "/404"]) assert.ok(!llms.includes(excluded), excluded);
+});
