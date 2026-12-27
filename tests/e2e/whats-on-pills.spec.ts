@@ -59,6 +59,6 @@ for(const width of [320,390,1440])test(`What's On pill labels centre with their 
   // arrow equals the pill's own left padding.
   expect(positions.overlap).toBeGreaterThanOrEqual(4);
   expect(positions.overlap).toBeLessThanOrEqual(12);
-  expect(Math.abs(positions.right-positions.padding)).toBeLessThanOrEqual(4);
+  expect(Math.abs(positions.left-positions.right)).toBeLessThanOrEqual(4);
  }
 });

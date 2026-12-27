@@ -51,22 +51,34 @@ for (const width of [320, 390, 430, 768, 1440]) {
         await document.fonts.ready;
       }, method);
       const labels = page.locator('.involved-vacancies .cta-label');
+      // Each label splits into leading words and a .cta-tail holding the final
+      // word plus its arrow, so walk every text node rather than the first.
       expect(await labels.evaluateAll(elements => elements.flatMap(el => {
-        const node = el.firstChild!;
-        // Check each hyphen-separated part too, so Co-Comms cannot evade
-        // the assertion just because it contains a permitted hyphen.
-        return [...(node.textContent ?? '').matchAll(/[^-]+/g)].filter(word => {
-          const range = document.createRange();
-          range.setStart(node, word.index!);
-          range.setEnd(node, word.index! + word[0].length);
-          return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1;
-        }).map(word => word[0]);
+        const found: string[] = [];
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let node = walker.nextNode();
+        while (node) {
+          // Check each hyphen-separated part too, so Co-Comms cannot evade
+          // the assertion just because it contains a permitted hyphen.
+          for (const word of (node.textContent ?? '').matchAll(/[^-]+/g)) {
+            const range = document.createRange();
+            range.setStart(node, word.index!);
+            range.setEnd(node, word.index! + word[0].length);
+            if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) found.push(word[0]);
+          }
+          node = walker.nextNode();
+        }
+        return found;
       }))).toEqual([]);
       // The jump nav is hidden at 48rem and up (Nick, 22 Nov 2026), so its
       // label geometry only applies when it is rendered.
       if (await labels.first().isVisible()) for (const label of await labels.all()) {
         const geometry = await label.evaluate(el => {
-          const range = document.createRange(); range.selectNode(el.firstChild!);
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          let lastText = walker.nextNode();
+          let next = lastText;
+          while ((next = walker.nextNode())) lastText = next;
+          const range = document.createRange(); range.selectNode(lastText!);
           const text = range.getBoundingClientRect();
           const icon = el.querySelector('svg')!.getBoundingClientRect();
           const pill = el.closest('a')!.getBoundingClientRect();
