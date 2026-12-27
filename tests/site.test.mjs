@@ -529,8 +529,11 @@ test("llms.txt lists exactly the pages in the sitemap, and nothing unlisted", as
     .filter((route) => !route.endsWith(".xml"))
     .sort();
   const sitemap = await readFile(path.join(dist, "sitemap-0.xml"), "utf8");
+  // The Pages project-path build puts the base path in the sitemap URLs; the
+  // file itself always carries the production URLs, so compare the paths.
+  const stripBase = (route) => (basePath && route.startsWith(`${basePath}/`) ? route.slice(basePath.length) : route);
   const inSitemap = [...sitemap.matchAll(new RegExp(`<loc>${origin}(/[^<]*)?</loc>`, "g"))]
-    .map((match) => match[1] || "/")
+    .map((match) => stripBase(match[1] || "/"))
     .sort();
   assert.deepEqual(listed, inSitemap);
   for (const route of ["/gallery/", "/preview/", "/404"]) assert.ok(!llms.includes(route), route);
