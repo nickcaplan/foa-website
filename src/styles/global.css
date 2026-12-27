@@ -4918,3 +4918,28 @@ main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--butto
   .mobile-menu-load-status { inset: auto 8px 8px; margin-inline: auto; }
 }
 .mobile-menu-load-status:empty { display: none; }
+
+/* Pill CTAs with a trailing icon: the icon sits in a fixed right-hand lane
+   with real space from the curved edge, and the label is centred between the
+   left edge and that lane, so the gap to the icon is never tighter than the
+   gap on the left (Nick, 27 Dec 2026). Plain text links, list rows that
+   anchor their arrow at the far edge, and the cookie banner keep their own
+   patterns. */
+main :is(a.button, button.button, .fayre-supporters__button, .event-list-cta--button):has(.cta-icon):not(#_) {
+  --cta-icon-edge: 1rem;
+  --cta-icon-inset: 0.75rem;
+  position: relative !important;
+  justify-content: center !important;
+  /* The label box ends one inset short of the icon, so the gap to the icon
+     equals the gap on the left and the label reads as centred between the
+     button's left edge and the icon. */
+  padding-inline: var(--cta-icon-inset) calc(var(--cta-icon-edge) + 1.05em + var(--cta-icon-inset)) !important;
+}
+
+main :is(a.button, button.button, .fayre-supporters__button, .event-list-cta--button):has(.cta-icon):not(#_) :is(.cta-icon, .external-link-icon) {
+  position: absolute !important;
+  inset-inline-end: var(--cta-icon-edge) !important;
+  top: 50% !important;
+  translate: 0 -50% !important;
+  margin: 0 !important;
+}
