@@ -279,6 +279,8 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
   }
   .button.gallery-viewer__arrow--hint { background: rgb(255 255 255 / 25%); border-color: #fff; }
   .gallery-viewer button:focus-visible { outline: 3px solid #ffc571; outline-offset: 2px; }
+  .gallery-tile[data-gallery-pointer-focus]:focus,
+  .gallery-viewer [data-close][data-gallery-pointer-focus]:focus { outline: none; }
 </style>
 
 <script>
@@ -295,6 +297,7 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
     const heading = root.querySelector<HTMLElement>("[data-gallery-heading]")!;
     const count = root.querySelector<HTMLElement>("[data-gallery-count]")!;
     const viewer = root.querySelector<HTMLDialogElement>("[data-viewer]")!;
+    const closeButton = viewer.querySelector<HTMLButtonElement>("[data-close]")!;
     const stage = viewer.querySelector<HTMLElement>("[data-stage]")!;
     const image = viewer.querySelector<HTMLImageElement>("[data-viewer-image]")!;
     const status = viewer.querySelector<HTMLElement>("[data-viewer-status]")!;
@@ -312,6 +315,19 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
     let album = "";
     let index = 0;
     let opener: HTMLElement | null = null;
+    let pointerFocus: HTMLElement | null = null;
+
+    // WebKit can match :focus-visible on the focus we move during a pointer
+    // activation. Suppress only that transfer, until blur or keyboard input.
+    const setPointerFocus = (target: HTMLElement | null) => {
+      pointerFocus?.removeAttribute("data-gallery-pointer-focus");
+      pointerFocus = target;
+      pointerFocus?.setAttribute("data-gallery-pointer-focus", "");
+    };
+    root.addEventListener("focusout", (event) => {
+      if (event.target === pointerFocus) setPointerFocus(null);
+    });
+    root.addEventListener("keydown", () => setPointerFocus(null), true);
 
     const visible = () => items.filter((item) => !item.hidden);
     const gridThumbs = items.map((item) => item.querySelector<HTMLImageElement>("img[data-thumb]")!);
@@ -557,12 +573,18 @@ const countLabels = [...new Set([photos.length, ...albums.map((album) => photos.
       if (!tile) return;
       event.preventDefault();
       opener = tile;
+      // Pointer clicks have a click count; Enter and assistive activation do not.
+      setPointerFocus(event.detail > 0 ? closeButton : null);
       viewer.showModal();
       show(visible().indexOf(tile.parentElement as HTMLLIElement));
-      viewer.querySelector<HTMLButtonElement>("[data-close]")!.focus();
+      closeButton.focus();
     });
-    viewer.querySelector("[data-close]")!.addEventListener("click", () => viewer.close());
-    viewer.addEventListener("click", (event) => { if (event.target === viewer) viewer.close(); });
+    const closeFromClick = (event: MouseEvent) => {
+      setPointerFocus(event.detail > 0 ? opener : null);
+      viewer.close();
+    };
+    closeButton.addEventListener("click", closeFromClick);
+    viewer.addEventListener("click", (event) => { if (event.target === viewer) closeFromClick(event); });
     viewer.addEventListener("close", () => {
       if (viewer.open) return;
       stopFull();
