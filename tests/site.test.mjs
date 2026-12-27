@@ -518,3 +518,23 @@ test("new page sources explicitly select their social image", async()=>{
   const source=await readFile(file,'utf8');assert.match(source,/<BaseLayout[^>]*\simage=/,relative+' needs an explicit page-specific social image');
  }
 });
+
+test("llms.txt lists exactly the pages in the sitemap, and nothing unlisted", async () => {
+  const origin = "https://www.thefriendsofashley.org";
+  const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
+  assert.match(llms, /^# The Friends of Ashley\n\n> \S/);
+  assert.match(llms, /Registered charity 1024028/);
+  const listed = [...llms.matchAll(new RegExp(`\\]\\(${origin}(/[^)]*)?\\)`, "g"))]
+    .map((match) => match[1] || "/")
+    .filter((route) => !route.endsWith(".xml"))
+    .sort();
+  const sitemap = await readFile(path.join(dist, "sitemap-0.xml"), "utf8");
+  // The Pages project-path build puts the base path in the sitemap URLs; the
+  // file itself always carries the production URLs, so compare the paths.
+  const stripBase = (route) => (basePath && route.startsWith(`${basePath}/`) ? route.slice(basePath.length) : route);
+  const inSitemap = [...sitemap.matchAll(new RegExp(`<loc>${origin}(/[^<]*)?</loc>`, "g"))]
+    .map((match) => stripBase(match[1] || "/"))
+    .sort();
+  assert.deepEqual(listed, inSitemap);
+  for (const route of ["/gallery/", "/preview/", "/404"]) assert.ok(!llms.includes(route), route);
+});
