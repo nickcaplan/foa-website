@@ -846,7 +846,7 @@ main#main-content[tabindex="-1"]:focus {
 }
 
 .button .cta-icon {
-  margin-inline-start: 0.6rem;
+  margin-inline-start: 0.5rem;
 }
 
 /* One icon set for button CTAs: SVGs sized in em so every trailing icon shares
@@ -865,7 +865,7 @@ main#main-content[tabindex="-1"]:focus {
 }
 
 .event-list-cta--button .cta-icon {
-  margin-inline-start: 0;
+  margin-inline-start: 0.5rem;
 }
 
 svg.cta-icon {
@@ -4591,8 +4591,7 @@ body.menu-open .cookie-banner {
    List-structured controls reserve one right-edge lane, independent of label length. */
 .cta-icon,.external-link-icon{display:inline-block;margin-inline:.3em 0!important;font-size:1em!important;vertical-align:-.15em;line-height:1}
 .cta-icon svg,svg.cta-icon,.external-link-icon svg{width:1.05em!important;height:1.05em!important;vertical-align:-.15em}
-.event-list-cta--button:has(.cta-icon){position:relative;padding-inline:min(calc(1.05em + 1.8rem),3.5rem)!important}
-.event-list-cta--button .cta-icon{position:absolute!important;inset:auto .9rem auto auto!important;top:50%!important;translate:0 -50%!important;margin:0!important}
+.event-list-cta--button:has(.cta-icon){position:relative}
 .event-list-cta--button .cta-label{overflow-wrap:break-word;word-break:normal}
 .quick-row{position:relative;padding-inline-end:calc(1.05em + 1.8rem)}
 .quick-row .cta-icon{position:absolute!important;right:.9rem;top:50%;translate:0 -50%;margin:0!important}
@@ -4624,16 +4623,6 @@ a[href^="mailto:"] .cta-icon svg,a[href^="mailto:"] svg.cta-icon{width:1.3rem!im
 /* ...and centred on the line box, so the icon cannot dip into the line above
    or below when the label wraps at enlarged text. */
 main a.button.involved-action .cta-icon svg,main a.button.involved-action svg.cta-icon{vertical-align:middle!important}
-/* Every pill CTA's trailing icon (envelope, arrow or external link) sits in a
-   right-edge lane, vertically centred on the button, with matching lane
-   padding on both sides so the label centres between the lanes and can never
-   run under the icon. */
-main :is(a.button,button.button):has(:is(.cta-icon,.external-link-icon)){position:relative}
-main :is(a.button,button.button) :is(.cta-icon,.external-link-icon){position:absolute!important;top:50%!important;translate:0 -50%!important;margin:0!important;right:.9rem!important;inset-inline-end:.9rem!important}
-@media(max-width:47.99rem){main :is(a.button,button.button) :is(.cta-icon,.external-link-icon){right:.5rem!important;inset-inline-end:.5rem!important}}
-@media(max-width:23rem){main :is(a.button,button.button) :is(.cta-icon,.external-link-icon){right:10px!important;inset-inline-end:10px!important}}
-main :is(a.button,button.button):has(:is(.cta-icon,.external-link-icon)){padding-inline:calc(1.05em + max(0.9rem, 1.8rem - 1.8 * (1rem - 16px)))!important}
-a.button[href^="mailto:"]:has(.cta-icon){padding-inline:calc(1.3em + 1.8rem)!important}
 /* Feature-card buttons remain usable at enlarged text instead of shrinking to a word-width. */
 .involved-feature__actions{min-width:0;display:grid;grid-auto-rows:1fr}.involved-feature__actions .involved-action{width:100%;min-width:0}
 @media(max-width:47.99rem){.involved-feature__actions{display:grid;grid-template-columns:minmax(0,1fr)}}
@@ -4641,32 +4630,14 @@ a.button[href^="mailto:"]:has(.cta-icon){padding-inline:calc(1.3em + 1.8rem)!imp
 /* Keep words readable when root text is enlarged inside phone cards. */
 @media(max-width:47.99rem){
 .committee-note,.involved-feature,.split-layout .info-card{padding-inline:12px}
-a.button[href^="mailto:"]:has(.cta-icon){padding-inline:calc(1.3em + .9rem)!important}
-main :is(a.button,button.button):not([href^="mailto:"]):has(:is(.cta-icon,.external-link-icon)){padding-inline:calc(1.05em + .9rem)!important}
-.split-layout .button:has(.external-link-icon){padding-inline:calc(1.05em + 1.3rem)!important}
 .committee-note .button,.split-layout>div>.button,.involved-feature__actions .button{width:100%}
 a.button[href^="mailto:"] .cta-label{overflow-wrap:normal;word-break:normal}
 .involved-feature__actions .involved-action--light{padding-inline:.5rem;overflow-wrap:normal}
 }
 
-@media(max-width:23rem){a.button[href^="mailto:"]:has(.cta-icon){padding-inline:56px!important}main :is(a.button,button.button):not([href^="mailto:"]):has(:is(.cta-icon,.external-link-icon)){padding-inline:calc(1.05em + 16px)!important}}
-/* #184: on a 320px phone at 200% text the shared symmetric icon reserve (49.6px a
-   side) leaves the involved-action label lane 1px narrower than "Christmas", so the
-   word splits. Keep the right (icon-side) reserve untouched; taper only the left:
-   49.6px - 1.05rem equals the shared value at a 16px root and frees 33px at 200%.
-   The label block shifts left by that amount only at enlarged text. */
-@media(max-width:23rem){main a.button.involved-action:not([href^="mailto:"]):has(.cta-icon){padding-inline:max(8px, calc(49.6px - 1.05rem)) calc(1.05em + 16px)!important}}
-/* #171: on a 320px phone at 200% text the global right-lane icon pattern cannot
-   hold "Fundraising" (202px) inside a 230px button even with no left padding.
-   For this CTA the icon returns to the flow - still glued to "Plans" by
-   .cta-tail - the padding tapers with text size (1.15rem at a 16px root), and
-   the label font eases from 0.95rem to 26px at 200% so the longest word fits. */
+/* #171: the label font eases from 0.95rem to 26px at 200% so the longest word
+   ("Fundraising") fits a 320px phone whole. */
 @media(max-width:26rem){
-  /* #171: the arrow stays in the right-edge lane at every text size (Nick's
-     convention). At enlarged text the lanes taper to 30px and the label to
-     23px, so "Fundraising" (153px) ends ~11px before the arrow's zone and can
-     never run under it. Pixel-equal to the base rules at a 16px root. */
-  main .fundraising-card__cta.fundraising-card__cta a.button:has(.cta-icon){padding-inline-start:max(0.6rem, calc(63.52px - 1.1725rem))!important;padding-inline-end:max(0.6rem, calc(43.52px + 0.0775rem))!important}
   main .fundraising-card__cta .cta-word{overflow-wrap:break-word}
 }
 main .fundraising-card__cta{font-size:min(0.95rem, calc(7.4px + 0.4875rem))}
@@ -4684,12 +4655,6 @@ main .fundraising-card__cta{font-size:min(0.95rem, calc(7.4px + 0.4875rem))}
 @media(max-width:47.99rem){.uniform-cta.site-width,.contact-page .split-layout.site-width{width:calc(100% - 32px)}}
 @media(max-width:23rem){
 .committee-note,.involved-feature,.involved-closing{margin-inline:-16px;width:calc(100% + 32px);box-sizing:border-box}
-/* Fixed lane at 23rem and below: an em-based lane grows with enlarged text
-   and squeezes long label words (e.g. "Preloved") into mid-word breaks. */
-a.button[href^="mailto:"]:not(.fayre-volunteer__email):has(.cta-icon),a.button.involved-action[href^="mailto:"]:not(.fayre-volunteer__email):has(.cta-icon){padding-inline:56px!important}
-a.button[href^="mailto:"]:not(.fayre-volunteer__email) .cta-icon{right:10px!important;inset-inline-end:10px!important}
-.split-layout .button:has(.external-link-icon){padding-inline:calc(1.05em + 16px)!important}
-.split-layout .button .external-link-icon{right:10px!important;inset-inline-end:10px!important}
 .committee-note>.button{width:auto;max-width:calc(100% - 8px);margin-inline:4px}
 }
 
@@ -4779,7 +4744,6 @@ main .xmas-actions .button{font-size:min(1.05rem,7.5vw)!important}
    adds full width in the 16px gutters. Component-scoped twins of this
    rule live in FayreSupporter.astro and EventRow.astro (scoped styles
    beat globals). */
-main :is(a.button,button.button):not(.button-icon):not([href^="mailto:"]):not(.fayre-volunteer__email):not(.involved-action):not(.narnia-landscape__action):not(.fayre-volunteer__action):not(.event-volunteer-link .button):not(.fayre-supporter .button):not(.xmas-stalls-cta__button):not(.xmas-art-cta__button):not(.uniform-action):not(.fundraising-card__cta .button):not(.fayre-supporters__button):not(.newsletter-archive-link):has(svg){padding-inline:calc(1.05em + max(0.9rem, 1.8rem - 1.8 * (1rem - 16px)))!important}
 main :is(a.button,.button,.event-list-cta--button):not(.button-icon):not(.fayre-volunteer__email):not(.involved-action):has(svg){
   max-width:100%;box-sizing:border-box;
   justify-content:center!important;text-align:center;column-gap:0!important;
@@ -4813,12 +4777,6 @@ main .newsletter-issue{padding-inline:max(4px,calc(8px - 0.5 * (1rem - 16px)))!i
 }
 }
 
-/* Stacked action columns (Christmas hero, Fayre volunteering, What's On
-   volunteer links) keep icons in one right-edge lane. The rem-free floor
-   stops enlarged text ballooning the lane shut; icons still scale at 1.05em
-   per the shared geometry. */
-main :is(a.button,.button):is(.narnia-landscape__action,.fayre-volunteer__action,.fayre-volunteer__email):has(svg),main .event-volunteer-link .button:has(svg){position:relative;padding-inline:min(max(56px,calc(1.05em + 1.8rem)),64px)!important}
-main :is(a.button,.button):is(.narnia-landscape__action,.fayre-volunteer__action,.fayre-volunteer__email):has(svg) :is(.cta-icon,.external-link-icon,svg.cta-icon),main .event-volunteer-link .button:has(svg) :is(.cta-icon,.external-link-icon,svg.cta-icon){position:absolute!important;inset:auto 14px auto auto!important;top:50%!important;translate:0 -50%!important;margin:0!important}
 
 /* Slow connections (approved 20 November 2026): images marked .reveal-on-load
    stay invisible until their bytes arrive, then fade in, so visitors never see
@@ -4837,17 +4795,10 @@ html.img-reveal img.reveal-on-load{transition:opacity .25s ease-in}
 html.img-reveal img.reveal-on-load.is-loaded{opacity:1}
 }
 
-/* Newsletter archive link: the icon lane stays on the right, but the left
-   padding shrinks as text is enlarged so "Read in full" keeps one line at
-   200% text instead of stranding "full". Normal text keeps the symmetric lane. */
-main a.button.newsletter-archive-link.newsletter-archive-link.newsletter-archive-link:has(svg) {
-  padding-inline-start: max(0.5rem, calc(1.05em + 1.8rem - 6 * (1rem - 16px))) !important;
-}
-
 /* One button standard for the whole site: a 50px-minimum pill (25px radius: an oval on one line, a rounded box if a label wraps), 16px label on
    desktop and 15px on phones. It sits last and uses :not(#_) so one rule beats
-   the older per-page size, radius and font overrides. Padding-inline is left to
-   the icon-lane rules; only size, radius and type live here. Cookie banner and
+   the older per-page size, radius and font overrides. Padding-inline keeps each
+   CTA's own symmetric value; only size, radius and type live here. Cookie banner and
    inline form messages keep their compact controls. */
 main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--button):not(.message-actions .button):not(#_) {
   min-height: 50px !important;
@@ -4919,30 +4870,28 @@ main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--butto
 }
 .mobile-menu-load-status:empty { display: none; }
 
-/* Pill CTAs with a trailing icon: the icon sits in a fixed right-hand lane
-   with real space from the curved edge, and the label is centred between the
-   left edge and that lane, so the gap to the icon is never tighter than the
-   gap on the left (Nick, 27 Dec 2026). Plain text links, list rows that
-   anchor their arrow at the far edge, event-list pills with their own lane,
-   and the cookie banner keep their own patterns. Below 321px the paired
-   vacancy pills need the tighter original padding to stay on one row. */
-@media (min-width: 20.0625rem) {
-  main :is(a.button, button.button, .fayre-supporters__button):has(.cta-icon):not(#_) {
-    --cta-icon-edge: 1rem;
-    --cta-icon-inset: 0.75rem;
-    position: relative !important;
-    justify-content: center !important;
-    /* The label box ends one inset short of the icon, so the gap to the icon
-       equals the gap on the left and the label reads as centred between the
-       button's left edge and the icon. */
-    padding-inline: var(--cta-icon-inset) calc(var(--cta-icon-edge) + 1.05em + var(--cta-icon-inset)) !important;
-  }
+/* Nick's rule, 27 December 2026: on every button or CTA the icon sits
+   immediately after the words - an 8px gap - and the icon and label centre
+   together as one group. The icon is always on the right, drawn in the label's
+   own colour and weight, and .cta-tail keeps it with the final word so it can
+   never wrap onto a line of its own, at any text size. List rows and cards
+   that anchor their arrow at the far edge, plain text links, icon-only
+   controls and the cookie banner keep their own patterns. */
+main :is(a.button, button.button, .fayre-supporters__button, .event-list-cta--button, .narnia-landscape__action, .fayre-volunteer__action, .fayre-volunteer__email, .event-volunteer-link .button, .involved-action, .uniform-action) :is(.cta-icon, .external-link-icon) {
+  position: static !important;
+  inset: auto !important;
+  translate: none !important;
+  margin: 0 !important;
+  margin-inline-start: 0.5rem !important;
+  color: inherit !important;
+  opacity: 1 !important;
+  vertical-align: -0.15em;
+}
 
-  main :is(a.button, button.button, .fayre-supporters__button):has(.cta-icon):not(#_) :is(.cta-icon, .external-link-icon) {
-    position: absolute !important;
-    inset-inline-end: var(--cta-icon-edge) !important;
-    top: 50% !important;
-    translate: 0 -50% !important;
-    margin: 0 !important;
-  }
+/* The icon follows the last word of the label, so the pair is one centred
+   group: the button centres its single label box and the icon rides inside
+   it. A button whose label wraps keeps the icon on the final line. */
+main :is(a.button, button.button, .fayre-supporters__button, .event-list-cta--button) {
+  justify-content: center !important;
+  text-align: center;
 }
