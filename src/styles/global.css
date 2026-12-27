@@ -1861,8 +1861,6 @@ html:has(.newsletter-standalone-page) {
   padding: 0.3rem 0.65rem;
   border: 2px solid var(--green);
   border-radius: 0.2rem;
-  outline: 1px solid var(--green);
-  outline-offset: 2px;
   color: var(--green);
   font-family: var(--font-body, inherit);
   font-size: 0.7rem;
