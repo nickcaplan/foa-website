@@ -59,14 +59,23 @@ for (const method of ['root', 'per-element']) {
       await document.fonts.ready;
     }, method);
     const labels = page.locator('.involved-vacancies .cta-label');
+    // Each label now splits into the leading words and a .cta-tail holding the
+    // final word plus its arrow, so walk every text node rather than the first.
     expect(await labels.evaluateAll(elements => elements.flatMap(el => {
-      const node = el.firstChild!;
-      return [...(node.textContent ?? '').matchAll(/[^-]+/g)].filter(word => {
-        const range = document.createRange();
-        range.setStart(node, word.index!);
-        range.setEnd(node, word.index! + word[0].length);
-        return new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1;
-      }).map(word => word[0]);
+      const found: string[] = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        const text = node.textContent ?? '';
+        for (const word of text.matchAll(/[^-]+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index!);
+          range.setEnd(node, word.index! + word[0].length);
+          if (new Set([...range.getClientRects()].map(r => Math.round(r.top))).size > 1) found.push(word[0]);
+        }
+        node = walker.nextNode();
+      }
+      return found;
     }))).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });

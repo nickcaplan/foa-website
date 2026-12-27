@@ -18,7 +18,7 @@ const downArrow = "M12 5v14M5 12l7 7 7-7";
   <div>
     {targets.map((target) => (
       <a class="button button--amber" href={target.href}>
-        <span class="cta-label">{target.label}<svg data-cta-arrow="down" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d={downArrow}></path></svg></span>
+        <span class="cta-label">{target.label.slice(0, target.label.lastIndexOf(" ") + 1)}<span class="cta-tail">{target.label.slice(target.label.lastIndexOf(" ") + 1)}<svg data-cta-arrow="down" class="cta-icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d={downArrow}></path></svg></span></span>
       </a>
     ))}
   </div>
@@ -51,19 +51,20 @@ const downArrow = "M12 5v14M5 12l7 7 7-7";
      pills at 200% text (design pass + independent review, 22 Nov 2026). */
   #role-vacancies-nav a.button { font-size: 0.95rem; }
   @media (min-width: 48rem) { .involved-vacancies { display: none; } }
-  /* A real grid column reserves the arrow's actual enlarged width, rather
-     than an absolute icon lane that can overlap a separately enlarged label.
-     The arrow is font-relative (1em) so it tracks the label size. */
+  /* Nick's rule (27 Dec 2026): the icon sits immediately after the words and
+     the label and icon centre together, so the pill needs no reserved lane.
+     The arrow stays font-relative (1em) so it tracks the label size. */
   #role-vacancies-nav a.button:has(svg) {
     min-height: 44px;
-    padding-inline: 4px !important;
+    padding-inline: 6px !important;
   }
   #role-vacancies-nav a.button .cta-label {
-    display: grid; grid-template-columns: minmax(min-content, 1fr) auto;
-    align-items: center; gap: 4px; width: 100% !important; flex: 1 1 auto !important; white-space: nowrap;
+    width: auto !important; flex: 0 1 auto !important;
+    min-width: 0; white-space: normal;
   }
   #role-vacancies-nav a.button .cta-icon {
     position: static !important; translate: none !important;
     width: 1em !important; height: 1em !important;
+    margin-inline-start: 0.5rem !important;
   }
 </style>

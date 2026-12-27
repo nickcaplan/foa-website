@@ -44,7 +44,9 @@ if (!latest.data.published) throw new Error("Latest newsletter publication date 
     background: #742f3c;
     color: #fff5e2;
     font-size: 1.05rem;
-    padding: .8rem 2.8rem;
+    /* Symmetric padding: the icon rides after the words, so no right-hand
+       lane needs reserving (Nick's rule, 27 Dec 2026). */
+    padding: .8rem 1.15rem;
     white-space: normal;
     line-height: 1.5;
   }
