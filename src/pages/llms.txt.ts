@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { getCollection } from "astro:content";
 
 // Public pages only, in the order the site presents them. Preview routes, the
 // photo gallery and anything else marked noindex stay out of this file. Keep
@@ -18,8 +19,12 @@ const PAGES = [
   { label: "Reps Hub", path: "/reps/", summary: "messages for class representatives to copy and share" },
 ];
 
-export const GET: APIRoute = ({ site }) => {
+export const GET: APIRoute = async ({ site }) => {
   const base = site ?? new URL("https://www.thefriendsofashley.org");
+  // Every published issue has its own page and its own sitemap entry, so each
+  // is listed here too. Reading the collection keeps the two in step.
+  const issues = (await getCollection("newsletters"))
+    .sort((a, b) => (b.data.published?.valueOf() ?? 0) - (a.data.published?.valueOf() ?? 0));
   const url = (path: string) => new URL(path, base).href;
   const lines = [
     "# The Friends of Ashley",
@@ -31,6 +36,15 @@ export const GET: APIRoute = ({ site }) => {
     "## Pages",
     "",
     ...PAGES.map(({ label, path, summary }) => `- [${label}](${url(path)}): ${summary}`),
+    "",
+    "## Newsletter issues",
+    "",
+    ...issues.map((issue) => {
+      const published = issue.data.published
+        ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(issue.data.published)
+        : "";
+      return `- [${issue.data.title}](${url(`/newsletter/${issue.id}/`)})${published ? `: ${published}` : ""}`;
+    }),
     "",
     "## Elsewhere",
     "",

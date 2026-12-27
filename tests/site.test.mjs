@@ -519,12 +519,19 @@ test("new page sources explicitly select their social image", async()=>{
  }
 });
 
-test("llms.txt lists the public pages and nothing unlisted", async () => {
+test("llms.txt lists exactly the pages in the sitemap, and nothing unlisted", async () => {
+  const origin = "https://www.thefriendsofashley.org";
   const llms = await readFile(path.join(dist, "llms.txt"), "utf8");
   assert.match(llms, /^# The Friends of Ashley\n\n> \S/);
   assert.match(llms, /Registered charity 1024028/);
-  for (const route of ["", "about/", "whats-on/", "newsletter/", "fundraising/", "get-involved/", "uniform/", "committee/", "meeting-minutes/", "contact/", "privacy/", "reps/"]) {
-    assert.ok(llms.includes(`(https://www.thefriendsofashley.org/${route})`), route);
-  }
-  for (const excluded of ["/gallery/", "/preview/", "/404"]) assert.ok(!llms.includes(excluded), excluded);
+  const listed = [...llms.matchAll(new RegExp(`\\]\\(${origin}(/[^)]*)?\\)`, "g"))]
+    .map((match) => match[1] || "/")
+    .filter((route) => !route.endsWith(".xml"))
+    .sort();
+  const sitemap = await readFile(path.join(dist, "sitemap-0.xml"), "utf8");
+  const inSitemap = [...sitemap.matchAll(new RegExp(`<loc>${origin}(/[^<]*)?</loc>`, "g"))]
+    .map((match) => match[1] || "/")
+    .sort();
+  assert.deepEqual(listed, inSitemap);
+  for (const route of ["/gallery/", "/preview/", "/404"]) assert.ok(!llms.includes(route), route);
 });
