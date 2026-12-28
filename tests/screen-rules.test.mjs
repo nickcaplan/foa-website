@@ -18,7 +18,7 @@ test('the built site passes the design rules', async (t) => {
   if (!fs.existsSync(root)) {
     assert.fail(`no built site at ${root}; the build must run before this test`);
   }
-  const server = await serveDist(root);
+  const server = await serveDist(root, 0, { basePath: process.env.BASE_PATH || '' });
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
     const { findings } = await audit({

@@ -16,7 +16,8 @@ import { audit } from './screen-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export function serveDist(root, port = 0) {
+export function serveDist(root, port = 0, { basePath = '' } = {}) {
+  const prefix = basePath.replace(/\/$/, '');
   const types = {
     '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
     '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
@@ -26,6 +27,11 @@ export function serveDist(root, port = 0) {
   };
   const server = http.createServer((request, response) => {
     let pathname = decodeURIComponent(new URL(request.url, 'http://127.0.0.1').pathname);
+    // A build made for a project path (GitHub Pages /foa-website/) keeps that
+    // prefix in every link, so strip it here rather than auditing unstyled HTML.
+    if (prefix && (pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+      pathname = pathname.slice(prefix.length) || '/';
+    }
     if (pathname.endsWith('/')) pathname += 'index.html';
     let file = path.join(root, pathname);
     if (!path.extname(pathname) && fs.existsSync(`${file}.html`)) file = `${file}.html`;
@@ -72,7 +78,7 @@ if (!fs.existsSync(root)) {
   process.exit(2);
 }
 
-const server = await serveDist(root, PORT);
+const server = await serveDist(root, PORT, { basePath: process.env.BASE_PATH || '' });
 
 let result;
 try {
