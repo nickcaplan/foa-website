@@ -7,7 +7,6 @@ import { withBase } from "../lib/urls";
   <PageHero eyebrow="Privacy" title="How we handle website information." intro="This notice explains the limited information The FOA handles through this website." />
   <section class="content-section content-section--compact content-section--desktop-snug">
     <div class="site-width policy-copy">
-      <p class="planned-label">Last updated: 23rd October 2026</p>
       <h2>Who we are</h2>
       <p>The Friends of Ashley (The FOA) is the parent teacher association for Ashley C of E Primary School. For questions about this notice or your information, contact us through the <a class="text-link" href={withBase("/contact/")}>shared FOA contact route</a>.</p>
 
@@ -35,11 +34,20 @@ import { withBase } from "../lib/urls";
 
       <h2>Updates to this notice</h2>
       <p>We will update this notice if the website's data handling, contact arrangements or analytics setup changes.</p>
+      <p class="planned-label">Last updated: 23rd October 2026</p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
+  /* The first block is a heading now, so give it the same top margin the
+     freshness line used to carry and the hero-to-content gap stays standard. */
+  .policy-copy > h2:first-child { margin-top: 0; }
+  /* The freshness line closes the page now, so the column keeps the same
+     breathing room above the footer that the closing paragraph gave it. */
+  @media (max-width: 1023.98px) {
+    .policy-copy { margin-bottom: 1rem; }
+  }
   .cookie-settings { scroll-margin-top: 2rem; }
   .cookie-settings .button { margin-block: 0.5rem 1rem; }
 </style>

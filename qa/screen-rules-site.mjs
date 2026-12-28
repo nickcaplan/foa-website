@@ -19,7 +19,7 @@ import { audit } from './screen-rules.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export const ROUTES = ['/', '/about/', '/contact/', '/committee/', '/uniform/', '/fundraising/', '/meeting-minutes/'];
+export const ROUTES = ['/', '/about/', '/contact/', '/committee/', '/uniform/', '/fundraising/', '/meeting-minutes/', '/privacy/'];
 
 export function serveDist(root, port = 0, { basePath = '' } = {}) {
   const prefix = basePath.replace(/\/$/, '');
