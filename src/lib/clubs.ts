@@ -95,7 +95,7 @@ export const clubs: Club[] = [
     yearsLabel: "Years 1 and 2",
     dates: "12, 19 and 26 January, 2 and 9 February (5 sessions)",
     cost: "£70 for 5 sessions",
-    booking: { label: "By email, using the address on the school clubs letter" },
+    booking: { label: "ourartclub4fun@gmail.com", href: "mailto:ourartclub4fun@gmail.com" },
   },
   {
     day: "Tuesday",
@@ -106,7 +106,7 @@ export const clubs: Club[] = [
     yearsLabel: "Years 3 to 6",
     dates: "12, 19 and 26 January, 2 and 9 February (5 sessions)",
     cost: "£70 for 5 sessions",
-    booking: { label: "By email, using the address on the school clubs letter" },
+    booking: { label: "ourartclub4fun@gmail.com", href: "mailto:ourartclub4fun@gmail.com" },
   },
   {
     day: "Wednesday",
@@ -172,7 +172,7 @@ export const clubs: Club[] = [
     yearsLabel: "Years 2 to 6",
     dates: "Restarts 14 January",
     cost: "Unconfirmed",
-    booking: { label: "By email, using the address on the school clubs letter" },
+    booking: { label: "Booked through the school" },
     note: "The fee and how to pay are unconfirmed.",
   },
   {
@@ -242,6 +242,6 @@ export const clubNotes = [
   "Book direct with each provider. The FOA does not take club bookings or payments.",
   "Chess: the fee and how to pay are unconfirmed, and no end date has been given.",
   "Future Champs and Mini Dance give start dates only. All clubs finish by 18 March, the end of term.",
-  "Two providers take bookings by email only: Our Art Club and Surrey Kings chess. Their addresses are on the school's spring clubs letter, and the school office can send a copy.",
+  "Our Art Club takes bookings by email at ourartclub4fun@gmail.com. The school's letter gives no booking address for chess, which it lists as booked through the school.",
   "Future Champs also runs pay-as-you-go lunchtime clubs at Ashley at £3 a day, Key Stage 1 11:30am - 12:15pm and Key Stage 2 12:15 - 1:10pm. These are not in the school's club list.",
 ];

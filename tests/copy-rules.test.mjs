@@ -37,8 +37,9 @@ const eventEmails = (await Promise.all(
   eventFiles.map(async (file) => JSON.parse(await readFile(path.resolve("src/content/events", file), "utf8")).contactEmail),
 )).filter(Boolean);
 
-// Addresses approved for public use: the shared FOA contact route, the pre-loved uniform inbox and event-specific inboxes.
-const approvedEmails = new Set(["thefriendsofashley@gmail.com", "foapreloveduniform@gmail.com", ...eventEmails]);
+// Addresses approved for public use: the shared FOA contact route, the pre-loved uniform inbox, event-specific inboxes,
+// and Our Art Club's booking inbox, which is the address the school's own spring clubs letter gives parents.
+const approvedEmails = new Set(["thefriendsofashley@gmail.com", "foapreloveduniform@gmail.com", "ourartclub4fun@gmail.com", ...eventEmails]);
 
 test("the public build contains pages to check", () => {
   assert.ok(pages.length >= 15, `only ${pages.length} pages found; run the build first`);

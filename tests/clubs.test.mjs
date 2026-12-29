@@ -24,7 +24,7 @@ test("every club says who can go, what it costs and how to book", async () => {
     assert.match(club.yearsLabel, /Year|All years/, `${label} has a plain year group label`);
     assert.ok(club.cost.trim().length > 0, `${label} has a cost`);
     assert.ok(club.booking.label.trim().length > 0, `${label} says how to book`);
-    if (club.booking.href) assert.match(club.booking.href, /^https:\/\//, `${label} only links to a public https page`);
+    if (club.booking.href) assert.match(club.booking.href, /^(https:\/\/|mailto:)/, `${label} only links to a public https page or an approved booking address`);
   }
 });
 

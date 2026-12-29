@@ -86,13 +86,17 @@ const slotCount = clubs.length;
                   <dt>Cost</dt>
                   <dd>{club.cost}</dd>
                 </div>
-                <div>
+                <div class:list={[{ "club-fact--email": club.booking.href?.startsWith("mailto:") }]}>
                   <dt>Book</dt>
                   <dd>
                     {club.booking.href ? (
-                      <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{splitLabel(club.booking.label).head}<span class="club-book-last">{splitLabel(club.booking.label).last}<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      club.booking.href.startsWith("http") ? (
+                        <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{splitLabel(club.booking.label).head}<span class="club-book-last">{splitLabel(club.booking.label).last}<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
                         </svg></span><span class="visually-hidden"> (opens in a new tab)</span></a>
+                      ) : (
+                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label}<span class="visually-hidden"> (opens your email app)</span></a>
+                      )
                     ) : (
                       <span class="club-book club-book--none">{club.booking.label}</span>
                     )}
@@ -396,6 +400,18 @@ const slotCount = clubs.length;
     color: var(--ink-soft);
   }
 
+  /* An email address gets the full card width on its own line: it fits there at
+     normal sizes, and only breaks if it truly has to. */
+  .club-fact--email {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.1rem;
+  }
+
+  .club-book--email {
+    overflow-wrap: anywhere;
+  }
+
   .club-book {
     display: inline;
     color: var(--green);
@@ -452,6 +468,12 @@ const slotCount = clubs.length;
     margin: 0;
     padding-left: 1.1rem;
     max-width: 52rem;
+  }
+
+  /* The notes name an email address, which is long enough to overflow a narrow
+     screen at enlarged text if it cannot break. */
+  .clubs-note-list li {
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 48rem) {
