@@ -210,3 +210,89 @@ test("filtering never moves the page below the status line", async ({ page }) =>
     expect(await top(), `${width}px: the day heading does not move with the time filter`).toBe(before.top);
   }
 });
+
+test("every Book row icon is the same size and sits centred on the words", async ({ page }) => {
+  // Nick, 29 Dec: the arrow and the envelope looked different sizes and sat off
+  // the line. One size for both, centred on the text line, on every card.
+  for (const width of [320, 390, 1440]) {
+    await open(page, width);
+    const icons = await page.locator("[data-club] a.club-book svg").evaluateAll((svgs) =>
+      svgs.map((svg) => {
+        const link = svg.closest("a") as HTMLElement;
+        const box = svg.getBoundingClientRect();
+        const centre = (box.top + box.bottom) / 2;
+        // The nearest line of words to the icon: a long address wraps, so the
+        // icon may sit on the second line while the first line starts above it.
+        const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+        let node: Node | null;
+        let nearest = Number.POSITIVE_INFINITY;
+        while ((node = walker.nextNode())) {
+          if (!node.textContent?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const line of Array.from(range.getClientRects())) {
+            if (!line.width) continue;
+            nearest = Math.min(nearest, Math.abs((line.top + line.bottom) / 2 - centre));
+          }
+        }
+        return {
+          label: (link.textContent || "").trim().slice(0, 22),
+          width: box.width,
+          height: box.height,
+          offLine: nearest,
+        };
+      }),
+    );
+    expect(icons.length).toBeGreaterThan(15);
+    const sizes = icons.map((icon) => icon.width);
+    expect(Math.max(...sizes) - Math.min(...sizes), `${width}px: every Book icon is one size`).toBeLessThanOrEqual(0.6);
+    for (const icon of icons) {
+      expect(Math.abs(icon.width - icon.height), `${width}px "${icon.label}": the icon is square`).toBeLessThanOrEqual(0.6);
+      expect(icon.offLine, `${width}px "${icon.label}": the icon sits on its text line`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test("every card's fact values start at one shared left edge, and stay in it when they wrap", async ({ page }) => {
+  // Nick, 29 Dec: the values after For / Dates / Cost / Book line up down the
+  // card, and a wrapped value stays in its own column.
+  for (const width of [320, 390, 1440]) {
+    for (const scale of [1, 2]) {
+      await open(page, width);
+      if (scale === 2) {
+        await page.evaluate(() => {
+          for (const element of Array.from(document.querySelectorAll<HTMLElement>("body *"))) {
+            element.style.setProperty("font-size", `${parseFloat(getComputedStyle(element).fontSize) * 2}px`, "important");
+          }
+        });
+      }
+      const cards = await page.locator("[data-club]").evaluateAll((all) =>
+        all.map((card) => {
+          const rows = [...card.querySelectorAll(".club-facts > div")].map((row) => {
+            const dt = row.querySelector("dt") as HTMLElement;
+            const dd = row.querySelector("dd") as HTMLElement;
+            return {
+              label: dt.textContent?.trim() ?? "",
+              labelRight: dt.getBoundingClientRect().right,
+              valueLeft: dd.getBoundingClientRect().left,
+              valueRight: dd.getBoundingClientRect().right,
+              rowRight: row.getBoundingClientRect().right,
+            };
+          });
+          return { title: card.querySelector(".club-title")?.textContent?.trim() ?? "", rows };
+        }),
+      );
+      for (const card of cards) {
+        const lefts = card.rows.map((row) => row.valueLeft);
+        expect(Math.max(...lefts) - Math.min(...lefts), `${width}px ${scale * 100}% "${card.title}": values share one left edge`).toBeLessThanOrEqual(0.6);
+        for (const row of card.rows) {
+          expect(row.valueLeft, `${width}px ${scale * 100}% "${card.title}" ${row.label}: the value starts after its label`).toBeGreaterThanOrEqual(row.labelRight - 0.6);
+          expect(row.valueRight, `${width}px ${scale * 100}% "${card.title}" ${row.label}: the value stays inside the card`).toBeLessThanOrEqual(row.rowRight + 0.6);
+        }
+      }
+      const firsts = cards.map((card) => card.rows[0].valueLeft);
+      const distinct = new Set(firsts.map((left) => Math.round(left)));
+      expect(distinct.size, `${width}px ${scale * 100}%: at most one left edge per card column`).toBeLessThanOrEqual(width >= 768 ? 2 : 1);
+    }
+  }
+});

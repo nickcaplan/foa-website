@@ -64,8 +64,9 @@ for (const width of [320, 390, 768, 1023]) {
         // intro; the hub and latest issue have no return link. Panel checks still run.
         const newsletterIssueRoute = route.startsWith("/newsletter/") && route !== "/newsletter/";
         const newsletterRoute = route.startsWith("/newsletter/");
-        // The gallery hero is the shared compact variant without an intro line.
-        const noIntro = compactCommittee || newsletterRoute || route === "/gallery/";
+        // The gallery and clubs heroes are the shared compact variant without an
+        // intro line; Nick asked for the clubs intro to go on 29 Dec.
+        const noIntro = compactCommittee || newsletterRoute || route === "/gallery/" || route === "/clubs/";
         if (newsletterIssueRoute && route !== "/newsletter/christmas-round-up-2026/") {
           const wayfinding = panel.getByRole("link", { name: "All Newsletters", exact: true });
           await expect(wayfinding, route).toBeVisible();

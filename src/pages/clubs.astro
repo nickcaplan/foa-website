@@ -329,15 +329,17 @@ const slotCount = clubs.length;
     gap: 0.35rem;
   }
 
-  /* Equal columns keep each filter on one row at any text size. */
+  /* Equal columns at normal text. The floor is in em on purpose: it grows with
+     the text, so when a label no longer fits a column the grid takes fewer
+     columns and the chips wrap instead of spilling over their neighbours. */
   .clubs-filter-row--days {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(3em, 1fr));
   }
 
   .clubs-filter-row--years {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(3em, 1fr));
   }
 
   /* Before school and during school are words, not two-letter codes, so these
@@ -524,10 +526,13 @@ const slotCount = clubs.length;
     margin: 0.4rem 0 0;
   }
 
+  /* Nick, 29 Dec: every value starts at one shared left edge, and a value that
+     wraps stays in its own column. The label column is in em so it widens with
+     enlarged text instead of letting a label run into its value. */
   .club-facts > div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.15rem 0.5rem;
+    display: grid;
+    grid-template-columns: 3.4em minmax(0, 1fr);
+    column-gap: 0.4em;
     align-items: baseline;
   }
 
@@ -561,12 +566,21 @@ const slotCount = clubs.length;
     overflow-wrap: anywhere;
   }
 
-  .club-book--email .mail-icon,
-  .club-book--email svg {
-    width: 1em;
-    height: 1em;
-    margin-inline-start: 0.3em;
-    vertical-align: -0.12em;
+  /* Nick, 29 Dec: the arrow and the envelope on a Book row must be the same
+     size and sit on the same line as the words. Both take the site's CTA icon
+     size (1.05em), centred by the same offset, so a card's icon matches its
+     neighbours' whether it links to a site or an address. */
+  /* In rem, not em: the Book row's own text is a hair smaller than body, and
+     the mail icon elsewhere on the site is pinned in rem too, so this is the
+     one size both icons share on every card. The global mail rule sets 1.3rem
+     with !important, so this has to match it. */
+  /* :global because the envelope arrives as raw SVG markup and carries no
+     scoped-style attribute, so a scoped selector would miss it. */
+  .clubs-page :global(.club-book :is(.external-link-icon, .mail-icon, svg)) {
+    width: 1.05rem !important;
+    height: 1.05rem !important;
+    margin-inline-start: 0.3em !important;
+    vertical-align: -0.22em !important;
   }
 
   .club-book {
@@ -580,7 +594,9 @@ const slotCount = clubs.length;
   /* The last word and its icon move as one unit, so the icon is never left on
      a line of its own, and the gap stays the shared inline icon gap. */
   .club-book-last {
-    white-space: nowrap;
+    /* The word and its icon stay together, but at enlarged text the word may
+       break rather than push the card sideways. At normal text nothing breaks. */
+    overflow-wrap: anywhere;
   }
 
   .club-book-last .external-link-icon {

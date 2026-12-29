@@ -223,3 +223,42 @@ for (const theme of ["day", "night"] as const) {
     }
   });
 }
+
+
+// Nick, 29 Dec: at 200% text the club filter chips must reflow, never overlap.
+// The spill check above cannot see this: a chip whose label is wider than its
+// grid column keeps its own box inside the screen and draws over its neighbour.
+for (const theme of ["day", "night"] as const) {
+  test(`${theme} mode: club filter chips never overlap at 320px with 200% text`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.addInitScript((mode) => {
+      localStorage.setItem("foa-theme", mode);
+      localStorage.setItem("foa-cookie-preferences", "essential");
+    }, theme);
+    await page.goto("/clubs/?when=before");
+    await useLargeText(page);
+    const problems = await page.evaluate(() => {
+      // Measure the label itself, not the pill: an oversized label keeps its
+      // pill inside the column and paints over the next pill's label.
+      const labels = [...document.querySelectorAll<HTMLElement>(".clubs-chip")].filter((chip) => chip.offsetParent !== null).map((chip) => {
+        const pill = chip.getBoundingClientRect();
+        const text = (chip.querySelector(".clubs-chip-label") ?? chip).getBoundingClientRect();
+        return { name: chip.textContent?.trim() ?? "", pill, text };
+      });
+      const found: string[] = [];
+      for (let i = 0; i < labels.length; i += 1) {
+        const a = labels[i];
+        if (a.text.left < a.pill.left - 0.5 || a.text.right > a.pill.right + 0.5) found.push(`"${a.name}" spills out of its pill`);
+        if (a.text.right > innerWidth + 0.5 || a.text.left < -0.5) found.push(`"${a.name}" ends off screen`);
+        for (let j = i + 1; j < labels.length; j += 1) {
+          const b = labels[j];
+          const overlapX = Math.min(a.text.right, b.text.right) - Math.max(a.text.left, b.text.left);
+          const overlapY = Math.min(a.text.bottom, b.text.bottom) - Math.max(a.text.top, b.text.top);
+          if (overlapX > 0.5 && overlapY > 0.5) found.push(`"${a.name}" overlaps "${b.name}"`);
+        }
+      }
+      return found;
+    });
+    expect(problems, "club filter chips overlap or leave the screen").toEqual([]);
+  });
+}
