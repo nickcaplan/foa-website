@@ -41,7 +41,7 @@ const slotCount = clubs.length;
   <section class="content-section content-section--compact clubs-intro">
     <div class="site-width">
       <div class="clubs-summary">
-        <p class="clubs-count" role="status" data-clubs-status><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
+        <p class="clubs-count" role="status" data-clubs-status><strong>{slotCount} clubs</strong> from {clubProviders.length} providers.</p>
         <button type="button" class="clubs-clear" data-clubs-clear hidden aria-label="Clear filters">Clear</button>
       </div>
       <div class="clubs-filter" data-clubs-filter hidden>
@@ -212,9 +212,15 @@ const slotCount = clubs.length;
           status.innerHTML = defaultSummary;
           return;
         }
+        // Kept short enough to stay on one line, so filtering never changes the
+        // row's height and nothing below it moves.
+        const summarise = (items: string[], all: number, many: string) =>
+          items.length === all ? many : items.length > 3 ? `${items.length} days` : list(items);
+        const days = [...chosenDays].map((day) => label(day).slice(0, 3));
+        const years = [...chosenYears].sort();
         const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
-        if (chosenDays.size) parts.push(list([...chosenDays].map((day) => label(day).slice(0, 3))));
-        if (chosenYears.size) parts.push(`Year ${list([...chosenYears].sort())}`);
+        if (days.length) parts.push(days.length === dayButtons.length ? "Mon-Fri" : days.length > 3 ? `${days.length} days` : list(days));
+        if (years.length) parts.push(years.length === yearButtons.length ? "all years" : years.length > 3 ? `${years.length} years` : years.map((year) => `Y${year}`).join(" and "));
         status.textContent = parts.join(" · ");
       };
 
@@ -256,7 +262,9 @@ const slotCount = clubs.length;
      Clear appears beside it, never on a row of its own. */
   .clubs-summary {
     display: flex;
-    flex-wrap: wrap;
+    /* One line, no wrapping: Clear stays beside the count and the row keeps its
+       height, so filtering never pushes the cards down. */
+    flex-wrap: nowrap;
     align-items: baseline;
     gap: 0.3rem 0.75rem;
     margin: 0 0 0.9rem;
@@ -265,6 +273,12 @@ const slotCount = clubs.length;
   .clubs-count {
     margin: 0;
     color: var(--ink-soft);
+    /* One line, always: the row must not change height when a filter is used. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   .clubs-count strong {
@@ -366,7 +380,6 @@ const slotCount = clubs.length;
   }
 
   .clubs-clear {
-    padding: 0.2rem 0.6rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: none;
@@ -375,6 +388,10 @@ const slotCount = clubs.length;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
+    /* After font: inherit, so the line box stays no taller than the count line
+       beside it and the row never grows when Clear appears. */
+    line-height: 1.3;
+    padding: 0.05rem 0.55rem;
   }
 
   .clubs-empty {

@@ -173,7 +173,7 @@ export const clubs: Club[] = [
     yearsLabel: "Years 2 to 6",
     dates: "14 January to 18 March (9 weeks, no session 18 February)",
     cost: "£70 for 9 weeks",
-    booking: { label: "Booked through the school" },
+    booking: { label: "markjosse@hotmail.com", href: "mailto:markjosse@hotmail.com" },
     note: "Paid by bank transfer; the provider sends the details with the booking request.",
   },
   {

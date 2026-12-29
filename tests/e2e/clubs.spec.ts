@@ -22,20 +22,20 @@ test("the year and day filters are multi-select, and hide the days they empty", 
   await expect(status).toContainText("17 clubs from 9 providers");
 
   await page.getByRole("button", { name: /^Year 1,/ }).click();
-  await expect(status).toHaveText("7 clubs · Year 1");
+  await expect(status).toHaveText("7 clubs · Y1");
   await expect(cards(page).locator("visible=true")).toHaveCount(7);
   // Year 1 has nothing on a Monday, so that whole day leaves the page.
   await expect(page.locator("#monday")).toBeHidden();
 
   await page.getByRole("button", { name: /^Year 6,/ }).click();
-  await expect(status).toHaveText("16 clubs · Year 1 and 6");
+  await expect(status).toHaveText("16 clubs · Y1 and Y6");
   await expect(page.locator("#monday")).toBeVisible();
 
   // A second day joins the first rather than replacing it.
   await page.getByRole("button", { name: /^Tuesday,/ }).click();
-  await expect(status).toHaveText("4 clubs · Tue · Year 1 and 6");
+  await expect(status).toHaveText("4 clubs · Tue · Y1 and Y6");
   await page.getByRole("button", { name: /^Thursday,/ }).click();
-  await expect(status).toHaveText("7 clubs · Tue and Thu · Year 1 and 6");
+  await expect(status).toHaveText("7 clubs · Tue and Thu · Y1 and Y6");
   await expect(page.locator("#monday")).toBeHidden();
   await expect(page.locator("#wednesday")).toBeHidden();
 
@@ -50,11 +50,12 @@ test("every booking route is a link to the provider or plain wording", async ({ 
   const links = page.locator("[data-club] a.club-book");
   await expect(links.first()).toHaveAttribute("target", "_blank");
   await expect(links.first()).toHaveAttribute("rel", "noopener noreferrer");
-  // Chess has no booking address in the school's document, so it says so.
-  await expect(page.locator("[data-club] .club-book--none").first()).toContainText("Booked through the school");
+  // Chess books by email with the provider, as the school's list says.
+  const chess = page.locator("[data-club]").filter({ hasText: "Chess" }).first();
+  await expect(chess.locator("a.club-book--email")).toHaveAttribute("href", "mailto:markjosse@hotmail.com");
   // The Art Club rows book by email, and show the address rather than the letter.
   const emails = page.locator("[data-club] a.club-book--email");
-  await expect(emails).toHaveCount(2);
+  await expect(emails).toHaveCount(3); // both Art Club rows plus chess
   await expect(emails.first()).toHaveAttribute("href", "mailto:ourartclub4fun@gmail.com");
 });
 
@@ -113,17 +114,38 @@ test("the filter lives in the address, so a filtered list can be shared and relo
   await page.getByRole("button", { name: /^Year 1,/ }).click();
   await page.getByRole("button", { name: /^Tuesday,/ }).click();
   await expect(page).toHaveURL(/\?day=tue&year=1$/);
-  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Year 1");
+  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Y1");
 
   await page.reload();
-  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Year 1");
+  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Y1");
   await expect(page.getByRole("button", { name: /^Tuesday,/ })).toHaveAttribute("aria-pressed", "true");
 
   // A hand-typed or shared link with the long day name works too.
   await page.goto("/clubs/?day=mon,thu&year=2");
-  await expect(page.locator("[data-clubs-status]")).toHaveText("3 clubs · Mon and Thu · Year 2");
+  await expect(page.locator("[data-clubs-status]")).toHaveText("3 clubs · Mon and Thu · Y2");
 
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page).toHaveURL(/\/clubs\/$/);
   await expect(page.locator("[data-clubs-status]")).toContainText("17 clubs from 9 providers");
+});
+
+test("filtering never moves the page below the status line", async ({ page }) => {
+  for (const width of [320, 390, 1440]) {
+    await open(page, width);
+    const top = () => page.evaluate(() => Math.round(document.querySelector("#monday h2").getBoundingClientRect().top));
+    const summary = () => page.evaluate(() => Math.round(document.querySelector(".clubs-summary").getBoundingClientRect().height));
+    const before = { top: await top(), summary: await summary() };
+    await page.getByRole("button", { name: /^Year 3,/ }).click();
+    await expect(page.locator("[data-clubs-status]")).toContainText("Y3");
+    const after = { top: await top(), summary: await summary() };
+    expect(after.top, `${width}px: the day heading does not move when a filter is used`).toBe(before.top);
+    expect(after.summary, `${width}px: the status row keeps its height`).toBe(before.summary);
+
+    // Every day and every year at once is the longest the line can get.
+    for (const name of [/^Monday,/, /^Tuesday,/, /^Wednesday,/, /^Thursday,/, /^Friday,/]) {
+      const chip = page.getByRole("button", { name });
+      if (await chip.isEnabled()) await chip.click();
+    }
+    expect(await summary(), `${width}px: the status row still keeps its height`).toBe(before.summary);
+  }
 });
