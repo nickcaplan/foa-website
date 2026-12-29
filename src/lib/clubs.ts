@@ -6,7 +6,7 @@
 export const clubTerm = {
   label: "Spring term 2027",
   starts: "11 January 2027",
-  ends: "18 March 2027",
+  ends: "19 March 2027",
 } as const;
 
 export const clubDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
@@ -49,7 +49,7 @@ export const clubs: Club[] = [
     provider: "Future Champs",
     years: [3, 4, 5, 6],
     yearsLabel: "Years 3 to 6",
-    dates: "11 January to 8 March (8 weeks)",
+    dates: "11 January to 15 March (8 weeks)",
     cost: "£72 for 8 weeks",
     booking: { label: "Future Champs", href: futureChamps },
   },
@@ -72,7 +72,7 @@ export const clubs: Club[] = [
     provider: "Future Champs",
     years: [3, 4, 5, 6],
     yearsLabel: "Key Stage 2, Years 3 to 6",
-    dates: "12 January to 2 March (8 weeks)",
+    dates: "12 January to 16 March (8 weeks)",
     cost: "£72 for 8 weeks",
     booking: { label: "Future Champs", href: futureChamps },
   },
@@ -83,8 +83,8 @@ export const clubs: Club[] = [
     provider: "Mini Dance Performers",
     years: [1, 2],
     yearsLabel: "Years 1 and 2",
-    dates: "12 January to 16 March (9 weeks)",
-    cost: "£76 for 9 weeks",
+    dates: "12 January to 16 March (8 weeks)",
+    cost: "£76 for 8 weeks",
     booking: { label: "Mini Dance Performers", href: miniDance },
   },
   {

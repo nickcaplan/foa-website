@@ -58,7 +58,7 @@ test("the page states the term and that the FOA takes no bookings", async () => 
   const text = visible(html).replace(/\s+/g, " ");
   // Nick, 29 Dec: dates on the page read as ordinals.
   assert.match(text, /11th January 2027/);
-  assert.match(text, /18th March 2027/);
+  assert.match(text, /19th March 2027/);
   assert.match(text, /12th, 19th and 26th January, 2nd and 9th February/);
   assert.match(text, /The FOA does not take club bookings or payments/);
   assert.equal(clubNotes.length >= 1, true);
