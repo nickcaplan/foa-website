@@ -19,7 +19,10 @@ const days = clubDays.map((day) => ({ day, slots: clubsOn(day) }));
 // it: the icon is glued to that word, so it is never stranded on its own line.
 const splitLabel = (label: string) => {
   const match = label.match(/^(.*?)(\S+)$/s);
-  return match ? { head: match[1], last: match[2] } : { head: "", last: label };
+  const word = match ? match[2] : label;
+  // The last two letters travel with the icon, so the icon can never be left
+  // alone on a line at enlarged text while the word can still break.
+  return { head: match ? match[1] : "", last: word.slice(0, -2), tail: word.slice(-2) };
 };
 const slotCount = clubs.length;
 ---
@@ -95,11 +98,11 @@ const slotCount = clubs.length;
                   <dd>
                     {club.booking.href ? (
                       club.booking.href.startsWith("http") ? (
-                        <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{splitLabel(club.booking.label).head}<span class="club-book-last">{splitLabel(club.booking.label).last}<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{splitLabel(club.booking.label).head}<span class="club-book-last">{splitLabel(club.booking.label).last}<span class="club-book-tail">{splitLabel(club.booking.label).tail}<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
-                        </svg></span><span class="visually-hidden"> (opens in a new tab)</span></a>
+                        </svg></span></span><span class="visually-hidden"> (opens in a new tab)</span></a>
                       ) : (
-                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label.split("@")[0]}@<wbr />{club.booking.label.split("@")[1]}<MailIcon /><span class="visually-hidden"> (opens your email app)</span></a>
+                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label.split("@")[0]}@<wbr />{club.booking.label.split("@")[1].slice(0, -2)}<span class="club-book-tail">{club.booking.label.split("@")[1].slice(-2)}<MailIcon /></span><span class="visually-hidden"> (opens your email app)</span></a>
                       )
                     ) : (
                       <span class="club-book club-book--none">{club.booking.label}</span>
@@ -596,9 +599,14 @@ const slotCount = clubs.length;
   /* The last word and its icon move as one unit, so the icon is never left on
      a line of its own, and the gap stays the shared inline icon gap. */
   .club-book-last {
-    /* The word and its icon stay together, but at enlarged text the word may
-       break rather than push the card sideways. At normal text nothing breaks. */
+    /* The word may break inside itself at enlarged text, but its last letters
+       and the icon are held together in one nowrap span, so the icon can never
+       be left on a line of its own. */
     overflow-wrap: anywhere;
+  }
+
+  .club-book-tail {
+    white-space: nowrap;
   }
 
   .club-book-last .external-link-icon {
