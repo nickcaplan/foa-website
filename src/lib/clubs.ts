@@ -16,9 +16,8 @@ export type ClubDay = (typeof clubDays)[number];
 export interface ClubBooking {
   /** Text shown after "Book". */
   label: string;
-  /** A public web page for the provider. Providers that only take bookings by
-   *  email are described in words: the site publishes only approved FOA
-   *  addresses, never a third party's. */
+  /** Where to book: a public provider page, or the provider's own booking
+   *  address, which the page shows as the link a parent needs. */
   href?: string;
 }
 
@@ -50,7 +49,8 @@ export const clubs: Club[] = [
     provider: "Future Champs",
     years: [3, 4, 5, 6],
     yearsLabel: "Years 3 to 6",
-    cost: "£72 a term",
+    dates: "11 January to 8 March (8 weeks)",
+    cost: "£72 for 8 weeks",
     booking: { label: "Future Champs", href: futureChamps },
   },
   {
@@ -60,8 +60,8 @@ export const clubs: Club[] = [
     provider: "Theatre Works, at the Harmony Centre",
     years: [3, 4, 5, 6],
     yearsLabel: "Years 3 to 6",
-    dates: "11 January to 15 March",
-    cost: "£72",
+    dates: "11 January to 15 March (8 weeks)",
+    cost: "£72 for 8 weeks",
     booking: { label: "Theatre Works", href: "https://theatreworks.biz/classes" },
     note: "No Key Stage 1 group this term.",
   },
@@ -72,7 +72,8 @@ export const clubs: Club[] = [
     provider: "Future Champs",
     years: [3, 4, 5, 6],
     yearsLabel: "Key Stage 2, Years 3 to 6",
-    cost: "£72 a term",
+    dates: "12 January to 2 March (8 weeks)",
+    cost: "£72 for 8 weeks",
     booking: { label: "Future Champs", href: futureChamps },
   },
   {
@@ -83,7 +84,7 @@ export const clubs: Club[] = [
     years: [1, 2],
     yearsLabel: "Years 1 and 2",
     dates: "12 January to 16 March (9 weeks)",
-    cost: "£76",
+    cost: "£76 for 9 weeks",
     booking: { label: "Mini Dance Performers", href: miniDance },
   },
   {
@@ -115,7 +116,8 @@ export const clubs: Club[] = [
     provider: "Future Champs",
     years: [3, 4, 5, 6],
     yearsLabel: "Key Stage 2, Years 3 to 6",
-    cost: "£81 a term",
+    dates: "13 January to 17 March (9 weeks)",
+    cost: "£81 for 9 weeks",
     booking: { label: "Future Champs", href: futureChamps },
   },
   {
@@ -126,7 +128,7 @@ export const clubs: Club[] = [
     years: [2, 3, 4, 5, 6],
     yearsLabel: "Years 2 to 6",
     dates: "13 January to 10 March (8 weeks)",
-    cost: "£56, which is £7 a class",
+    cost: "£56 for 8 weeks",
     booking: { label: "Primary Moves Dance", href: "https://primary-moves-dance.classforkids.io/info/158" },
   },
   {
@@ -137,7 +139,7 @@ export const clubs: Club[] = [
     years: [1, 2],
     yearsLabel: "Years 1 and 2",
     dates: "13 January to 17 March (9 weeks)",
-    cost: "£108 returning students, £124.99 first-timers, including the activity book and CD",
+    cost: "£108 for 9 weeks returning students, £124.99 first-timers, including the activity book and CD",
     booking: { label: "Spanish Amigos", href: spanish },
   },
   {
@@ -148,7 +150,7 @@ export const clubs: Club[] = [
     years: [3, 4, 5, 6],
     yearsLabel: "Key Stage 2, Years 3 to 6",
     dates: "13 January to 17 March (9 weeks)",
-    cost: "£108 returning students, £124.99 first-timers",
+    cost: "£108 for 9 weeks returning students, £124.99 first-timers",
     booking: { label: "Spanish Amigos", href: spanish },
   },
   {
@@ -159,7 +161,7 @@ export const clubs: Club[] = [
     years: [3, 4, 5],
     yearsLabel: "Years 3 to 5",
     dates: "13 January to 17 March (9 weeks)",
-    cost: "£85.50",
+    cost: "£85.50 for 9 weeks",
     booking: { label: "Mini Dance Performers", href: miniDance },
   },
   {
@@ -181,8 +183,8 @@ export const clubs: Club[] = [
     provider: "KG Coaching",
     years: [1, 2, 3, 4, 5, 6],
     yearsLabel: "All years",
-    dates: "14 January to 18 March (9 sessions)",
-    cost: "From £7.50 a session, about £67.50 for the term",
+    dates: "14 January to 18 March (9 weeks)",
+    cost: "£67.50 for 9 weeks",
     booking: { label: "KG Coaching", href: kgCoaching },
   },
   {
@@ -192,7 +194,8 @@ export const clubs: Club[] = [
     provider: "Future Champs",
     years: [1, 2],
     yearsLabel: "Key Stage 1, Years 1 and 2",
-    cost: "£81 a term",
+    dates: "14 January to 18 March (9 weeks)",
+    cost: "£81 for 9 weeks",
     booking: { label: "Future Champs", href: futureChamps },
   },
   {
@@ -202,7 +205,8 @@ export const clubs: Club[] = [
     provider: "Future Champs",
     years: [1, 2, 3, 4, 5, 6],
     yearsLabel: "Years 1 to 6",
-    cost: "£81 a term",
+    dates: "15 January to 19 March (9 weeks)",
+    cost: "£81 for 9 weeks",
     booking: { label: "Future Champs", href: futureChamps },
   },
   {
@@ -212,8 +216,8 @@ export const clubs: Club[] = [
     provider: "Mrs Brant",
     years: [1],
     yearsLabel: "Year 1",
-    dates: "11 January to 15 March (9 weeks)",
-    cost: "£81 a term, plus £30 for the activity book and audio for new starters",
+    dates: "15 January to 19 March (9 weeks)",
+    cost: "£81 for 9 weeks, plus £30 for the activity book and audio for new starters",
     booking: { label: "Protege Francais", href: french },
   },
   {
@@ -223,8 +227,8 @@ export const clubs: Club[] = [
     provider: "Mrs Brant",
     years: [4, 5, 6],
     yearsLabel: "Years 4 to 6",
-    dates: "11 January to 15 March (9 weeks)",
-    cost: "£81 a term, plus £30 for new starters",
+    dates: "15 January to 19 March (9 weeks)",
+    cost: "£81 for 9 weeks, plus £30 for new starters",
     booking: { label: "Protege Francais", href: french },
   },
 ];

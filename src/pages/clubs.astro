@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
+import MailIcon from "../components/MailIcon.astro";
 import {
   clubDays,
   clubNotes,
@@ -46,12 +47,12 @@ const slotCount = clubs.length;
       <div class="clubs-filter" data-clubs-filter hidden>
         <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
           {days.map(({ day }) => (
-            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false">{day.slice(0, 3)}</button>
+            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false"><span class="clubs-chip-label">{day.slice(0, 3)}</span></button>
           ))}
         </div>
         <div class="clubs-filter-row clubs-filter-row--years" role="group" aria-label="Filter by year group" data-clubs-year>
           {clubYearGroups.map((year) => (
-            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}>Y{year}</button>
+            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}><span class="clubs-chip-label">Y{year}</span></button>
           ))}
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
@@ -95,7 +96,7 @@ const slotCount = clubs.length;
                           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
                         </svg></span><span class="visually-hidden"> (opens in a new tab)</span></a>
                       ) : (
-                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label.split("@")[0]}@<wbr />{club.booking.label.split("@")[1]}<span class="visually-hidden"> (opens your email app)</span></a>
+                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label.split("@")[0]}@<wbr />{club.booking.label.split("@")[1]}<MailIcon /><span class="visually-hidden"> (opens your email app)</span></a>
                       )
                     ) : (
                       <span class="club-book club-book--none">{club.booking.label}</span>
@@ -275,6 +276,9 @@ const slotCount = clubs.length;
     display: grid;
     gap: 0.45rem;
     margin-bottom: 0.5rem;
+    /* Keeps the chips a sensible size on a wide screen instead of stretching
+       five of them across the whole page. */
+    max-width: 40rem;
   }
 
   .clubs-filter-row {
@@ -309,10 +313,17 @@ const slotCount = clubs.length;
 
   .clubs-chip {
     display: inline-flex;
-    align-items: baseline;
+    /* Centred both ways. A baseline-aligned label sat high in the pill, and the
+       font's own ascent leaves the ink a hair high even when the line box is
+       centred, so the padding is nudged by a fraction to sit the words optically
+       in the middle. */
+    align-items: center;
     justify-content: center;
+    text-align: center;
+    line-height: 1;
     min-width: 0;
-    min-height: 2.25rem;
+    /* 44px tap target, and the label stays centred in it. */
+    min-height: 2.75rem;
     padding: 0.3rem 0.7rem;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -323,6 +334,12 @@ const slotCount = clubs.length;
     line-height: 1.3;
     text-decoration: none;
     cursor: pointer;
+  }
+
+  /* An inline-block label centres properly inside the pill; a bare text node
+     sat high because the button's flex line used the font's own metrics. */
+  .clubs-chip-label {
+    display: inline-block;
   }
 
   .clubs-chip:hover {
@@ -468,6 +485,14 @@ const slotCount = clubs.length;
      mid-name when it does have to wrap. */
   .club-book--email {
     overflow-wrap: anywhere;
+  }
+
+  .club-book--email .mail-icon,
+  .club-book--email svg {
+    width: 1em;
+    height: 1em;
+    margin-inline-start: 0.3em;
+    vertical-align: -0.12em;
   }
 
   .club-book {
