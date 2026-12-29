@@ -16,23 +16,32 @@ test("the clubs page lists all 17 slots by day", async ({ page }) => {
   }
 });
 
-test("choosing a year group shows only that year's clubs and hides empty days", async ({ page }) => {
+test("the year and day filters are multi-select, and hide the days they empty", async ({ page }) => {
   await open(page);
   const status = page.locator("[data-clubs-status]");
-  await expect(status).toHaveText("Showing all 17 clubs.");
+  await expect(status).toHaveText("");
 
-  await page.selectOption("[data-clubs-year]", "1");
-  await expect(status).toHaveText("Showing 7 clubs open to Year 1.");
+  await page.getByRole("button", { name: "Year 1" }).click();
+  await expect(status).toHaveText("7 clubs · Year 1");
   await expect(cards(page).locator("visible=true")).toHaveCount(7);
   // Year 1 has nothing on a Monday, so that whole day leaves the page.
   await expect(page.locator("#monday")).toBeHidden();
 
-  await page.selectOption("[data-clubs-year]", "6");
-  await expect(status).toHaveText("Showing 11 clubs open to Year 6.");
+  await page.getByRole("button", { name: "Year 6" }).click();
+  await expect(status).toHaveText("16 clubs · Year 1 and 6");
   await expect(page.locator("#monday")).toBeVisible();
 
-  await page.selectOption("[data-clubs-year]", "all");
-  await expect(status).toHaveText("Showing all 17 clubs.");
+  // A second day joins the first rather than replacing it.
+  await page.getByRole("button", { name: "Tue", exact: true }).click();
+  await expect(status).toHaveText("4 clubs · Tue · Year 1 and 6");
+  await page.getByRole("button", { name: "Thu", exact: true }).click();
+  await expect(status).toHaveText("7 clubs · Tue and Thu · Year 1 and 6");
+  await expect(page.locator("#monday")).toBeHidden();
+  await expect(page.locator("#wednesday")).toBeHidden();
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(status).toHaveText("");
+  await expect(cards(page).locator("visible=true")).toHaveCount(17);
   await expect(page.locator("#monday")).toBeVisible();
 });
 
@@ -41,5 +50,45 @@ test("every booking route is a link to the provider or plain wording", async ({ 
   const links = page.locator("[data-club] a.club-book");
   await expect(links.first()).toHaveAttribute("target", "_blank");
   await expect(links.first()).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(page.locator("[data-club] .club-book--none").first()).toContainText("school clubs letter");
+  // Chess has no booking address in the school's document, so it says so.
+  await expect(page.locator("[data-club] .club-book--none").first()).toContainText("Booked through the school");
+  // The Art Club rows book by email, and show the address rather than the letter.
+  const emails = page.locator("[data-club] a.club-book--email");
+  await expect(emails).toHaveCount(2);
+  await expect(emails.first()).toHaveAttribute("href", "mailto:ourartclub4fun@gmail.com");
+});
+
+test("a booking address shares its label's line at phone width, and no card ends in empty space", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await open(page, width);
+
+    if (width === 390) {
+      const rows = await page.locator("[data-club] .club-book--email").evaluateAll((links) =>
+        links.map((link) => {
+          const row = link.closest("div") as HTMLElement;
+          const label = row.querySelector("dt") as HTMLElement;
+          return {
+            sharesLine: Math.abs(link.getBoundingClientRect().top - label.getBoundingClientRect().top) < 12,
+            rowHeight: Math.round(row.getBoundingClientRect().height),
+          };
+        }),
+      );
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) {
+        expect(row.sharesLine, "the address shares its label's line").toBe(true);
+        expect(row.rowHeight, "the booking row is one line tall").toBeLessThanOrEqual(40);
+      }
+    }
+
+    // Nick, 29 Dec: a card must not carry empty space below its last line.
+    const slack = await page.locator("[data-club]").evaluateAll((all) =>
+      all.map((card) => {
+        const box = card.getBoundingClientRect();
+        const last = [...card.children].filter((child) => child.getBoundingClientRect().height > 0).pop() as HTMLElement;
+        const padding = parseFloat(getComputedStyle(card).paddingBottom);
+        return Math.round(box.bottom - last.getBoundingClientRect().bottom - padding);
+      }),
+    );
+    expect(Math.max(...slack), `no card ends in empty space at ${width}px`).toBeLessThanOrEqual(1);
+  }
 });

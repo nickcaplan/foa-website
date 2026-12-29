@@ -24,6 +24,11 @@ import { withBase } from "../lib/urls";
     gtag?: (...args: unknown[]) => void;
   };
 
+  // Preview hosts (Cloudflare Pages, Netlify and Render previews) run the site
+  // as if analytics had been declined: no prompt, no gtag, no cookies. The flag
+  // is set in the head by PreviewHostInit so the panel never flashes up first.
+  const isPreviewHost = document.documentElement.dataset.previewHost === "true";
+
   const getPreference = () => {
     try {
       return window.localStorage.getItem(storageKey);
@@ -54,6 +59,7 @@ import { withBase } from "../lib/urls";
   };
 
   const loadAnalytics = () => {
+    if (isPreviewHost) return;
     if (analyticsWindow.gtag) {
       sendAnalyticsConsent("granted");
       return;
@@ -110,7 +116,11 @@ import { withBase } from "../lib/urls";
   };
 
   const savedPreference = getPreference();
-  if (savedPreference) {
+  if (isPreviewHost) {
+    // Nothing to ask and nothing to measure on a preview: treat it as declined.
+    disableAnalytics();
+    announcePreference("essential");
+  } else if (savedPreference) {
     if (savedPreference === "analytics") loadAnalytics();
     else disableAnalytics();
     announcePreference(savedPreference);

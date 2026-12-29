@@ -86,7 +86,7 @@ const slotCount = clubs.length;
                   <dt>Cost</dt>
                   <dd>{club.cost}</dd>
                 </div>
-                <div class:list={[{ "club-fact--email": club.booking.href?.startsWith("mailto:") }]}>
+                <div>
                   <dt>Book</dt>
                   <dd>
                     {club.booking.href ? (
@@ -95,7 +95,7 @@ const slotCount = clubs.length;
                           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
                         </svg></span><span class="visually-hidden"> (opens in a new tab)</span></a>
                       ) : (
-                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label}<span class="visually-hidden"> (opens your email app)</span></a>
+                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label.split("@")[0]}@<wbr />{club.booking.label.split("@")[1]}<span class="visually-hidden"> (opens your email app)</span></a>
                       )
                     ) : (
                       <span class="club-book club-book--none">{club.booking.label}</span>
@@ -400,14 +400,9 @@ const slotCount = clubs.length;
     color: var(--ink-soft);
   }
 
-  /* An email address gets the full card width on its own line: it fits there at
-     normal sizes, and only breaks if it truly has to. */
-  .club-fact--email {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.1rem;
-  }
-
+  /* A booking address shares the line with its label when it fits, and drops
+     to its own line only when it cannot. It breaks after the @ rather than
+     mid-name when it does have to wrap. */
   .club-book--email {
     overflow-wrap: anywhere;
   }
