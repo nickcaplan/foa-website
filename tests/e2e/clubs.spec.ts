@@ -320,3 +320,44 @@ test("the chip rows end well clear of the first weekday heading", async ({ page 
     }
   }
 });
+
+test("every chip group counts against the other two choices", async ({ page }) => {
+  // Reviewer, 29 Dec: with Year 1 and Before school chosen, Wednesday stayed
+  // enabled claiming one club while the list showed none. Every chip must agree
+  // with the cards it would leave, in all three groups.
+  const checkChips = async (context: string) => {
+    const chips = await page.locator(".clubs-chip").evaluateAll((all) =>
+      all.map((chip) => ({
+        name: chip.getAttribute("aria-label") ?? "",
+        disabled: (chip as HTMLButtonElement).disabled,
+      })),
+    );
+    for (const chip of chips) {
+      const count = Number(chip.name.match(/(\d+) clubs?$/)?.[1] ?? -1);
+      expect(count, `${context}: "${chip.name}" says how many it would leave`).toBeGreaterThanOrEqual(0);
+      expect(chip.disabled, `${context}: "${chip.name}" is ${count === 0 ? "offered switched off" : "enabled"}`).toBe(count === 0);
+    }
+    const statusCount = Number((await page.locator("[data-clubs-status]").textContent())?.match(/^(\d+)/)?.[1] ?? -1);
+    const visible = await page.locator("[data-club]:visible").count();
+    expect(visible, `${context}: the status count matches the cards shown`).toBe(statusCount);
+  };
+
+  await open(page);
+  await page.getByRole("button", { name: /^Year 1,/ }).click();
+  await page.getByRole("button", { name: /^Before school,/ }).click();
+  await expect(page.locator("[data-clubs-status]")).toHaveText("4 clubs · Y1 · before");
+  await expect(page.getByRole("button", { name: /^Wednesday, 0 clubs/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Monday, 0 clubs/ })).toBeDisabled();
+  await checkChips("Y1 + before school");
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: /^Wednesday,/ }).click();
+  await page.getByRole("button", { name: /^Year 1,/ }).click();
+  await checkChips("Wednesday + Y1");
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: /^Thursday,/ }).click();
+  await page.getByRole("button", { name: /^Year 4,/ }).click();
+  await page.getByRole("button", { name: /^Before school,/ }).click();
+  await checkChips("Thursday + Y4 + before school");
+});
