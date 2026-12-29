@@ -47,6 +47,12 @@ const slotCount = clubs.length;
         <button type="button" class="clubs-clear" data-clubs-clear hidden aria-label="Clear filters"><span class="clubs-chip-label">Clear</span></button>
       </div>
       <div class="clubs-filter" data-clubs-filter hidden>
+        <button type="button" class="clubs-filter-toggle" data-clubs-filter-toggle aria-expanded="false" aria-controls="clubs-filter-panel">
+          <svg class="clubs-filter-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"></path></svg>
+          <span class="clubs-filter-toggle-label">Filters</span>
+          <span class="clubs-filter-toggle-picks" data-clubs-filter-picks hidden></span>
+        </button>
+        <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
         <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
           {days.map(({ day }) => (
             <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false"><span class="clubs-chip-label">{day.slice(0, 3)}</span></button>
@@ -62,6 +68,7 @@ const slotCount = clubs.length;
           <button type="button" class="clubs-chip clubs-chip--when" data-when="during" aria-pressed="false" aria-label="During school"><span class="clubs-chip-label">During school</span></button>
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -138,12 +145,28 @@ const slotCount = clubs.length;
     const dayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-day]"));
     const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-year]"));
     const whenButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button[data-when]"));
+    const filterToggle = document.querySelector<HTMLButtonElement>("[data-clubs-filter-toggle]");
+    const filterPanel = document.querySelector<HTMLElement>("[data-clubs-filter-panel]");
+    const filterPicks = document.querySelector<HTMLElement>("[data-clubs-filter-picks]");
+    // Phones start with the filters behind one button, so the clubs get the
+    // first screen; a wide screen has the room to show them.
+    const phoneQuery = window.matchMedia("(max-width: 47.99rem)");
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-club]"));
     const daySections = Array.from(document.querySelectorAll<HTMLElement>("[data-club-day]"));
 
-    if (filter && status && clear && empty && dayButtons.length && yearButtons.length && whenButtons.length) {
+    if (filter && status && clear && empty && filterToggle && filterPanel && filterPicks && dayButtons.length && yearButtons.length && whenButtons.length) {
       // The filter is an enhancement: without JavaScript every club stays listed.
       filter.hidden = false;
+      // A function declaration, not an arrow in a const: the build's minifier
+      // renamed the arrow onto the toggle's own binding and the page threw a
+      // temporal-dead-zone error on load.
+      function setPanelOpen(open: boolean) {
+        filterPanel.hidden = !open;
+        filterToggle.setAttribute("aria-expanded", String(open));
+      }
+      setPanelOpen(!phoneQuery.matches);
+      filterToggle.addEventListener("click", () => setPanelOpen(filterPanel.hidden));
+      phoneQuery.addEventListener("change", () => setPanelOpen(!phoneQuery.matches));
       const defaultSummary = status.innerHTML;
       const chosenDays = new Set<string>();
       const chosenYears = new Set<string>();
@@ -241,6 +264,9 @@ const slotCount = clubs.length;
         empty.hidden = shown > 0;
         if (!active) {
           status.innerHTML = defaultSummary;
+          filterPicks.textContent = "";
+          filterPicks.hidden = true;
+          filterToggle.setAttribute("aria-label", "Filters");
           return;
         }
         // Kept short enough to stay on one line, so filtering never changes the
@@ -254,6 +280,12 @@ const slotCount = clubs.length;
         if (years.length && years.length < yearButtons.length) parts.push(years.length > 3 ? `${years.length} years` : years.map((year) => `Y${year}`).join(" and "));
         if (chosenWhens.size === 1) parts.push(chosenWhens.has("before") ? "before" : "during");
         status.textContent = parts.join(" · ");
+        // The button says what is picked, so a closed panel still tells a
+        // parent what they are looking at.
+        const chosen = [...days, ...years.map((year) => `Y${year}`), ...(chosenWhens.size === 1 ? [chosenWhens.has("before") ? "before" : "during"] : [])];
+        filterPicks.textContent = chosen.join(", ");
+        filterPicks.hidden = chosen.length === 0;
+        filterToggle.setAttribute("aria-label", chosen.length ? `Filters: ${chosen.join(", ")}` : "Filters");
       };
 
       const toggle = (set: Set<string>, value: string) => {
@@ -320,13 +352,72 @@ const slotCount = clubs.length;
   /* Inline, multi-select filters: day chips on one row, year chips on the next. */
   .clubs-filter {
     display: grid;
-    gap: 0.35rem;
+    min-width: 0;
+    gap: 0.5rem;
     /* 20px before the first weekday heading, so it reads as a heading rather
        than as part of the chip rows. QA measured 4px here. */
     margin-bottom: 1.25rem;
     /* Keeps the chips a sensible size on a wide screen instead of stretching
        five of them across the whole page. */
     max-width: 40rem;
+  }
+
+  .clubs-filter-panel {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  /* The button that holds the filters on a phone: a filter icon and what is
+     picked. Hidden on a wide screen, where the panel is always open. */
+  .clubs-filter-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--green);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  .clubs-filter-toggle:hover {
+    border-color: var(--green);
+  }
+
+  .clubs-filter-icon {
+    flex: 0 0 auto;
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  /* The button keeps one line and one height whatever is picked: the picks are
+     cut with an ellipsis rather than wrapped, so choosing a filter never moves
+     the cards below it. The full list stays in the accessible name. */
+  .clubs-filter-toggle {
+    /* Full width on a phone: a button that grows with its own label would widen
+       the filter grid and reflow the chips, which is a layout jump. The picks
+       truncate instead, and the full list stays in the accessible name. */
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .clubs-filter-toggle-label,
+  .clubs-filter-icon {
+    flex: 0 0 auto;
+  }
+
+  .clubs-filter-toggle-picks {
+    color: var(--heading);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .clubs-filter-row {
@@ -653,6 +744,12 @@ const slotCount = clubs.length;
      screen at enlarged text if it cannot break. */
   .clubs-note-list li {
     overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 47.99rem) {
+    .clubs-filter-toggle {
+      display: inline-flex;
+    }
   }
 
   @media (min-width: 48rem) {

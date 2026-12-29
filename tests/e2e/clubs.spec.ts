@@ -4,6 +4,16 @@ const open = async (page: import("@playwright/test").Page, width = 390) => {
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
   await page.goto("/clubs/");
+  await showFilters(page);
+};
+
+// Phones keep the filters behind one button; every test that picks a chip opens
+// them first, and the collapsed default has its own test.
+const showFilters = async (page: import("@playwright/test").Page) => {
+  const toggle = page.locator("[data-clubs-filter-toggle]");
+  if (await toggle.isVisible()) {
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  }
 };
 
 const cards = (page: import("@playwright/test").Page) => page.locator("[data-club]");
@@ -119,11 +129,13 @@ test("the filter lives in the address, so a filtered list can be shared and relo
   await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Y1");
 
   await page.reload();
+  await showFilters(page);
   await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Y1");
   await expect(page.getByRole("button", { name: /^Tuesday,/ })).toHaveAttribute("aria-pressed", "true");
 
   // A hand-typed or shared link with the long day name works too.
   await page.goto("/clubs/?day=mon,thu&year=2");
+  await showFilters(page);
   await expect(page.locator("[data-clubs-status]")).toHaveText("4 clubs · Mon and Thu · Y2");
 
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -156,9 +168,11 @@ test("the before and during school filter narrows the list with the day and year
 
   // A shared or hand-typed link sets the same choice, in words or in short.
   await page.goto("/clubs/?when=during&day=mon");
+  await showFilters(page);
   await expect(status).toHaveText("1 club · Mon · during");
   await expect(during).toHaveAttribute("aria-pressed", "true");
   await page.goto("/clubs/?when=before%20school");
+  await showFilters(page);
   await expect(status).toHaveText("9 clubs · before");
   await expect(before).toHaveAttribute("aria-pressed", "true");
 
@@ -360,4 +374,53 @@ test("every chip group counts against the other two choices", async ({ page }) =
   await page.getByRole("button", { name: /^Year 4,/ }).click();
   await page.getByRole("button", { name: /^Before school,/ }).click();
   await checkChips("Thursday + Y4 + before school");
+});
+
+test("phones keep the filters behind one button that says what is picked", async ({ page }) => {
+  // Nick, 29 Dec: on a phone the filters take as much room as a club card, so
+  // they collapse behind a button; a wide screen keeps them open.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+  await page.goto("/clubs/");
+
+  const toggle = page.locator("[data-clubs-filter-toggle]");
+  const panel = page.locator("[data-clubs-filter-panel]");
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(panel).toBeHidden();
+  await expect(toggle).toHaveAccessibleName("Filters");
+  // The clubs get the first screen: the first card is higher than with the panel open.
+  const collapsedTop = await page.locator("[data-club]").first().evaluate((card) => Math.round(card.getBoundingClientRect().top));
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(panel).toBeVisible();
+  const openTop = await page.locator("[data-club]").first().evaluate((card) => Math.round(card.getBoundingClientRect().top));
+  expect(openTop, "opening the panel moves the cards down by the panel, nothing else").toBeGreaterThan(collapsedTop);
+
+  await page.getByRole("button", { name: /^Year 4,/ }).click();
+  await page.getByRole("button", { name: /^Tuesday,/ }).click();
+  await expect(toggle).toHaveAccessibleName("Filters: Tue, Y4");
+  await expect(toggle).toContainText("Tue, Y4");
+
+  // Closing it keeps the choice, and a shared link opens with the button already describing it.
+  await toggle.click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Y4");
+  await page.goto("/clubs/?day=tue&year=4");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveAccessibleName("Filters: Tue, Y4");
+  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Y4");
+
+  // Clear empties the button's label too.
+  await toggle.click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(toggle).toHaveAccessibleName("Filters");
+
+  // A wide screen shows the chips and hides the button.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/clubs/");
+  await expect(page.locator("[data-clubs-filter-toggle]")).toBeHidden();
+  await expect(page.locator("[data-clubs-filter-panel]")).toBeVisible();
+  await expect(page.locator(".clubs-chip").first()).toBeVisible();
 });

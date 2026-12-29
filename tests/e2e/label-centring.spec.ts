@@ -27,6 +27,9 @@ test("every filter pill and button label is centred at phone and desktop widths"
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
       await page.goto("/clubs/?year=1&day=tue");
+      // Phones keep the filters behind a button; open them so the chips are on screen.
+      const toggle = page.locator("[data-clubs-filter-toggle]");
+      if (await toggle.isVisible()) await toggle.click();
       if (scale !== "100%") await page.evaluate((value) => (document.documentElement.style.fontSize = value), scale);
 
       for (const selector of [".clubs-chip", ".clubs-clear", ".clubs-page .button"]) {
@@ -43,6 +46,8 @@ test("filter pills are a 44px tap target and do not stretch across a wide screen
   await page.setViewportSize({ width: 390, height: 900 });
   await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
   await page.goto("/clubs/");
+  const toggle = page.locator("[data-clubs-filter-toggle]");
+  if (await toggle.isVisible()) await toggle.click();
   const phone = await page.locator(".clubs-chip").evaluateAll((chips) => chips.map((chip) => Math.round(chip.getBoundingClientRect().height)));
   for (const height of phone) expect(height).toBeGreaterThanOrEqual(44);
 
