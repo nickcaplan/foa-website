@@ -325,9 +325,13 @@ test("the chip rows end well clear of the first weekday heading", async ({ page 
         });
       }
       const gap = await page.evaluate(() => {
-        const lastRow = document.querySelector(".clubs-filter-row--when") as HTMLElement;
+        // On a phone the chips live in an overlay, so the air that matters is
+        // between the filter button and the heading.
+        const toggle = document.querySelector("[data-clubs-filter-toggle]") as HTMLElement;
+        const onPhone = getComputedStyle(toggle).display !== "none";
+        const last = onPhone ? toggle : (document.querySelector(".clubs-filter-row--when") as HTMLElement);
         const heading = document.querySelector("#monday .section-heading") as HTMLElement;
-        return heading.getBoundingClientRect().top - lastRow.getBoundingClientRect().bottom;
+        return heading.getBoundingClientRect().top - last.getBoundingClientRect().bottom;
       });
       expect(gap, `${width}px ${scale * 100}%: air between the chips and the Monday heading`).toBeGreaterThanOrEqual(16);
       expect(gap, `${width}px ${scale * 100}%: air between the chips and the Monday heading`).toBeLessThanOrEqual(24);
@@ -396,7 +400,8 @@ test("phones keep the filters behind one button that says what is picked", async
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(panel).toBeVisible();
   const openTop = await page.locator("[data-club]").first().evaluate((card) => Math.round(card.getBoundingClientRect().top));
-  expect(openTop, "opening the panel moves the cards down by the panel, nothing else").toBeGreaterThan(collapsedTop);
+  // The panel is an overlay: opening it must not move the clubs at all.
+  expect(openTop, "opening the panel does not move the cards").toBe(collapsedTop);
 
   await page.getByRole("button", { name: /^Year 4,/ }).click();
   await page.getByRole("button", { name: /^Tuesday,/ }).click();

@@ -49,7 +49,6 @@ const slotCount = clubs.length;
       <div class="clubs-filter" data-clubs-filter hidden>
         <button type="button" class="clubs-filter-toggle" data-clubs-filter-toggle aria-expanded="false" aria-controls="clubs-filter-panel">
           <svg class="clubs-filter-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"></path></svg>
-          <span class="clubs-filter-toggle-label">Filters</span>
           <span class="clubs-filter-toggle-picks" data-clubs-filter-picks hidden></span>
         </button>
         <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
@@ -67,8 +66,8 @@ const slotCount = clubs.length;
           <button type="button" class="clubs-chip clubs-chip--when" data-when="before" aria-pressed="false" aria-label="Before school"><span class="clubs-chip-label">Before school</span></button>
           <button type="button" class="clubs-chip clubs-chip--when" data-when="during" aria-pressed="false" aria-label="During school"><span class="clubs-chip-label">During school</span></button>
         </div>
-        <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
         </div>
+        <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
       </div>
     </div>
   </section>
@@ -157,15 +156,18 @@ const slotCount = clubs.length;
     if (filter && status && clear && empty && filterToggle && filterPanel && filterPicks && dayButtons.length && yearButtons.length && whenButtons.length) {
       // The filter is an enhancement: without JavaScript every club stays listed.
       filter.hidden = false;
-      // A function declaration, not an arrow in a const: the build's minifier
-      // renamed the arrow onto the toggle's own binding and the page threw a
-      // temporal-dead-zone error on load.
+      // Narrowed once here: TypeScript does not carry the guard's narrowing into
+      // a closure, and the minifier also renamed an arrow onto the toggle's own
+      // binding, which threw on load. A declaration over narrowed consts avoids
+      // both.
+      const toggleEl = filterToggle;
+      const panelEl = filterPanel;
       function setPanelOpen(open: boolean) {
-        filterPanel.hidden = !open;
-        filterToggle.setAttribute("aria-expanded", String(open));
+        panelEl.hidden = !open;
+        toggleEl.setAttribute("aria-expanded", String(open));
       }
       setPanelOpen(!phoneQuery.matches);
-      filterToggle.addEventListener("click", () => setPanelOpen(filterPanel.hidden));
+      toggleEl.addEventListener("click", () => setPanelOpen(panelEl.hidden));
       phoneQuery.addEventListener("change", () => setPanelOpen(!phoneQuery.matches));
       const defaultSummary = status.innerHTML;
       const chosenDays = new Set<string>();
@@ -266,7 +268,7 @@ const slotCount = clubs.length;
           status.innerHTML = defaultSummary;
           filterPicks.textContent = "";
           filterPicks.hidden = true;
-          filterToggle.setAttribute("aria-label", "Filters");
+          toggleEl.setAttribute("aria-label", "Filters");
           return;
         }
         // Kept short enough to stay on one line, so filtering never changes the
@@ -285,7 +287,7 @@ const slotCount = clubs.length;
         const chosen = [...days, ...years.map((year) => `Y${year}`), ...(chosenWhens.size === 1 ? [chosenWhens.has("before") ? "before" : "during"] : [])];
         filterPicks.textContent = chosen.join(", ");
         filterPicks.hidden = chosen.length === 0;
-        filterToggle.setAttribute("aria-label", chosen.length ? `Filters: ${chosen.join(", ")}` : "Filters");
+        toggleEl.setAttribute("aria-label", chosen.length ? `Filters: ${chosen.join(", ")}` : "Filters");
       };
 
       const toggle = (set: Set<string>, value: string) => {
@@ -749,6 +751,24 @@ const slotCount = clubs.length;
   @media (max-width: 47.99rem) {
     .clubs-filter-toggle {
       display: inline-flex;
+    }
+
+    .clubs-filter {
+      position: relative;
+    }
+
+    /* The panel overlays the cards instead of pushing them down: opening the
+       filters must not move the clubs. */
+    .clubs-filter-panel {
+      position: absolute;
+      inset-inline: 0;
+      top: calc(100% + 0.35rem);
+      z-index: 20;
+      padding: 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--paper);
+      box-shadow: var(--shadow);
     }
   }
 
