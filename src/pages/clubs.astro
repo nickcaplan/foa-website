@@ -51,7 +51,7 @@ const slotCount = clubs.length;
           ))}
         </div>
         <div class="clubs-filter-row clubs-filter-actions">
-          <button type="button" class="clubs-clear" data-clubs-clear hidden>Clear filters</button>
+          <button type="button" class="clubs-clear" data-clubs-clear hidden aria-label="Clear filters">Clear</button>
           <p class="clubs-filter-status" role="status" data-clubs-status></p>
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
@@ -161,10 +161,11 @@ const slotCount = clubs.length;
           status.textContent = "";
           return;
         }
+        // Short enough to sit on one line beside Clear, so the row never grows.
         const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
-        if (chosenDays.size) parts.push(`on ${list([...chosenDays].map(label))}`);
-        if (chosenYears.size) parts.push(`for Year ${list([...chosenYears].sort())}`);
-        status.textContent = `Showing ${parts.join(" ")}.`;
+        if (chosenDays.size) parts.push(list([...chosenDays].map(label)));
+        if (chosenYears.size) parts.push(`Year ${list([...chosenYears].sort())}`);
+        status.textContent = parts.join(" · ");
       };
 
       const toggle = (set: Set<string>, value: string) => {
@@ -265,12 +266,25 @@ const slotCount = clubs.length;
     color: var(--paper);
   }
 
+  /* The status and its Clear action share one row, which is always reserved so
+     applying a filter never pushes the content below it down. */
   .clubs-filter-actions {
-    gap: 0.75rem;
+    flex-wrap: nowrap;
+    min-height: 2.25rem;
+    gap: 0.6rem;
+  }
+
+  .clubs-filter-actions .clubs-filter-status {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .clubs-filter-actions .clubs-clear {
+    flex: none;
   }
 
   .clubs-clear {
-    padding: 0.25rem 0.7rem;
+    padding: 0.2rem 0.6rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: none;
