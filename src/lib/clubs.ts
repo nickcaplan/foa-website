@@ -170,10 +170,10 @@ export const clubs: Club[] = [
     provider: "Surrey Kings",
     years: [2, 3, 4, 5, 6],
     yearsLabel: "Years 2 to 6",
-    dates: "Restarts 14 January",
-    cost: "Unconfirmed",
+    dates: "14 January to 18 March (9 weeks, no session 18 February)",
+    cost: "£70 for 9 weeks",
     booking: { label: "Booked through the school" },
-    note: "The fee and how to pay are unconfirmed.",
+    note: "Paid by bank transfer; the provider sends the details with the booking request.",
   },
   {
     day: "Thursday",
@@ -240,7 +240,7 @@ export const clubYearGroups = [1, 2, 3, 4, 5, 6] as const;
 
 export const clubNotes = [
   "Book direct with each provider. The FOA does not take club bookings or payments.",
-  "Chess: the fee and how to pay are unconfirmed, and no end date has been given.",
+  "Chess is £70 for the nine-week term and runs on Thursdays from 14 January to 18 March, with no session in half term on 18 February. Payment is by bank transfer, arranged with the provider when the place is requested.",
   "Future Champs and Mini Dance give start dates only. All clubs finish by 18 March, the end of term.",
   "Our Art Club takes bookings by email at ourartclub4fun@gmail.com. The school's letter gives no booking address for chess, which it lists as booked through the school.",
   "Future Champs also runs pay-as-you-go lunchtime clubs at Ashley at £3 a day, Key Stage 1 11:30am - 12:15pm and Key Stage 2 12:15 - 1:10pm. These are not in the school's club list.",
