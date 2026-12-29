@@ -7,6 +7,7 @@ import { getCollection } from "astro:content";
 const PAGES = [
   { label: "Home", path: "/", summary: "the latest news, the current fundraising total and upcoming events" },
   { label: "What's On", path: "/whats-on/", summary: "school events, term by term, with dates and details" },
+  { label: "Spring clubs", path: "/clubs/", summary: "outside clubs at Ashley for the spring term, with times, year groups, costs and how to book" },
   { label: "Newsletter", path: "/newsletter/", summary: "the FOA newsletter, including the current issue and the archive" },
   { label: "Fundraising", path: "/fundraising/", summary: "what has been raised, what it pays for and this year's spending priorities" },
   { label: "Get Involved", path: "/get-involved/", summary: "ways to volunteer, attend meetings and support the FOA" },
