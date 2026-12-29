@@ -407,9 +407,16 @@ const slotCount = clubs.length;
   }
 
   @media (min-width: 48rem) {
+    /* Desktop: content-sized pills with normal padding, not six stretched columns. */
     .clubs-days {
       display: flex;
       flex-wrap: wrap;
+      width: auto;
+      gap: 0.4rem;
+    }
+
+    .clubs-day-filter {
+      padding: 0.4rem 0.95rem;
     }
 
     .club-list {
