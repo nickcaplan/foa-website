@@ -220,7 +220,9 @@ export const clubs: Club[] = [
     yearsLabel: "All years",
     dates: "14 January to 18 March",
     sessions: 9,
-    cost: "£67.50 for 9 weeks",
+    // The provider publishes a starting price per session, not a term total:
+    // the page must not multiply it up into a figure nobody quoted.
+    cost: "From £7.50 a session",
     booking: { label: "KG Coaching", href: kgCoaching },
   },
   {

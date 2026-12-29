@@ -58,7 +58,12 @@ test("every cost line states the number of sessions the card's dates give", () =
   for (const club of clubs) {
     const label = `${club.day} ${club.title}`;
     assert.ok(Number.isInteger(club.sessions), `${label} has a session count`);
-    assert.match(club.cost, new RegExp(`for ${club.sessions} (weeks?|sessions?)\\b`), `${label}: "${club.cost}" states ${club.sessions}`);
+    // A provider that publishes only a per-session price is quoted that way; the
+    // page never multiplies it into a term total nobody gave.
+    const perSession = /a session/i.test(club.cost);
+    const termTotal = new RegExp(`for ${club.sessions} (weeks?|sessions?)\\b`).test(club.cost);
+    assert.ok(termTotal || perSession, `${label}: "${club.cost}" states either the term total or a per-session price`);
+    if (perSession) assert.doesNotMatch(club.cost, /£\d[\d.,]*\s*for\s*\d+/, `${label}: a per-session price carries no multiplied-up total`);
   }
 });
 
