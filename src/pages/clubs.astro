@@ -22,7 +22,9 @@ const slotCount = clubs.length;
   image="/brand/foa-logo-og.png"
   imageAlt="The Friends of Ashley logo."
 >
+  <div class="clubs-page">
   <PageHero
+    compact
     eyebrow={clubTerm.label}
     title="Clubs at Ashley"
     intro={`Clubs run by outside providers before school and at lunchtime, ${clubTerm.starts} to ${clubTerm.ends}. Book direct with each provider.`}
@@ -31,19 +33,22 @@ const slotCount = clubs.length;
   <section class="content-section content-section--compact clubs-intro">
     <div class="site-width">
       <p class="clubs-count"><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
-      <div class="clubs-filter" data-clubs-filter hidden>
-        <label for="clubs-year">Show clubs for</label>
+      <div class="clubs-filter" data-clubs-filter>
+        <div class="clubs-days" role="group" aria-label="Filter by day">
+          <button type="button" class="clubs-day-filter" data-day="all" aria-pressed="true">All days</button>
+          {days.map(({ day, slots }) => (
+            <button type="button" class="clubs-day-filter" data-day={day.toLowerCase()} aria-pressed="false">
+              {day.slice(0, 3)}<span class="clubs-days-count">{slots.length}</span>
+            </button>
+          ))}
+        </div>
+        <label class="clubs-filter-label" for="clubs-year">Year group</label>
         <select id="clubs-year" data-clubs-year>
-          <option value="all">All year groups</option>
+          <option value="all">All years</option>
           {clubYearGroups.map((year) => <option value={String(year)}>Year {year}</option>)}
         </select>
         <p class="clubs-filter-status" role="status" data-clubs-status></p>
       </div>
-      <nav class="clubs-days" aria-label="Jump to a day">
-        {days.map(({ day, slots }) => (
-          <a href={`#${day.toLowerCase()}`}><span>{day.slice(0, 3)}</span><span class="clubs-days-count">{slots.length}</span></a>
-        ))}
-      </nav>
     </div>
   </section>
 
@@ -78,13 +83,9 @@ const slotCount = clubs.length;
                   <dt>Book</dt>
                   <dd>
                     {club.booking.href ? (
-                      <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">
-                        {club.booking.label}
-                        <svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{club.booking.label}<span class="club-book-glue">&nbsp;<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
-                        </svg>
-                        <span class="visually-hidden"> (opens in a new tab)</span>
-                      </a>
+                        </svg></span><span class="visually-hidden"> (opens in a new tab)</span></a>
                     ) : (
                       <span class="club-book club-book--none">{club.booking.label}</span>
                     )}
@@ -115,33 +116,46 @@ const slotCount = clubs.length;
     const filter = document.querySelector<HTMLElement>("[data-clubs-filter]");
     const select = document.querySelector<HTMLSelectElement>("[data-clubs-year]");
     const status = document.querySelector<HTMLElement>("[data-clubs-status]");
+    const dayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-day]"));
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-club]"));
     const daySections = Array.from(document.querySelectorAll<HTMLElement>("[data-club-day]"));
 
-    if (filter && select && status) {
-      // The filter is an enhancement: without JavaScript every club stays listed.
-      filter.hidden = false;
+    if (filter && select && status && dayButtons.length) {
+      let day = "all";
       const apply = () => {
         const year = select.value;
         let shown = 0;
         for (const card of cards) {
           const years = (card.dataset.years || "").split(" ");
-          const matches = year === "all" || years.includes(year);
-          card.hidden = !matches;
-          if (matches) shown += 1;
+          const cardDay = card.closest<HTMLElement>("[data-club-day]")?.id ?? "";
+          const matchesYear = year === "all" || years.includes(year);
+          const matchesDay = day === "all" || cardDay === day;
+          card.hidden = !(matchesYear && matchesDay);
+          if (!card.hidden) shown += 1;
         }
         for (const section of daySections) {
           const anyVisible = Array.from(section.querySelectorAll<HTMLElement>("[data-club]")).some((card) => !card.hidden);
           section.hidden = !anyVisible;
         }
-        status.textContent = year === "all"
-          ? `Showing all ${shown} clubs.`
-          : `Showing ${shown} ${shown === 1 ? "club" : "clubs"} open to Year ${year}.`;
+        for (const button of dayButtons) {
+          button.setAttribute("aria-pressed", String(button.dataset.day === day));
+        }
+        const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
+        if (day !== "all") parts.push(`on ${day.charAt(0).toUpperCase()}${day.slice(1)}`);
+        if (year !== "all") parts.push(`for Year ${year}`);
+        status.textContent = `Showing ${parts.join(" ")}.`;
       };
+      for (const button of dayButtons) {
+        button.addEventListener("click", () => {
+          day = button.dataset.day || "all";
+          apply();
+        });
+      }
       select.addEventListener("change", apply);
       apply();
     }
   </script>
+  </div>
 </BaseLayout>
 
 <style>
@@ -158,24 +172,24 @@ const slotCount = clubs.length;
     color: var(--heading);
   }
 
+  /* One compact filter set: day buttons and the year select share a single row. */
   .clubs-filter {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.65rem 1rem;
-    margin-bottom: 1rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    background: var(--surface);
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 1.25rem;
   }
 
-  .clubs-filter label {
-    font-weight: 700;
-    color: var(--heading);
+  .clubs-filter-label {
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
   }
 
   .clubs-filter select {
+    min-width: 0;
+    max-width: 100%;
     min-height: 2.75rem;
     padding: 0.4rem 0.75rem;
     border: 1px solid var(--line);
@@ -192,32 +206,41 @@ const slotCount = clubs.length;
   }
 
   .clubs-days {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
-    margin: 0 0 1.5rem;
+    margin: 0;
   }
 
-  .clubs-days a {
+  .clubs-day-filter {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
+    align-items: baseline;
+    gap: 0.3rem;
     min-width: 0;
-    min-height: 2.75rem;
-    padding: 0.35rem 0.9rem;
+    padding: 0.35rem 0.8rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--surface);
-    color: var(--green-dark);
+    color: var(--green);
+    font: inherit;
     font-weight: 600;
-    text-decoration: none;
+    line-height: 1.3;
+    cursor: pointer;
   }
 
-  .clubs-days a:hover,
-  .clubs-days a:focus-visible {
+  .clubs-day-filter:hover {
     border-color: var(--green);
-    color: var(--green-dark);
+  }
+
+  .clubs-day-filter[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--paper);
+  }
+
+  .clubs-day-filter[aria-pressed="true"] .clubs-days-count {
+    color: inherit;
+    opacity: 0.85;
   }
 
   .clubs-days-count {
@@ -235,6 +258,7 @@ const slotCount = clubs.length;
 
   .club-list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     margin: 0;
     padding: 0;
@@ -245,6 +269,7 @@ const slotCount = clubs.length;
     display: grid;
     gap: 0.35rem;
     align-content: start;
+    overflow-wrap: anywhere;
     padding: 1.1rem 1.25rem 1.25rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -281,19 +306,21 @@ const slotCount = clubs.length;
   }
 
   .club-facts > div {
-    display: grid;
-    grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr);
-    gap: 0.5rem;
-    align-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem 0.5rem;
+    align-items: baseline;
   }
 
   .club-facts dt {
+    flex: 0 0 auto;
     color: var(--ink-soft);
     font-size: 0.9rem;
     font-weight: 600;
   }
 
   .club-facts dd {
+    flex: 1 1 12ch;
     margin: 0;
     min-width: 0;
   }
@@ -303,15 +330,39 @@ const slotCount = clubs.length;
   }
 
   .club-book {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
+    display: inline;
     color: var(--green);
     font-weight: 600;
   }
 
-  .club-book-icon {
-    flex: none;
+  /* The icon is glued to the label's last word, so it can never be stranded on
+     a line of its own, and the gap stays the shared inline icon gap. */
+  .club-book-glue {
+    white-space: nowrap;
+  }
+
+  .club-book .club-book-icon {
+    margin-inline-start: 0.05em;
+  }
+
+  /* Night Mode has no dark amber: the global --amber-dark stays at 1.8:1 on the
+     night surface, so the time line takes the night amber ink instead. */
+  :global(:root[data-theme="night"]) .club-time {
+    color: var(--night-amber-ink);
+  }
+
+  /* The menu button floats over the hero's top-right corner; at enlarged text
+     the title ran underneath it. Reserve that corner and tighten the hero. */
+  .clubs-page :global(.view-hero) h1 {
+    padding-inline-end: 3.25rem;
+  }
+
+  .clubs-page :global(.view-hero) {
+    padding-block: 1.25rem 1.5rem;
+  }
+
+  .clubs-page :global(.view-hero) :global(.view-hero-copy) > p {
+    margin-block: 0.5rem 0;
   }
 
   .club-note {
@@ -345,9 +396,4 @@ const slotCount = clubs.length;
     }
   }
 
-  @media (min-width: 64rem) {
-    .club-facts > div {
-      grid-template-columns: 7.5rem minmax(0, 1fr);
-    }
-  }
 </style>
