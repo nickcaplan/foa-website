@@ -139,6 +139,9 @@ These facts appear on the site or in drafts but are not confirmed by an authoris
 
 ## Open Questions
 
+**Spring clubs page (29 December 2026).** Decide whether the two providers that only take bookings by email (Our Art Club and Surrey Kings chess) should have their addresses published on `/clubs/`. The site's copy rule allows only approved FOA addresses, so the page currently points parents to the school's clubs letter instead. Owner: Owner. Blocked by: Owner decision.
+
+
 Resolve these as part of the related items above, then record outcomes in the brief.
 
 ### Brand and tone
