@@ -21,20 +21,20 @@ test("the year and day filters are multi-select, and hide the days they empty", 
   const status = page.locator("[data-clubs-status]");
   await expect(status).toContainText("17 clubs from 9 providers");
 
-  await page.getByRole("button", { name: "Year 1" }).click();
+  await page.getByRole("button", { name: /^Year 1,/ }).click();
   await expect(status).toHaveText("7 clubs · Year 1");
   await expect(cards(page).locator("visible=true")).toHaveCount(7);
   // Year 1 has nothing on a Monday, so that whole day leaves the page.
   await expect(page.locator("#monday")).toBeHidden();
 
-  await page.getByRole("button", { name: "Year 6" }).click();
+  await page.getByRole("button", { name: /^Year 6,/ }).click();
   await expect(status).toHaveText("16 clubs · Year 1 and 6");
   await expect(page.locator("#monday")).toBeVisible();
 
   // A second day joins the first rather than replacing it.
-  await page.getByRole("button", { name: "Tue", exact: true }).click();
+  await page.getByRole("button", { name: /^Tuesday,/ }).click();
   await expect(status).toHaveText("4 clubs · Tue · Year 1 and 6");
-  await page.getByRole("button", { name: "Thu", exact: true }).click();
+  await page.getByRole("button", { name: /^Thursday,/ }).click();
   await expect(status).toHaveText("7 clubs · Tue and Thu · Year 1 and 6");
   await expect(page.locator("#monday")).toBeHidden();
   await expect(page.locator("#wednesday")).toBeHidden();
@@ -91,4 +91,37 @@ test("a booking address shares its label's line at phone width, and no card ends
     );
     expect(Math.max(...slack), `no card ends in empty space at ${width}px`).toBeLessThanOrEqual(1);
   }
+});
+
+test("each choice shows how many clubs it gives, and an empty choice is offered switched off", async ({ page }) => {
+  await open(page);
+  await expect(page.getByRole("button", { name: "Monday, 2 clubs" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Year 4, 12 clubs" })).toBeVisible();
+
+  await page.getByRole("button", { name: /^Year 1,/ }).click();
+  // Year 1 has nothing on a Monday, so that day is shown but disabled.
+  const monday = page.getByRole("button", { name: "Monday, 0 clubs" });
+  await expect(monday).toBeVisible();
+  await expect(monday).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Tuesday, 2 clubs" })).toBeEnabled();
+});
+
+test("the filter lives in the address, so a filtered list can be shared and reloaded", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: /^Year 1,/ }).click();
+  await page.getByRole("button", { name: /^Tuesday,/ }).click();
+  await expect(page).toHaveURL(/\?year=1&day=tue$/);
+  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Year 1");
+
+  await page.reload();
+  await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Year 1");
+  await expect(page.getByRole("button", { name: /^Tuesday,/ })).toHaveAttribute("aria-pressed", "true");
+
+  // A hand-typed or shared link with the long day name works too.
+  await page.goto("/clubs/?day=mon,thu&year=2");
+  await expect(page.locator("[data-clubs-status]")).toHaveText("3 clubs · Mon and Thu · Year 2");
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\/clubs\/$/);
+  await expect(page.locator("[data-clubs-status]")).toContainText("17 clubs from 9 providers");
 });

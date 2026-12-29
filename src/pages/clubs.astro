@@ -46,12 +46,16 @@ const slotCount = clubs.length;
       <div class="clubs-filter" data-clubs-filter hidden>
         <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
           {days.map(({ day }) => (
-            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false">{day.slice(0, 3)}</button>
+            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false">
+              {day.slice(0, 3)}<span class="clubs-chip-count" aria-hidden="true"></span>
+            </button>
           ))}
         </div>
         <div class="clubs-filter-row clubs-filter-row--years" role="group" aria-label="Filter by year group" data-clubs-year>
           {clubYearGroups.map((year) => (
-            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}>Y{year}</button>
+            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}>
+              Y{year}<span class="clubs-chip-count" aria-hidden="true"></span>
+            </button>
           ))}
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
@@ -136,29 +140,75 @@ const slotCount = clubs.length;
     if (filter && status && clear && empty && dayButtons.length && yearButtons.length) {
       // The filter is an enhancement: without JavaScript every club stays listed.
       filter.hidden = false;
+      const defaultSummary = status.innerHTML;
       const chosenDays = new Set<string>();
       const chosenYears = new Set<string>();
 
-      const defaultSummary = status.innerHTML;
       const label = (day: string) => day.charAt(0).toUpperCase() + day.slice(1);
       const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+      const dayOf = (card: HTMLElement) => card.closest<HTMLElement>("[data-club-day]")?.id ?? "";
+      const yearsOf = (card: HTMLElement) => (card.dataset.years || "").split(" ").filter(Boolean);
+      const matchesYears = (card: HTMLElement) => chosenYears.size === 0 || yearsOf(card).some((year) => chosenYears.has(year));
+      const matchesDays = (card: HTMLElement) => chosenDays.size === 0 || chosenDays.has(dayOf(card));
+
+      // The choice lives in the address, so a filtered list can be sent to
+      // someone else and survives a reload. Unknown values are ignored.
+      const readUrl = () => {
+        const params = new URLSearchParams(location.search);
+        const knownDays = new Set(dayButtons.map((button) => button.dataset.day));
+        const knownYears = new Set(yearButtons.map((button) => button.dataset.year));
+        const tokens = (value: string | null) => (value || "").split(",").map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+        chosenDays.clear();
+        chosenYears.clear();
+        // "mon" and "monday" both work, so a hand-typed link is not a dead end.
+        for (const token of tokens(params.get("day"))) {
+          const match = dayButtons.find((button) => (button.dataset.day || "").startsWith(token));
+          if (match?.dataset.day && knownDays.has(match.dataset.day)) chosenDays.add(match.dataset.day);
+        }
+        for (const token of tokens(params.get("year"))) if (knownYears.has(token)) chosenYears.add(token);
+      };
+
+      const writeUrl = () => {
+        const url = new URL(location.href);
+        if (chosenDays.size) url.searchParams.set("day", [...chosenDays].map((day) => day.slice(0, 3)).join(","));
+        else url.searchParams.delete("day");
+        if (chosenYears.size) url.searchParams.set("year", [...chosenYears].sort().join(","));
+        else url.searchParams.delete("year");
+        history.replaceState(null, "", url);
+      };
+
+      const setChip = (button: HTMLButtonElement, pressed: boolean, count: number, name: string) => {
+        button.setAttribute("aria-pressed", String(pressed));
+        // A choice that would leave nothing to show is offered but switched off:
+        // the row keeps its shape, so nothing moves when the counts change.
+        button.disabled = !pressed && count === 0;
+        const badge = button.querySelector<HTMLElement>(".clubs-chip-count");
+        if (badge) badge.textContent = String(count);
+        button.setAttribute("aria-label", `${name}, ${count === 1 ? "1 club" : `${count} clubs`}`);
+      };
 
       const apply = () => {
         let shown = 0;
         for (const card of cards) {
-          const years = (card.dataset.years || "").split(" ").filter(Boolean);
-          const cardDay = card.closest<HTMLElement>("[data-club-day]")?.id ?? "";
-          const matchesDay = chosenDays.size === 0 || chosenDays.has(cardDay);
-          const matchesYear = chosenYears.size === 0 || years.some((year) => chosenYears.has(year));
-          card.hidden = !(matchesDay && matchesYear);
+          card.hidden = !(matchesDays(card) && matchesYears(card));
           if (!card.hidden) shown += 1;
         }
         for (const section of daySections) {
-          const anyVisible = Array.from(section.querySelectorAll<HTMLElement>("[data-club]")).some((card) => !card.hidden);
-          section.hidden = !anyVisible;
+          section.hidden = !Array.from(section.querySelectorAll<HTMLElement>("[data-club]")).some((card) => !card.hidden);
         }
-        for (const button of dayButtons) button.setAttribute("aria-pressed", String(chosenDays.has(button.dataset.day || "")));
-        for (const button of yearButtons) button.setAttribute("aria-pressed", String(chosenYears.has(button.dataset.year || "")));
+
+        // Each choice shows what picking it would leave, given the other axis.
+        for (const button of dayButtons) {
+          const day = button.dataset.day || "";
+          const count = cards.filter((card) => dayOf(card) === day && matchesYears(card)).length;
+          setChip(button, chosenDays.has(day), count, label(day));
+        }
+        for (const button of yearButtons) {
+          const year = button.dataset.year || "";
+          const count = cards.filter((card) => yearsOf(card).includes(year) && matchesDays(card)).length;
+          setChip(button, chosenYears.has(year), count, `Year ${year}`);
+        }
+
         const active = chosenDays.size > 0 || chosenYears.size > 0;
         clear.hidden = !active;
         empty.hidden = shown > 0;
@@ -166,9 +216,8 @@ const slotCount = clubs.length;
           status.innerHTML = defaultSummary;
           return;
         }
-        // Short enough to sit on one line beside Clear, so the row never grows.
         const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
-        if (chosenDays.size) parts.push(list([...chosenDays].map((day) => day.charAt(0).toUpperCase() + day.slice(1, 3))));
+        if (chosenDays.size) parts.push(list([...chosenDays].map((day) => label(day).slice(0, 3))));
         if (chosenYears.size) parts.push(`Year ${list([...chosenYears].sort())}`);
         status.textContent = parts.join(" · ");
       };
@@ -176,6 +225,7 @@ const slotCount = clubs.length;
       const toggle = (set: Set<string>, value: string) => {
         if (set.has(value)) set.delete(value);
         else set.add(value);
+        writeUrl();
         apply();
       };
 
@@ -184,8 +234,15 @@ const slotCount = clubs.length;
       clear.addEventListener("click", () => {
         chosenDays.clear();
         chosenYears.clear();
+        writeUrl();
         apply();
       });
+      window.addEventListener("popstate", () => {
+        readUrl();
+        apply();
+      });
+
+      readUrl();
       apply();
     }
   </script>
@@ -275,6 +332,25 @@ const slotCount = clubs.length;
 
   .clubs-chip:hover {
     border-color: var(--green);
+  }
+
+  .clubs-chip-count {
+    margin-inline-start: 0.3em;
+    font-size: 0.78em;
+    font-weight: 600;
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A choice that would leave nothing to show stays in place, switched off, so
+     the row keeps its shape and nothing moves as the counts change. */
+  .clubs-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .clubs-chip:disabled:hover {
+    border-color: var(--line);
   }
 
   .clubs-chip[aria-pressed="true"] {
