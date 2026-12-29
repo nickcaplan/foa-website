@@ -18,6 +18,15 @@ on:
     types: [opened, reopened, synchronize, ready_for_review]
   issue_comment:
     types: [created, edited, deleted]
+  # Manual refresh. Comment-triggered runs only exist once this file is on the
+  # default branch, so a pull request that adds or changes this workflow uses this
+  # input to refresh its status, and so can anyone re-check a pull request without
+  # pushing a commit.
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to evaluate
+        required: true
 
 permissions:
   contents: read
@@ -26,14 +35,14 @@ permissions:
   statuses: write
 
 concurrency:
-  group: verdict-gate-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: verdict-gate-${{ inputs.pr || github.event.pull_request.number || github.event.issue.number }}
   cancel-in-progress: true
 
 jobs:
   verdict-gate:
     name: Verdict gate
     runs-on: ubuntu-24.04
-    if: ${{ github.event_name == 'pull_request' || github.event.issue.pull_request }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || github.event.issue.pull_request }}
     steps:
       - name: Report the QA and code review verdicts for this commit
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
@@ -41,9 +50,12 @@ jobs:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            const number = context.payload.pull_request
-              ? context.payload.pull_request.number
-              : context.payload.issue.number;
+            const dispatched = context.payload.inputs && context.payload.inputs.pr;
+            const number = dispatched
+              ? Number(dispatched)
+              : context.payload.pull_request
+                ? context.payload.pull_request.number
+                : context.payload.issue.number;
 
             const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
             const head = pr.head.sha;
