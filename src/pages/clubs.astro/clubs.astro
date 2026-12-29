@@ -1,0 +1,353 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import {
+  clubDays,
+  clubNotes,
+  clubProviders,
+  clubTerm,
+  clubYearGroups,
+  clubs,
+  clubsOn,
+} from "../lib/clubs";
+
+const description = `External clubs at Ashley School for the spring term, ${clubTerm.starts} to ${clubTerm.ends}: times, year groups, costs and how to book with each provider.`;
+const days = clubDays.map((day) => ({ day, slots: clubsOn(day) }));
+const slotCount = clubs.length;
+---
+
+<BaseLayout
+  title="Spring clubs 2027"
+  description={description}
+  image="/brand/foa-logo-og.png"
+  imageAlt="The Friends of Ashley logo."
+>
+  <PageHero
+    eyebrow={clubTerm.label}
+    title="Clubs at Ashley"
+    intro={`Clubs run by outside providers before school and at lunchtime, ${clubTerm.starts} to ${clubTerm.ends}. Book direct with each provider.`}
+  />
+
+  <section class="content-section content-section--compact clubs-intro">
+    <div class="site-width">
+      <p class="clubs-count"><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
+      <div class="clubs-filter" data-clubs-filter hidden>
+        <label for="clubs-year">Show clubs for</label>
+        <select id="clubs-year" data-clubs-year>
+          <option value="all">All year groups</option>
+          {clubYearGroups.map((year) => <option value={String(year)}>Year {year}</option>)}
+        </select>
+        <p class="clubs-filter-status" role="status" data-clubs-status></p>
+      </div>
+      <nav class="clubs-days" aria-label="Jump to a day">
+        {days.map(({ day, slots }) => (
+          <a href={`#${day.toLowerCase()}`}><span>{day.slice(0, 3)}</span><span class="clubs-days-count">{slots.length}</span></a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  {days.map(({ day, slots }) => (
+    <section class="content-section content-section--compact clubs-day" id={day.toLowerCase()} data-club-day>
+      <div class="site-width">
+        <div class="section-heading">
+          <h2>{day}</h2>
+        </div>
+        <ul class="club-list">
+          {slots.map((club) => (
+            <li class="club-card" data-club data-years={club.years.join(" ")}>
+              <p class="club-time">{club.time}</p>
+              <h3 class="club-title">{club.title}</h3>
+              <p class="club-provider">{club.provider}</p>
+              <dl class="club-facts">
+                <div>
+                  <dt>Who can go</dt>
+                  <dd>{club.yearsLabel}</dd>
+                </div>
+                {club.dates && (
+                  <div>
+                    <dt>Dates</dt>
+                    <dd>{club.dates}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Cost</dt>
+                  <dd>{club.cost}</dd>
+                </div>
+                <div>
+                  <dt>Book</dt>
+                  <dd>
+                    {club.booking.href ? (
+                      <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">
+                        {club.booking.label}
+                        <svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                        <span class="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      <span class="club-book club-book--none">{club.booking.label}</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              {club.note && <p class="club-note">{club.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="content-section content-section--compact tinted-section clubs-notes">
+    <div class="site-width">
+      <div class="section-heading">
+        <p class="eyebrow">Before you book</p>
+        <h2>Worth knowing</h2>
+      </div>
+      <ul class="clubs-note-list">
+        {clubNotes.map((note) => <li>{note}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <script>
+    const filter = document.querySelector<HTMLElement>("[data-clubs-filter]");
+    const select = document.querySelector<HTMLSelectElement>("[data-clubs-year]");
+    const status = document.querySelector<HTMLElement>("[data-clubs-status]");
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-club]"));
+    const daySections = Array.from(document.querySelectorAll<HTMLElement>("[data-club-day]"));
+
+    if (filter && select && status) {
+      // The filter is an enhancement: without JavaScript every club stays listed.
+      filter.hidden = false;
+      const apply = () => {
+        const year = select.value;
+        let shown = 0;
+        for (const card of cards) {
+          const years = (card.dataset.years || "").split(" ");
+          const matches = year === "all" || years.includes(year);
+          card.hidden = !matches;
+          if (matches) shown += 1;
+        }
+        for (const section of daySections) {
+          const anyVisible = Array.from(section.querySelectorAll<HTMLElement>("[data-club]")).some((card) => !card.hidden);
+          section.hidden = !anyVisible;
+        }
+        status.textContent = year === "all"
+          ? `Showing all ${shown} clubs.`
+          : `Showing ${shown} ${shown === 1 ? "club" : "clubs"} open to Year ${year}.`;
+      };
+      select.addEventListener("change", apply);
+      apply();
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .clubs-intro {
+    padding-bottom: 0;
+  }
+
+  .clubs-count {
+    margin: 0 0 1rem;
+    color: var(--ink-soft);
+  }
+
+  .clubs-count strong {
+    color: var(--heading);
+  }
+
+  .clubs-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    margin-bottom: 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .clubs-filter label {
+    font-weight: 700;
+    color: var(--heading);
+  }
+
+  .clubs-filter select {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .clubs-filter-status {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .clubs-days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin: 0 0 1.5rem;
+  }
+
+  .clubs-days a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--green-dark);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .clubs-days a:hover,
+  .clubs-days a:focus-visible {
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+
+  .clubs-days-count {
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  .clubs-day {
+    padding-top: 0;
+  }
+
+  .clubs-day + .clubs-day {
+    padding-top: 1.5rem;
+  }
+
+  .club-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .club-card {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .club-time {
+    margin: 0;
+    color: var(--amber-dark);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+  }
+
+  .club-title {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.2;
+    color: var(--heading);
+  }
+
+  .club-provider {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .club-facts {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.55rem 0 0;
+  }
+
+  .club-facts > div {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 7rem) minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .club-facts dt {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .club-facts dd {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .club-book--none {
+    color: var(--ink-soft);
+  }
+
+  .club-book {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .club-book-icon {
+    flex: none;
+  }
+
+  .club-note {
+    margin: 0.65rem 0 0;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .clubs-note-list {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding-left: 1.1rem;
+    max-width: 52rem;
+  }
+
+  @media (min-width: 48rem) {
+    .clubs-days {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .club-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .clubs-day + .clubs-day {
+      padding-top: 2rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .club-facts > div {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+  }
+</style>
