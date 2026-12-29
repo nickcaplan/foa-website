@@ -8,9 +8,9 @@ const open = async (page: import("@playwright/test").Page, width = 390) => {
 
 const cards = (page: import("@playwright/test").Page) => page.locator("[data-club]");
 
-test("the clubs page lists all 17 slots by day", async ({ page }) => {
+test("the clubs page lists all 19 slots by day", async ({ page }) => {
   await open(page);
-  await expect(cards(page)).toHaveCount(17);
+  await expect(cards(page)).toHaveCount(19);
   for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
     await expect(page.getByRole("heading", { level: 2, name: day, exact: true })).toBeVisible();
   }
@@ -19,7 +19,7 @@ test("the clubs page lists all 17 slots by day", async ({ page }) => {
 test("the year and day filters are multi-select, and hide the days they empty", async ({ page }) => {
   await open(page);
   const status = page.locator("[data-clubs-status]");
-  await expect(status).toContainText("17 clubs from 9 providers");
+  await expect(status).toContainText("19 clubs from 9 providers");
 
   await page.getByRole("button", { name: /^Year 1,/ }).click();
   await expect(status).toHaveText("7 clubs · Y1");
@@ -40,8 +40,8 @@ test("the year and day filters are multi-select, and hide the days they empty", 
   await expect(page.locator("#wednesday")).toBeHidden();
 
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(status).toContainText("17 clubs from 9 providers");
-  await expect(cards(page).locator("visible=true")).toHaveCount(17);
+  await expect(status).toContainText("19 clubs from 9 providers");
+  await expect(cards(page).locator("visible=true")).toHaveCount(19);
   await expect(page.locator("#monday")).toBeVisible();
 });
 
@@ -100,6 +100,8 @@ test("an empty choice is offered switched off, without printing counts on the ch
   await expect(page.getByRole("button", { name: "Monday, 2 clubs" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Year 4, 12 clubs" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Monday, 2 clubs" })).toHaveText("Mon");
+  await expect(page.getByRole("button", { name: /^Before school,/ })).toHaveText("Before school");
+  await expect(page.getByRole("button", { name: /^During school,/ })).toHaveText("During school");
 
   await page.getByRole("button", { name: /^Year 1,/ }).click();
   // Year 1 has nothing on a Monday, so that day is shown but disabled.
@@ -122,18 +124,69 @@ test("the filter lives in the address, so a filtered list can be shared and relo
 
   // A hand-typed or shared link with the long day name works too.
   await page.goto("/clubs/?day=mon,thu&year=2");
-  await expect(page.locator("[data-clubs-status]")).toHaveText("3 clubs · Mon and Thu · Y2");
+  await expect(page.locator("[data-clubs-status]")).toHaveText("4 clubs · Mon and Thu · Y2");
 
   await page.getByRole("button", { name: "Clear filters" }).click();
   await expect(page).toHaveURL(/\/clubs\/$/);
-  await expect(page.locator("[data-clubs-status]")).toContainText("17 clubs from 9 providers");
+  await expect(page.locator("[data-clubs-status]")).toContainText("19 clubs from 9 providers");
+});
+
+test("the before and during school filter narrows the list with the day and year filters", async ({ page }) => {
+  await open(page);
+  const status = page.locator("[data-clubs-status]");
+  const before = page.getByRole("button", { name: /^Before school,/ });
+  const during = page.getByRole("button", { name: /^During school,/ });
+
+  await before.click();
+  await expect(page).toHaveURL(/\?when=before$/);
+  await expect(status).toHaveText("9 clubs · before school");
+  await expect(cards(page).locator("visible=true")).toHaveCount(9);
+  // Everything left starts before the school day.
+  const starts = await page.locator("[data-club]:visible .club-time").allTextContents();
+  expect(new Set(starts)).toEqual(new Set(["8:00 - 8:45am"]));
+
+  // A day and a year narrow it further, and all three choices stay in the address.
+  await page.getByRole("button", { name: /^Thursday,/ }).click();
+  await expect(page).toHaveURL(/\?day=thu&when=before$/);
+  await expect(status).toHaveText("3 clubs · Thu · before school");
+  await page.getByRole("button", { name: /^Year 2,/ }).click();
+  await expect(page).toHaveURL(/\?day=thu&year=2&when=before$/);
+  await expect(status).toHaveText("3 clubs · Thu · Y2 · before school");
+  await expect(cards(page).locator("visible=true")).toHaveCount(3);
+
+  // A shared or hand-typed link sets the same choice, in words or in short.
+  await page.goto("/clubs/?when=during&day=mon");
+  await expect(status).toHaveText("1 club · Mon · during school");
+  await expect(during).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/clubs/?when=before%20school");
+  await expect(status).toHaveText("9 clubs · before school");
+  await expect(before).toHaveAttribute("aria-pressed", "true");
+
+  // Both together is still every club, and the line says so.
+  await during.click();
+  await expect(status).toHaveText("19 clubs · before and during school");
+  await expect(cards(page).locator("visible=true")).toHaveCount(19);
+
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\/clubs\/$/);
+  await expect(status).toContainText("19 clubs from 9 providers");
 });
 
 test("filtering never moves the page below the status line", async ({ page }) => {
   for (const width of [320, 390, 1440]) {
     await open(page, width);
-    const top = () => page.evaluate(() => Math.round(document.querySelector("#monday h2").getBoundingClientRect().top));
-    const summary = () => page.evaluate(() => Math.round(document.querySelector(".clubs-summary").getBoundingClientRect().height));
+    const top = () =>
+      page.evaluate(() => {
+        const heading = document.querySelector("#monday h2");
+        if (!heading) throw new Error("the Monday heading is missing");
+        return Math.round(heading.getBoundingClientRect().top);
+      });
+    const summary = () =>
+      page.evaluate(() => {
+        const row = document.querySelector(".clubs-summary");
+        if (!row) throw new Error("the status row is missing");
+        return Math.round(row.getBoundingClientRect().height);
+      });
     const before = { top: await top(), summary: await summary() };
     await page.getByRole("button", { name: /^Year 3,/ }).click();
     await expect(page.locator("[data-clubs-status]")).toContainText("Y3");
@@ -147,5 +200,13 @@ test("filtering never moves the page below the status line", async ({ page }) =>
       if (await chip.isEnabled()) await chip.click();
     }
     expect(await summary(), `${width}px: the status row still keeps its height`).toBe(before.summary);
+
+    // The time-of-day row is the newest control; choosing it moves nothing either.
+    for (const name of [/^Before school,/, /^During school,/]) {
+      const chip = page.getByRole("button", { name });
+      if (await chip.isEnabled()) await chip.click();
+    }
+    expect(await summary(), `${width}px: the status row keeps its height with the time filter`).toBe(before.summary);
+    expect(await top(), `${width}px: the day heading does not move with the time filter`).toBe(before.top);
   }
 });

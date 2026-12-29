@@ -9,7 +9,7 @@ const visible = (html) => html
   .replace(/<[^>]+>/g, " ");
 
 test("the spring clubs page lists every slot in the school's list", async () => {
-  assert.equal(clubs.length, 17);
+  assert.equal(clubs.length, 19);
   assert.equal(clubProviders.length, 9);
   for (const day of clubDays) {
     assert.ok(clubs.some((club) => club.day === day), `${day} has at least one club`);
@@ -34,7 +34,7 @@ test("the page publishes year groups only, never a child", async () => {
   for (const name of ["Luca", "Zola", "Mark Josse", "Kieran"]) {
     assert.ok(!text.includes(name), `the page does not name ${name}`);
   }
-  assert.match(text, /Who can go/);
+  assert.match(text, /For\s+Years|For\s+All years|For\s+Year \d/, "every card says who it is for");
 });
 
 test("the year filter is progressive: every club is listed in the HTML", async () => {
@@ -48,19 +48,44 @@ test("the year filter is progressive: every club is listed in the HTML", async (
 
 test("year group queries match the published slots", async () => {
   assert.equal(clubsForYear(1).length, 7);
+  assert.equal(clubsForYear(3).length, 12);
   assert.equal(clubsForYear(4).length, 12);
   assert.equal(clubsForYear(6).length, 11);
   assert.ok(clubsForYear(6).every((club) => club.years.includes(6)));
 });
 
+test("every cost line states the number of sessions the card's dates give", () => {
+  for (const club of clubs) {
+    const label = `${club.day} ${club.title}`;
+    assert.ok(Number.isInteger(club.sessions), `${label} has a session count`);
+    assert.match(club.cost, new RegExp(`for ${club.sessions} (weeks?|sessions?)\\b`), `${label}: "${club.cost}" states ${club.sessions}`);
+  }
+});
+
+test("every club says whether it runs before school or during the school day", () => {
+  for (const club of clubs) {
+    const label = `${club.day} ${club.time} ${club.title}`;
+    assert.ok(club.when === "before" || club.when === "during", `${label} says when it runs`);
+    // A club that starts at 8am runs before the school day; anything later is inside it.
+    assert.equal(club.when === "before", club.time.startsWith("8:00"), `${label}: ${club.when} matches its start time`);
+  }
+  assert.equal(clubs.filter((club) => club.when === "before").length, 9);
+  assert.equal(clubs.filter((club) => club.when === "during").length, 10);
+});
+
 test("the page states the term and that the FOA takes no bookings", async () => {
   const html = await readFile("dist/clubs/index.html", "utf8");
   const text = visible(html).replace(/\s+/g, " ");
-  // Nick, 29 Dec: dates on the page read as ordinals.
-  assert.match(text, /11th January 2027/);
-  assert.match(text, /19th March 2027/);
+  // Nick, 29 Dec: dates on the page read as ordinals. The hero carries the
+  // term and the title only; the dates themselves live on the cards.
+  assert.match(text, /Spring term 2027/);
+  assert.match(text, /11th January to 15th March/);
+  assert.match(text, /19th March/);
   assert.match(text, /12th, 19th and 26th January, 2nd and 9th February/);
   assert.match(text, /The FOA does not take club bookings or payments/);
+  // Nick, 29 Dec: the hero carries the title only, no intro paragraph.
+  assert.ok(!text.includes("Outside providers"), "the page has no intro paragraph");
+  assert.ok(!text.includes("Book direct"), "the page has no intro paragraph");
   assert.equal(clubNotes.length >= 1, true);
   // Nick, 29 Dec: nothing under "Worth knowing" may repeat a card or say where a fact came from.
   for (const note of clubNotes) assert.doesNotMatch(note, /flyer|letter|school.s list|unconfirmed/i);

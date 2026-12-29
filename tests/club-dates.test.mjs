@@ -20,13 +20,12 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 const parse = (text) => {
-  const match = text.match(/^(\d{1,2}) (\w+) to (\d{1,2}) (\w+) \((\d+) weeks?/);
+  const match = text.match(/^(\d{1,2}) (\w+) to (\d{1,2}) (\w+)$/);
   if (!match) return null;
-  const [, d1, m1, d2, m2, weeks] = match;
+  const [, d1, m1, d2, m2] = match;
   return {
     start: new Date(2027, MONTHS.indexOf(m1), Number(d1)),
     end: new Date(2027, MONTHS.indexOf(m2), Number(d2)),
-    weeks: Number(weeks),
   };
 };
 
@@ -40,14 +39,18 @@ const sessions = (day, start, end) => {
   return count;
 };
 
-test("every dated club meets its stated number of weeks on its own weekday", () => {
+test("every dated club meets its stated number of sessions on its own weekday", () => {
   for (const club of clubs) {
-    if (!club.dates) {
-      assert.fail(`${club.title} has no dates`);
-    }
+    assert.ok(club.dates, `${club.title} has no dates`);
+    assert.ok(Number.isInteger(club.sessions) && club.sessions > 0, `${club.title} says how many sessions it runs`);
     const range = parse(club.dates);
-    if (!range) continue; // a list of session dates, checked by eye against the weekday
-    assert.equal(sessions(club.day, range.start, range.end), range.weeks, `${club.title}: ${club.dates}`);
+    if (!range) {
+      // A club that lists its own sessions must list exactly the number it charges for.
+      const listed = (club.dates.match(/\b\d{1,2}\b/g) || []).length;
+      assert.equal(listed, club.sessions, `${club.title}: ${club.dates} lists ${club.sessions} sessions`);
+      continue;
+    }
+    assert.equal(sessions(club.day, range.start, range.end), club.sessions, `${club.title}: ${club.dates} is ${club.sessions} sessions`);
     assert.equal(range.start.getDay(), WEEKDAYS.indexOf(club.day), `${club.title}: starts on a ${club.day}`);
     assert.equal(range.end.getDay(), WEEKDAYS.indexOf(club.day), `${club.title}: ends on a ${club.day}`);
   }
