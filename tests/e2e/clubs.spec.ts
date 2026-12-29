@@ -19,7 +19,7 @@ test("the clubs page lists all 17 slots by day", async ({ page }) => {
 test("the year and day filters are multi-select, and hide the days they empty", async ({ page }) => {
   await open(page);
   const status = page.locator("[data-clubs-status]");
-  await expect(status).toHaveText("");
+  await expect(status).toContainText("17 clubs from 9 providers");
 
   await page.getByRole("button", { name: "Year 1" }).click();
   await expect(status).toHaveText("7 clubs · Year 1");
@@ -40,7 +40,7 @@ test("the year and day filters are multi-select, and hide the days they empty", 
   await expect(page.locator("#wednesday")).toBeHidden();
 
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(status).toHaveText("");
+  await expect(status).toContainText("17 clubs from 9 providers");
   await expect(cards(page).locator("visible=true")).toHaveCount(17);
   await expect(page.locator("#monday")).toBeVisible();
 });

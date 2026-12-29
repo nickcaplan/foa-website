@@ -10,8 +10,9 @@ import {
   clubs,
   clubsOn,
 } from "../lib/clubs";
+import { withOrdinals } from "../../scripts/ordinals.mjs";
 
-const description = `External clubs at Ashley School for the spring term, ${clubTerm.starts} to ${clubTerm.ends}: times, year groups, costs and how to book with each provider.`;
+const description = `External clubs at Ashley School for the spring term, ${withOrdinals(clubTerm.starts)} to ${withOrdinals(clubTerm.ends)}: times, year groups, costs and how to book with each provider.`;
 const days = clubDays.map((day) => ({ day, slots: clubsOn(day) }));
 // Split a booking label so the last word can carry the external-link icon with
 // it: the icon is glued to that word, so it is never stranded on its own line.
@@ -33,12 +34,15 @@ const slotCount = clubs.length;
     compact
     eyebrow={clubTerm.label}
     title="Clubs at Ashley"
-    intro={`Outside providers, before school and at lunchtime, ${clubTerm.starts} to ${clubTerm.ends}. Book direct.`}
+    intro={`Outside providers, before school and at lunchtime, ${withOrdinals(clubTerm.starts)} to ${withOrdinals(clubTerm.ends)}. Book direct.`}
   />
 
   <section class="content-section content-section--compact clubs-intro">
     <div class="site-width">
-      <p class="clubs-count"><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
+      <div class="clubs-summary">
+        <p class="clubs-count" role="status" data-clubs-status><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
+        <button type="button" class="clubs-clear" data-clubs-clear hidden aria-label="Clear filters">Clear</button>
+      </div>
       <div class="clubs-filter" data-clubs-filter hidden>
         <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
           {days.map(({ day }) => (
@@ -49,10 +53,6 @@ const slotCount = clubs.length;
           {clubYearGroups.map((year) => (
             <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}>Y{year}</button>
           ))}
-        </div>
-        <div class="clubs-filter-row clubs-filter-actions">
-          <button type="button" class="clubs-clear" data-clubs-clear hidden aria-label="Clear filters">Clear</button>
-          <p class="clubs-filter-status" role="status" data-clubs-status></p>
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
       </div>
@@ -79,7 +79,7 @@ const slotCount = clubs.length;
                 {club.dates && (
                   <div>
                     <dt>Dates</dt>
-                    <dd>{club.dates}</dd>
+                    <dd>{withOrdinals(club.dates)}</dd>
                   </div>
                 )}
                 <div>
@@ -118,7 +118,7 @@ const slotCount = clubs.length;
         <h2>Worth knowing</h2>
       </div>
       <ul class="clubs-note-list">
-        {clubNotes.map((note) => <li>{note}</li>)}
+        {clubNotes.map((note) => <li>{withOrdinals(note)}</li>)}
       </ul>
     </div>
   </section>
@@ -139,6 +139,7 @@ const slotCount = clubs.length;
       const chosenDays = new Set<string>();
       const chosenYears = new Set<string>();
 
+      const defaultSummary = status.innerHTML;
       const label = (day: string) => day.charAt(0).toUpperCase() + day.slice(1);
       const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
 
@@ -162,7 +163,7 @@ const slotCount = clubs.length;
         clear.hidden = !active;
         empty.hidden = shown > 0;
         if (!active) {
-          status.textContent = "";
+          status.innerHTML = defaultSummary;
           return;
         }
         // Short enough to sit on one line beside Clear, so the row never grows.
@@ -193,11 +194,23 @@ const slotCount = clubs.length;
 
 <style>
   .clubs-intro {
+    padding-top: 1.5rem;
     padding-bottom: 0;
   }
 
+  /* The count and the filter status share one line, so choosing a filter
+     rewrites that line instead of adding a row and pushing the page down.
+     Clear appears beside it, never on a row of its own. */
+  .clubs-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.75rem;
+    margin: 0 0 0.9rem;
+  }
+
   .clubs-count {
-    margin: 0 0 1rem;
+    margin: 0;
     color: var(--ink-soft);
   }
 
@@ -209,7 +222,7 @@ const slotCount = clubs.length;
   .clubs-filter {
     display: grid;
     gap: 0.45rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.5rem;
   }
 
   .clubs-filter-row {
@@ -270,28 +283,6 @@ const slotCount = clubs.length;
     color: var(--paper);
   }
 
-  /* The status and its Clear action share one row, which is always reserved so
-     applying a filter never pushes the content below it down. */
-  .clubs-filter-actions {
-    flex-wrap: nowrap;
-    min-height: 2.25rem;
-    gap: 0.6rem;
-  }
-
-  .clubs-filter-actions .clubs-filter-status {
-    flex: 1 1 auto;
-    min-width: 0;
-    /* One line, always: a wrapped status would make the row taller and push the
-       clubs down when a filter is applied. */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .clubs-filter-actions .clubs-clear {
-    flex: none;
-  }
-
   .clubs-clear {
     padding: 0.2rem 0.6rem;
     border: 1px solid var(--line);
@@ -304,7 +295,6 @@ const slotCount = clubs.length;
     cursor: pointer;
   }
 
-  .clubs-filter-status,
   .clubs-empty {
     margin: 0;
     color: var(--ink-soft);
@@ -317,10 +307,18 @@ const slotCount = clubs.length;
 
   .clubs-day {
     padding-top: 0;
+    padding-bottom: 1rem;
+  }
+
+  /* Nick, 29 Dec: the space between the filters and the first day heading, and
+     between days, was doing no work. The day heading keeps its size; only the
+     air around it is cut. */
+  .clubs-day .section-heading {
+    margin-bottom: 0.85rem;
   }
 
   .clubs-day + .clubs-day {
-    padding-top: 1.5rem;
+    padding-top: 0;
   }
 
   .club-list {
@@ -437,12 +435,6 @@ const slotCount = clubs.length;
     /* Fixed, not rem: the corner the menu button occupies does not grow with text. */
     padding-inline-end: 48px;
     overflow-wrap: normal;
-  }
-
-  .clubs-page :global(.view-hero) {
-    padding-block: 0.75rem 1rem;
-    --mobile-page-logo-size: 5rem;
-    --introduction-logo-size: 5rem;
   }
 
   .clubs-page :global(.view-hero) :global(.view-hero-copy) > p {

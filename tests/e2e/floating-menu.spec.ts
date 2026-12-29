@@ -34,9 +34,11 @@ for (const width of [320, 390, 768, 1023]) {
         expect(logoBox.x + logoBox.width, route).toBeLessThan(before!.x);
         await expect(logo.locator("p, strong, span")).toHaveCount(0);
         const heading = (await page.locator(".mobile-page-heading-copy:visible").boundingBox())!;
-        // The gallery now shares the approved newsletter compact hero rather
-        // than an independent 36px utility bar. Standard pages keep 128px.
-        const compactHero = route === "/newsletter/" || route === "/gallery/";
+        // The gallery and the clubs page use the approved newsletter compact
+        // hero rather than an independent 36px utility bar. Standard pages keep
+        // 128px. The compact hero's own 64px crest is the design, so clubs is
+        // registered here rather than given a one-off size of its own.
+        const compactHero = route === "/newsletter/" || route === "/gallery/" || route === "/clubs/";
         expect(logoBox.width, `${route}: approved ${compactHero ? 64 : 128}px logo size`).toBe(compactHero ? 64 : 128);
         expect(logoBox.x, `${route}: consistent left anchor`).toBe(32);
         expect(logoBox.y, `${route}: consistent top anchor`).toBe(compactHero ? 32 : 40);
