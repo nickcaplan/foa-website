@@ -290,15 +290,18 @@ const slotCount = clubs.length;
     gap: 0.35rem;
   }
 
-  /* Equal columns keep each filter on one row at any text size. */
-  .clubs-filter-row--days {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* The chips share one row while they fit and wrap to a second line when
+     enlarged text makes them too wide, so the page never scrolls sideways. */
+  .clubs-filter-row--days,
+  .clubs-filter-row--years {
+    display: flex;
+    flex-wrap: wrap;
   }
 
-  .clubs-filter-row--years {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  .clubs-filter-row--days .clubs-chip,
+  .clubs-filter-row--years .clubs-chip {
+    flex: 1 1 auto;
+    min-width: max-content;
   }
 
   .clubs-filter-row--days .clubs-chip,
@@ -339,14 +342,14 @@ const slotCount = clubs.length;
     margin-inline-start: 0.3em;
     font-size: 0.78em;
     font-weight: 600;
-    opacity: 0.72;
     font-variant-numeric: tabular-nums;
   }
 
   /* A choice that would leave nothing to show stays in place, switched off, so
      the row keeps its shape and nothing moves as the counts change. */
   .clubs-chip:disabled {
-    opacity: 0.45;
+    color: var(--ink-soft);
+    border-style: dashed;
     cursor: not-allowed;
   }
 

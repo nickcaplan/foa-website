@@ -61,5 +61,7 @@ test("the page states the term and that the FOA takes no bookings", async () => 
   assert.match(text, /18th March 2027/);
   assert.match(text, /12th, 19th and 26th January, 2nd and 9th February/);
   assert.match(text, /The FOA does not take club bookings or payments/);
-  assert.equal(clubNotes.length >= 4, true);
+  assert.equal(clubNotes.length >= 1, true);
+  // Nick, 29 Dec: nothing under "Worth knowing" may repeat a card or say where a fact came from.
+  for (const note of clubNotes) assert.doesNotMatch(note, /flyer|letter|school.s list|unconfirmed/i);
 });
