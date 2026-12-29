@@ -170,10 +170,11 @@ const slotCount = clubs.length;
 
       const writeUrl = () => {
         const url = new URL(location.href);
-        if (chosenDays.size) url.searchParams.set("day", [...chosenDays].map((day) => day.slice(0, 3)).join(","));
-        else url.searchParams.delete("day");
-        if (chosenYears.size) url.searchParams.set("year", [...chosenYears].sort().join(","));
-        else url.searchParams.delete("year");
+        // Built by hand so the commas stay readable in a shared link.
+        const parts: string[] = [];
+        if (chosenDays.size) parts.push(`day=${[...chosenDays].map((day) => day.slice(0, 3)).join(",")}`);
+        if (chosenYears.size) parts.push(`year=${[...chosenYears].sort().join(",")}`);
+        url.search = parts.join("&");
         history.replaceState(null, "", url);
       };
 

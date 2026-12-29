@@ -110,7 +110,7 @@ test("the filter lives in the address, so a filtered list can be shared and relo
   await open(page);
   await page.getByRole("button", { name: /^Year 1,/ }).click();
   await page.getByRole("button", { name: /^Tuesday,/ }).click();
-  await expect(page).toHaveURL(/\?year=1&day=tue$/);
+  await expect(page).toHaveURL(/\?day=tue&year=1$/);
   await expect(page.locator("[data-clubs-status]")).toHaveText("2 clubs · Tue · Year 1");
 
   await page.reload();

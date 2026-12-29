@@ -82,7 +82,7 @@ export const clubs: Club[] = [
     provider: "Mini Dance Performers",
     years: [1, 2],
     yearsLabel: "Years 1 and 2",
-    dates: "Starts 12 January, then term time",
+    dates: "12 January to 16 March (9 weeks)",
     cost: "£76",
     booking: { label: "Mini Dance Performers", href: miniDance },
   },
@@ -150,7 +150,6 @@ export const clubs: Club[] = [
     dates: "13 January to 17 March (9 weeks)",
     cost: "£108 returning students, £124.99 first-timers",
     booking: { label: "Spanish Amigos", href: spanish },
-    note: "Listed on the Spanish Amigos flyer.",
   },
   {
     day: "Wednesday",
@@ -159,7 +158,7 @@ export const clubs: Club[] = [
     provider: "Mini Dance Performers",
     years: [3, 4, 5],
     yearsLabel: "Years 3 to 5",
-    dates: "Starts 13 January, then term time",
+    dates: "13 January to 17 March (9 weeks)",
     cost: "£85.50",
     booking: { label: "Mini Dance Performers", href: miniDance },
   },
@@ -241,7 +240,7 @@ export const clubYearGroups = [1, 2, 3, 4, 5, 6] as const;
 export const clubNotes = [
   "Book direct with each provider. The FOA does not take club bookings or payments.",
   "Chess is £70 for the nine-week term and runs on Thursdays from 14 January to 18 March, with no session in half term on 18 February. Payment is by bank transfer, arranged with the provider when the place is requested.",
-  "Future Champs and Mini Dance give start dates only. All clubs finish by 18 March, the end of term.",
+  "All clubs finish by 18 March, the end of term.",
   "Our Art Club takes bookings by email at ourartclub4fun@gmail.com. The school's letter gives no booking address for chess, which it lists as booked through the school.",
   "Future Champs also runs pay-as-you-go lunchtime clubs at Ashley at £3 a day, Key Stage 1 11:30am - 12:15pm and Key Stage 2 12:15 - 1:10pm. These are not in the school's club list.",
 ];
