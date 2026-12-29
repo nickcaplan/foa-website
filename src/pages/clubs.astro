@@ -40,18 +40,21 @@ const slotCount = clubs.length;
     <div class="site-width">
       <p class="clubs-count"><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
       <div class="clubs-filter" data-clubs-filter hidden>
-        <div class="clubs-days" role="group" aria-label="Filter by day">
-          <button type="button" class="clubs-day-filter" data-day="all" aria-pressed="true">All</button>
+        <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
           {days.map(({ day }) => (
-            <button type="button" class="clubs-day-filter" data-day={day.toLowerCase()} aria-pressed="false">{day.slice(0, 3)}</button>
+            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false">{day.slice(0, 3)}</button>
           ))}
         </div>
-        <label class="clubs-filter-label" for="clubs-year">Year group</label>
-        <select id="clubs-year" data-clubs-year>
-          <option value="all">All years</option>
-          {clubYearGroups.map((year) => <option value={String(year)}>Year {year}</option>)}
-        </select>
-        <p class="clubs-filter-status" role="status" data-clubs-status></p>
+        <div class="clubs-filter-row clubs-filter-row--years" role="group" aria-label="Filter by year group" data-clubs-year>
+          {clubYearGroups.map((year) => (
+            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}>Y{year}</button>
+          ))}
+        </div>
+        <div class="clubs-filter-row clubs-filter-actions">
+          <button type="button" class="clubs-clear" data-clubs-clear hidden>Clear filters</button>
+          <p class="clubs-filter-status" role="status" data-clubs-status></p>
+        </div>
+        <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
       </div>
     </div>
   </section>
@@ -118,51 +121,65 @@ const slotCount = clubs.length;
 
   <script>
     const filter = document.querySelector<HTMLElement>("[data-clubs-filter]");
-    const select = document.querySelector<HTMLSelectElement>("[data-clubs-year]");
     const status = document.querySelector<HTMLElement>("[data-clubs-status]");
+    const clear = document.querySelector<HTMLButtonElement>("[data-clubs-clear]");
+    const empty = document.querySelector<HTMLElement>("[data-clubs-empty]");
     const dayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-day]"));
+    const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-year]"));
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-club]"));
     const daySections = Array.from(document.querySelectorAll<HTMLElement>("[data-club-day]"));
 
-    if (filter && select && status && dayButtons.length) {
+    if (filter && status && clear && empty && dayButtons.length && yearButtons.length) {
       // The filter is an enhancement: without JavaScript every club stays listed.
       filter.hidden = false;
-      let day = "all";
+      const chosenDays = new Set<string>();
+      const chosenYears = new Set<string>();
+
+      const label = (day: string) => day.charAt(0).toUpperCase() + day.slice(1);
+      const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+
       const apply = () => {
-        const year = select.value;
         let shown = 0;
         for (const card of cards) {
-          const years = (card.dataset.years || "").split(" ");
+          const years = (card.dataset.years || "").split(" ").filter(Boolean);
           const cardDay = card.closest<HTMLElement>("[data-club-day]")?.id ?? "";
-          const matchesYear = year === "all" || years.includes(year);
-          const matchesDay = day === "all" || cardDay === day;
-          card.hidden = !(matchesYear && matchesDay);
+          const matchesDay = chosenDays.size === 0 || chosenDays.has(cardDay);
+          const matchesYear = chosenYears.size === 0 || years.some((year) => chosenYears.has(year));
+          card.hidden = !(matchesDay && matchesYear);
           if (!card.hidden) shown += 1;
         }
         for (const section of daySections) {
           const anyVisible = Array.from(section.querySelectorAll<HTMLElement>("[data-club]")).some((card) => !card.hidden);
           section.hidden = !anyVisible;
         }
-        for (const button of dayButtons) {
-          button.setAttribute("aria-pressed", String(button.dataset.day === day));
-        }
-        if (day === "all" && year === "all") {
-          // The count line above already says how many clubs there are.
+        for (const button of dayButtons) button.setAttribute("aria-pressed", String(chosenDays.has(button.dataset.day || "")));
+        for (const button of yearButtons) button.setAttribute("aria-pressed", String(chosenYears.has(button.dataset.year || "")));
+        const active = chosenDays.size > 0 || chosenYears.size > 0;
+        clear.hidden = !active;
+        empty.hidden = shown > 0;
+        if (!active) {
           status.textContent = "";
           return;
         }
         const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
-        if (day !== "all") parts.push(`on ${day.charAt(0).toUpperCase()}${day.slice(1)}`);
-        if (year !== "all") parts.push(`for Year ${year}`);
+        if (chosenDays.size) parts.push(`on ${list([...chosenDays].map(label))}`);
+        if (chosenYears.size) parts.push(`for Year ${list([...chosenYears].sort())}`);
         status.textContent = `Showing ${parts.join(" ")}.`;
       };
-      for (const button of dayButtons) {
-        button.addEventListener("click", () => {
-          day = button.dataset.day || "all";
-          apply();
-        });
-      }
-      select.addEventListener("change", apply);
+
+      const toggle = (set: Set<string>, value: string) => {
+        if (set.has(value)) set.delete(value);
+        else set.add(value);
+        apply();
+      };
+
+      for (const button of dayButtons) button.addEventListener("click", () => toggle(chosenDays, button.dataset.day || ""));
+      for (const button of yearButtons) button.addEventListener("click", () => toggle(chosenYears, button.dataset.year || ""));
+      clear.addEventListener("click", () => {
+        chosenDays.clear();
+        chosenYears.clear();
+        apply();
+      });
       apply();
     }
   </script>
@@ -183,55 +200,50 @@ const slotCount = clubs.length;
     color: var(--heading);
   }
 
-  /* One compact filter set: day buttons and the year select share a single row. */
+  /* Inline, multi-select filters: day chips on one row, year chips on the next. */
   .clubs-filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.75rem;
+    display: grid;
+    gap: 0.45rem;
     margin-bottom: 1.25rem;
   }
 
-  .clubs-filter-label {
-    font-weight: 600;
-    color: var(--ink-soft);
-    font-size: 0.95rem;
+  .clubs-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
   }
 
-  .clubs-filter select {
-    min-width: 0;
-    max-width: 100%;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
+  /* Equal columns keep each filter on one row at any text size. */
+  .clubs-filter-row--days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  .clubs-filter-status {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 0.95rem;
-  }
-
-  /* Six equal pills: All plus Mon to Fri always share one row, at any text size. */
-  .clubs-days {
+  .clubs-filter-row--years {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.3rem;
-    width: 100%;
-    margin: 0;
   }
 
-  .clubs-day-filter {
+  .clubs-filter-row--days .clubs-chip,
+  .clubs-filter-row--years .clubs-chip {
+    padding-inline: 0.2rem;
+  }
+
+  .clubs-filter-label {
+    margin-inline-end: 0.15rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .clubs-chip {
     display: inline-flex;
     align-items: baseline;
     justify-content: center;
-    gap: 0.3rem;
     min-width: 0;
-    padding: 0.3rem 0.2rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.7rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--surface);
@@ -243,24 +255,41 @@ const slotCount = clubs.length;
     cursor: pointer;
   }
 
-  .clubs-day-filter:hover {
+  .clubs-chip:hover {
     border-color: var(--green);
   }
 
-  .clubs-day-filter[aria-pressed="true"] {
+  .clubs-chip[aria-pressed="true"] {
     border-color: var(--green);
     background: var(--green);
     color: var(--paper);
   }
 
-  .clubs-day-filter[aria-pressed="true"] .clubs-days-count {
-    color: inherit;
-    opacity: 0.85;
+  .clubs-filter-actions {
+    gap: 0.75rem;
   }
 
-  .clubs-days-count {
+  .clubs-clear {
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    color: var(--green);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .clubs-filter-status,
+  .clubs-empty {
+    margin: 0;
     color: var(--ink-soft);
-    font-weight: 400;
+    font-size: 0.95rem;
+  }
+
+  .clubs-empty {
+    color: var(--ink);
   }
 
   .clubs-day {
