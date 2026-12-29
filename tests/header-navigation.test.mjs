@@ -125,7 +125,9 @@ test("every public page embeds one mobile home-linked logo beside its heading", 
     // mock, 10 Dec 2026); the home-linked heading checks above still apply.
     // 16 Dec 2026: the gallery uses the same shared compact hero, also
     // without the generic intro, so photos stay the point of the page.
-    if (html.includes('class="view-hero') && !path.pathname.includes("/newsletter/") && !path.pathname.includes("/gallery/")) {
+    // 29 Dec 2026: Nick asked for the clubs page's intro paragraph to go, so
+    // its hero is the title alone and the cards carry the dates it used to state.
+    if (html.includes('class="view-hero') && !path.pathname.includes("/newsletter/") && !path.pathname.includes("/gallery/") && !path.pathname.includes("/clubs/")) {
       // A page may put a task summary before the introductory paragraph;
       // keep requiring both the home-linked heading and the intro after it.
       assert.match(main, /<section class="view-hero[\s\S]*?class="mobile-page-heading"[\s\S]*?<\/h1>\s*<\/div>\s*<\/div>\s*(?:<nav class="involved-vacancies"[\s\S]*?<\/nav>\s*)?<p>/, path.pathname);

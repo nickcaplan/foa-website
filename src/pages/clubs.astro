@@ -240,15 +240,14 @@ const slotCount = clubs.length;
         }
         // Kept short enough to stay on one line, so filtering never changes the
         // row's height and nothing below it moves.
-        const summarise = (items: string[], all: number, many: string) =>
-          items.length === all ? many : items.length > 3 ? `${items.length} days` : list(items);
+        // Only what narrows the list: a choice that keeps everything adds no
+        // words, which is what keeps the line to one row at phone width.
         const days = [...chosenDays].map((day) => label(day).slice(0, 3));
         const years = [...chosenYears].sort();
         const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
-        if (days.length) parts.push(days.length === dayButtons.length ? "Mon-Fri" : days.length > 3 ? `${days.length} days` : list(days));
-        if (years.length) parts.push(years.length === yearButtons.length ? "all years" : years.length > 3 ? `${years.length} years` : years.map((year) => `Y${year}`).join(" and "));
-        if (chosenWhens.size === 1) parts.push(chosenWhens.has("before") ? "before school" : "during school");
-        else if (chosenWhens.size === 2) parts.push("before and during school");
+        if (days.length && days.length < dayButtons.length) parts.push(days.length > 3 ? `${days.length} days` : list(days));
+        if (years.length && years.length < yearButtons.length) parts.push(years.length > 3 ? `${years.length} years` : years.map((year) => `Y${year}`).join(" and "));
+        if (chosenWhens.size === 1) parts.push(chosenWhens.has("before") ? "before" : "during");
         status.textContent = parts.join(" · ");
       };
 
@@ -303,10 +302,8 @@ const slotCount = clubs.length;
   .clubs-count {
     margin: 0;
     color: var(--ink-soft);
-    /* One line, always: the row must not change height when a filter is used. */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* Never clipped: the summary is short enough to stay on one line at every
+       width, and at enlarged text it wraps rather than cutting a word off. */
     min-width: 0;
     flex: 1 1 auto;
   }
@@ -354,7 +351,10 @@ const slotCount = clubs.length;
 
   .clubs-chip--when {
     padding-inline: 0.5rem;
-    white-space: nowrap;
+    /* No nowrap: at enlarged text the label wraps inside its own pill instead
+       of pushing the page sideways, and the pill keeps the row's 44px height
+       at normal text. */
+    max-width: 100%;
   }
 
   .clubs-filter-row--days .clubs-chip,

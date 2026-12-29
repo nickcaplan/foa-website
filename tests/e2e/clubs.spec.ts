@@ -139,7 +139,7 @@ test("the before and during school filter narrows the list with the day and year
 
   await before.click();
   await expect(page).toHaveURL(/\?when=before$/);
-  await expect(status).toHaveText("9 clubs · before school");
+  await expect(status).toHaveText("9 clubs · before");
   await expect(cards(page).locator("visible=true")).toHaveCount(9);
   // Everything left starts before the school day.
   const starts = await page.locator("[data-club]:visible .club-time").allTextContents();
@@ -148,23 +148,23 @@ test("the before and during school filter narrows the list with the day and year
   // A day and a year narrow it further, and all three choices stay in the address.
   await page.getByRole("button", { name: /^Thursday,/ }).click();
   await expect(page).toHaveURL(/\?day=thu&when=before$/);
-  await expect(status).toHaveText("3 clubs · Thu · before school");
+  await expect(status).toHaveText("3 clubs · Thu · before");
   await page.getByRole("button", { name: /^Year 2,/ }).click();
   await expect(page).toHaveURL(/\?day=thu&year=2&when=before$/);
-  await expect(status).toHaveText("3 clubs · Thu · Y2 · before school");
+  await expect(status).toHaveText("3 clubs · Thu · Y2 · before");
   await expect(cards(page).locator("visible=true")).toHaveCount(3);
 
   // A shared or hand-typed link sets the same choice, in words or in short.
   await page.goto("/clubs/?when=during&day=mon");
-  await expect(status).toHaveText("1 club · Mon · during school");
+  await expect(status).toHaveText("1 club · Mon · during");
   await expect(during).toHaveAttribute("aria-pressed", "true");
   await page.goto("/clubs/?when=before%20school");
-  await expect(status).toHaveText("9 clubs · before school");
+  await expect(status).toHaveText("9 clubs · before");
   await expect(before).toHaveAttribute("aria-pressed", "true");
 
   // Both together is still every club, and the line says so.
   await during.click();
-  await expect(status).toHaveText("19 clubs · before and during school");
+  await expect(status).toHaveText("19 clubs");
   await expect(cards(page).locator("visible=true")).toHaveCount(19);
 
   await page.getByRole("button", { name: "Clear filters" }).click();
