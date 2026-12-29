@@ -13,6 +13,12 @@ import {
 
 const description = `External clubs at Ashley School for the spring term, ${clubTerm.starts} to ${clubTerm.ends}: times, year groups, costs and how to book with each provider.`;
 const days = clubDays.map((day) => ({ day, slots: clubsOn(day) }));
+// Split a booking label so the last word can carry the external-link icon with
+// it: the icon is glued to that word, so it is never stranded on its own line.
+const splitLabel = (label: string) => {
+  const match = label.match(/^(.*?)(\S+)$/s);
+  return match ? { head: match[1], last: match[2] } : { head: "", last: label };
+};
 const slotCount = clubs.length;
 ---
 
@@ -33,7 +39,7 @@ const slotCount = clubs.length;
   <section class="content-section content-section--compact clubs-intro">
     <div class="site-width">
       <p class="clubs-count"><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
-      <div class="clubs-filter" data-clubs-filter>
+      <div class="clubs-filter" data-clubs-filter hidden>
         <div class="clubs-days" role="group" aria-label="Filter by day">
           <button type="button" class="clubs-day-filter" data-day="all" aria-pressed="true">All days</button>
           {days.map(({ day, slots }) => (
@@ -83,7 +89,7 @@ const slotCount = clubs.length;
                   <dt>Book</dt>
                   <dd>
                     {club.booking.href ? (
-                      <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{club.booking.label}<span class="club-book-glue">&nbsp;<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{splitLabel(club.booking.label).head}<span class="club-book-last">{splitLabel(club.booking.label).last}<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
                         </svg></span><span class="visually-hidden"> (opens in a new tab)</span></a>
                     ) : (
@@ -121,6 +127,8 @@ const slotCount = clubs.length;
     const daySections = Array.from(document.querySelectorAll<HTMLElement>("[data-club-day]"));
 
     if (filter && select && status && dayButtons.length) {
+      // The filter is an enhancement: without JavaScript every club stays listed.
+      filter.hidden = false;
       let day = "all";
       const apply = () => {
         const year = select.value;
@@ -267,10 +275,11 @@ const slotCount = clubs.length;
 
   .club-card {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
     align-content: start;
     overflow-wrap: anywhere;
-    padding: 1.1rem 1.25rem 1.25rem;
+    padding: 1rem clamp(0.8rem, 3.5vw, 1.25rem) 1.1rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
     background: var(--surface);
@@ -288,8 +297,11 @@ const slotCount = clubs.length;
 
   .club-title {
     margin: 0;
-    font-size: 1.3rem;
+    /* Capped against the viewport so a long provider name never splits
+       mid-word when the root text is enlarged on a narrow phone. */
+    font-size: min(1.3rem, 5.4vw);
     line-height: 1.2;
+    overflow-wrap: normal;
     color: var(--heading);
   }
 
@@ -337,12 +349,14 @@ const slotCount = clubs.length;
 
   /* The icon is glued to the label's last word, so it can never be stranded on
      a line of its own, and the gap stays the shared inline icon gap. */
-  .club-book-glue {
+  /* The last word and its icon move as one unit, so the icon is never left on
+     a line of its own, and the gap stays the shared inline icon gap. */
+  .club-book-last {
     white-space: nowrap;
   }
 
-  .club-book .club-book-icon {
-    margin-inline-start: 0.05em;
+  .club-book-last .external-link-icon {
+    margin-inline-start: 0.3em;
   }
 
   /* Night Mode has no dark amber: the global --amber-dark stays at 1.8:1 on the
@@ -354,7 +368,9 @@ const slotCount = clubs.length;
   /* The menu button floats over the hero's top-right corner; at enlarged text
      the title ran underneath it. Reserve that corner and tighten the hero. */
   .clubs-page :global(.view-hero) h1 {
-    padding-inline-end: 3.25rem;
+    /* Fixed, not rem: the corner the menu button occupies does not grow with text. */
+    padding-inline-end: 48px;
+    overflow-wrap: normal;
   }
 
   .clubs-page :global(.view-hero) {
