@@ -46,16 +46,12 @@ const slotCount = clubs.length;
       <div class="clubs-filter" data-clubs-filter hidden>
         <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
           {days.map(({ day }) => (
-            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false">
-              {day.slice(0, 3)}<span class="clubs-chip-count" aria-hidden="true"></span>
-            </button>
+            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false">{day.slice(0, 3)}</button>
           ))}
         </div>
         <div class="clubs-filter-row clubs-filter-row--years" role="group" aria-label="Filter by year group" data-clubs-year>
           {clubYearGroups.map((year) => (
-            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}>
-              Y{year}<span class="clubs-chip-count" aria-hidden="true"></span>
-            </button>
+            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}>Y{year}</button>
           ))}
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
@@ -183,8 +179,6 @@ const slotCount = clubs.length;
         // A choice that would leave nothing to show is offered but switched off:
         // the row keeps its shape, so nothing moves when the counts change.
         button.disabled = !pressed && count === 0;
-        const badge = button.querySelector<HTMLElement>(".clubs-chip-count");
-        if (badge) badge.textContent = String(count);
         button.setAttribute("aria-label", `${name}, ${count === 1 ? "1 club" : `${count} clubs`}`);
       };
 
@@ -290,18 +284,15 @@ const slotCount = clubs.length;
     gap: 0.35rem;
   }
 
-  /* The chips share one row while they fit and wrap to a second line when
-     enlarged text makes them too wide, so the page never scrolls sideways. */
-  .clubs-filter-row--days,
-  .clubs-filter-row--years {
-    display: flex;
-    flex-wrap: wrap;
+  /* Equal columns keep each filter on one row at any text size. */
+  .clubs-filter-row--days {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
-  .clubs-filter-row--days .clubs-chip,
-  .clubs-filter-row--years .clubs-chip {
-    flex: 1 1 auto;
-    min-width: max-content;
+  .clubs-filter-row--years {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .clubs-filter-row--days .clubs-chip,
@@ -338,15 +329,9 @@ const slotCount = clubs.length;
     border-color: var(--green);
   }
 
-  .clubs-chip-count {
-    margin-inline-start: 0.3em;
-    font-size: 0.78em;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
   /* A choice that would leave nothing to show stays in place, switched off, so
-     the row keeps its shape and nothing moves as the counts change. */
+     the row keeps its shape. The count is not printed on the chip: it is in the
+     accessible name only, so the row stays quiet. */
   .clubs-chip:disabled {
     color: var(--ink-soft);
     border-style: dashed;

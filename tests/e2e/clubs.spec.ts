@@ -93,10 +93,12 @@ test("a booking address shares its label's line at phone width, and no card ends
   }
 });
 
-test("each choice shows how many clubs it gives, and an empty choice is offered switched off", async ({ page }) => {
+test("an empty choice is offered switched off, without printing counts on the chips", async ({ page }) => {
   await open(page);
+  // The count is in the accessible name only; the chip itself stays quiet.
   await expect(page.getByRole("button", { name: "Monday, 2 clubs" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Year 4, 12 clubs" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Monday, 2 clubs" })).toHaveText("Mon");
 
   await page.getByRole("button", { name: /^Year 1,/ }).click();
   // Year 1 has nothing on a Monday, so that day is shown but disabled.
