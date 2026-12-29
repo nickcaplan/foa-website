@@ -163,7 +163,7 @@ const slotCount = clubs.length;
         }
         // Short enough to sit on one line beside Clear, so the row never grows.
         const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
-        if (chosenDays.size) parts.push(list([...chosenDays].map(label)));
+        if (chosenDays.size) parts.push(list([...chosenDays].map((day) => day.charAt(0).toUpperCase() + day.slice(1, 3))));
         if (chosenYears.size) parts.push(`Year ${list([...chosenYears].sort())}`);
         status.textContent = parts.join(" · ");
       };
@@ -277,6 +277,11 @@ const slotCount = clubs.length;
   .clubs-filter-actions .clubs-filter-status {
     flex: 1 1 auto;
     min-width: 0;
+    /* One line, always: a wrapped status would make the row taller and push the
+       clubs down when a filter is applied. */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .clubs-filter-actions .clubs-clear {
