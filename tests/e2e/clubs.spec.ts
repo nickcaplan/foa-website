@@ -296,3 +296,27 @@ test("every card's fact values start at one shared left edge, and stay in it whe
     }
   }
 });
+
+test("the chip rows end well clear of the first weekday heading", async ({ page }) => {
+  // QA, 29 Dec: the last chip row sat 4px above "Monday", so the heading read
+  // as part of the chips. 16 to 24px is the agreed air, at 100% and 200% text.
+  for (const width of [320, 390, 1440]) {
+    for (const scale of [1, 2]) {
+      await open(page, width);
+      if (scale === 2) {
+        await page.evaluate(() => {
+          const elements = Array.from(document.querySelectorAll<HTMLElement>("body *"));
+          const sizes = elements.map((element) => parseFloat(getComputedStyle(element).fontSize));
+          elements.forEach((element, index) => element.style.setProperty("font-size", `${sizes[index] * 2}px`, "important"));
+        });
+      }
+      const gap = await page.evaluate(() => {
+        const lastRow = document.querySelector(".clubs-filter-row--when") as HTMLElement;
+        const heading = document.querySelector("#monday .section-heading") as HTMLElement;
+        return heading.getBoundingClientRect().top - lastRow.getBoundingClientRect().bottom;
+      });
+      expect(gap, `${width}px ${scale * 100}%: air between the chips and the Monday heading`).toBeGreaterThanOrEqual(16);
+      expect(gap, `${width}px ${scale * 100}%: air between the chips and the Monday heading`).toBeLessThanOrEqual(24);
+    }
+  }
+});

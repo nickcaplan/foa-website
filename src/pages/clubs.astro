@@ -316,7 +316,9 @@ const slotCount = clubs.length;
   .clubs-filter {
     display: grid;
     gap: 0.35rem;
-    margin-bottom: 0.25rem;
+    /* 20px before the first weekday heading, so it reads as a heading rather
+       than as part of the chip rows. QA measured 4px here. */
+    margin-bottom: 1.25rem;
     /* Keeps the chips a sensible size on a wide screen instead of stretching
        five of them across the whole page. */
     max-width: 40rem;
