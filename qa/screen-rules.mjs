@@ -371,6 +371,18 @@ async function interactionFindings(page, name, browserPage) {
 
   if (name === 'filter-shift') {
     const triggers = page.data.controls.filter((c) => c.ariaExpanded === 'false' && c.tag === 'button' && !c.href).slice(0, 3);
+    // Wait for the page to stop moving before marking anything. A heading that
+    // is still settling would otherwise be marked mid-reflow and its own
+    // reflow reported as a shift caused by the click.
+    for (let i = 0, previous = null; i < 15; i += 1) {
+      const height = await browserPage.evaluate(() => {
+        const root = document.querySelector('main') || document.body;
+        return Math.round(root.getBoundingClientRect().height);
+      }).catch(() => null);
+      if (height !== null && height === previous) break;
+      previous = height;
+      await browserPage.waitForTimeout(100);
+    }
     for (const trigger of triggers) {
       const before = await browserPage.evaluate((sel) => {
         const trigger = document.querySelector(sel);
@@ -386,11 +398,21 @@ async function interactionFindings(page, name, browserPage) {
       try {
         await browserPage.click(trigger.path, { timeout: 2000 });
       } catch { continue; }
-      await browserPage.waitForTimeout(250);
-      const after = await browserPage.evaluate(() => {
-        const marked = document.querySelector('[data-screen-rules-mark]');
-        return marked ? Math.round(marked.getBoundingClientRect().top + scrollY) : null;
-      });
+      // Read the marked element until it stops moving, so a transition still in
+      // flight is not reported as a shift. Two identical reads 100ms apart, or
+      // 1.2s at most.
+      let after = null;
+      let previous;
+      for (let i = 0; i < 12; i += 1) {
+        await browserPage.waitForTimeout(100);
+        const current = await browserPage.evaluate(() => {
+          const marked = document.querySelector('[data-screen-rules-mark]');
+          return marked ? Math.round(marked.getBoundingClientRect().top + scrollY) : null;
+        });
+        after = current;
+        if (current === previous) break;
+        previous = current;
+      }
       if (before !== null && after !== null && Math.abs(after - before) > 1) {
         add(`opening "${trigger.label.slice(0, 40)}" moved the content ${after - before}px`, { elements: [trigger.path] });
       }
