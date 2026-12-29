@@ -33,7 +33,7 @@ const slotCount = clubs.length;
     compact
     eyebrow={clubTerm.label}
     title="Clubs at Ashley"
-    intro={`Clubs run by outside providers before school and at lunchtime, ${clubTerm.starts} to ${clubTerm.ends}. Book direct with each provider.`}
+    intro={`Outside providers, before school and at lunchtime. Book direct.`}
   />
 
   <section class="content-section content-section--compact clubs-intro">
@@ -41,11 +41,9 @@ const slotCount = clubs.length;
       <p class="clubs-count"><strong>{slotCount} clubs</strong> from {clubProviders.length} providers, Monday to Friday.</p>
       <div class="clubs-filter" data-clubs-filter hidden>
         <div class="clubs-days" role="group" aria-label="Filter by day">
-          <button type="button" class="clubs-day-filter" data-day="all" aria-pressed="true">All days</button>
-          {days.map(({ day, slots }) => (
-            <button type="button" class="clubs-day-filter" data-day={day.toLowerCase()} aria-pressed="false">
-              {day.slice(0, 3)}<span class="clubs-days-count">{slots.length}</span>
-            </button>
+          <button type="button" class="clubs-day-filter" data-day="all" aria-pressed="true">All</button>
+          {days.map(({ day }) => (
+            <button type="button" class="clubs-day-filter" data-day={day.toLowerCase()} aria-pressed="false">{day.slice(0, 3)}</button>
           ))}
         </div>
         <label class="clubs-filter-label" for="clubs-year">Year group</label>
@@ -69,7 +67,7 @@ const slotCount = clubs.length;
             <li class="club-card" data-club data-years={club.years.join(" ")}>
               <p class="club-time">{club.time}</p>
               <h3 class="club-title">{club.title}</h3>
-              <p class="club-provider">{club.provider}</p>
+
               <dl class="club-facts">
                 <div>
                   <dt>Who can go</dt>
@@ -148,6 +146,11 @@ const slotCount = clubs.length;
         for (const button of dayButtons) {
           button.setAttribute("aria-pressed", String(button.dataset.day === day));
         }
+        if (day === "all" && year === "all") {
+          // The count line above already says how many clubs there are.
+          status.textContent = "";
+          return;
+        }
         const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
         if (day !== "all") parts.push(`on ${day.charAt(0).toUpperCase()}${day.slice(1)}`);
         if (year !== "all") parts.push(`for Year ${year}`);
@@ -213,19 +216,22 @@ const slotCount = clubs.length;
     font-size: 0.95rem;
   }
 
+  /* Six equal pills: All plus Mon to Fri always share one row, at any text size. */
   .clubs-days {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.3rem;
+    width: 100%;
     margin: 0;
   }
 
   .clubs-day-filter {
     display: inline-flex;
     align-items: baseline;
+    justify-content: center;
     gap: 0.3rem;
     min-width: 0;
-    padding: 0.35rem 0.8rem;
+    padding: 0.3rem 0.2rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--surface);
@@ -233,6 +239,7 @@ const slotCount = clubs.length;
     font: inherit;
     font-weight: 600;
     line-height: 1.3;
+    text-decoration: none;
     cursor: pointer;
   }
 
@@ -374,7 +381,9 @@ const slotCount = clubs.length;
   }
 
   .clubs-page :global(.view-hero) {
-    padding-block: 1.25rem 1.5rem;
+    padding-block: 0.75rem 1rem;
+    --mobile-page-logo-size: 5rem;
+    --introduction-logo-size: 5rem;
   }
 
   .clubs-page :global(.view-hero) :global(.view-hero-copy) > p {
