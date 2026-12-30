@@ -172,6 +172,10 @@ const slotCount = clubs.length;
       function setPanelOpen(open: boolean) {
         panelEl.hidden = !open;
         toggleEl.setAttribute("aria-expanded", String(open));
+        // The floating menu button sits over the panel's top right corner on a
+        // narrow screen, where the X is, so it steps aside while the panel is
+        // open (Nick, 30 Dec 2026).
+        document.documentElement.classList.toggle("clubs-filters-open", open && !panelEl.hidden && Boolean(toggleEl.offsetParent));
       }
       setPanelOpen(!phoneQuery.matches);
       toggleEl.addEventListener("click", () => setPanelOpen(panelEl.hidden));
@@ -780,7 +784,9 @@ const slotCount = clubs.length;
      at a size that reads as a heading rather than as a poster. */
   .clubs-day-toggle {
     display: inline-flex;
-    align-items: baseline;
+    /* Centred, not baseline: on a 44px row the baseline put the words at the
+       top and left the chevron hanging below them (QA, 30 Dec 2026). */
+    align-items: center;
     gap: 0.55rem;
     /* The whole heading row is the target, at least 44px tall, so a thumb does
        not have to hit the words (QA, 30 Dec 2026). */
@@ -794,6 +800,11 @@ const slotCount = clubs.length;
     line-height: inherit;
     cursor: pointer;
     text-align: left;
+  }
+
+  /* The floating menu button would sit on the filter panel's close X. */
+  :global(html.clubs-filters-open .menu-toggle) {
+    display: none;
   }
 
   .clubs-day-toggle-count {
