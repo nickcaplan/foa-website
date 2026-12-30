@@ -37,7 +37,6 @@ const slotCount = clubs.length;
     compact
     eyebrow={clubTerm.label}
     title="Clubs at Ashley"
-    intro="Outside clubs at Ashley, before school and at lunchtime, with dates, costs and how to book."
   />
 
   <section class="content-section content-section--compact clubs-intro">
@@ -54,6 +53,10 @@ const slotCount = clubs.length;
         </button>
         <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
         <div class="clubs-filter-head">
+          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear disabled>
+            <span>Clear filters</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+          </button>
           <button type="button" class="clubs-filter-close" data-clubs-filter-close aria-label="Close filters">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
           </button>
@@ -72,10 +75,7 @@ const slotCount = clubs.length;
           <button type="button" class="clubs-chip clubs-chip--when" data-when="before" aria-pressed="false" aria-label="Before school"><span class="clubs-chip-label">Before school</span></button>
           <button type="button" class="clubs-chip clubs-chip--when" data-when="during" aria-pressed="false" aria-label="During school"><span class="clubs-chip-label">During school</span></button>
         </div>
-        <button type="button" class="clubs-filter-clear" data-clubs-filter-clear disabled>
-          <span>Clear filters</span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
-        </button>
+
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
       </div>
@@ -490,13 +490,14 @@ const slotCount = clubs.length;
   }
 
   @media (max-width: 47.99rem) {
+    /* Clear filters and the close X sit together at the top right, on one row
+       (Nick, 30 Dec 2026): one place for "start again" and "done". */
     .clubs-filter-head {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      /* The X is the only thing on this row, so it sits in the panel's own top
-         padding instead of adding an empty band above the chips. */
-      margin: -0.35rem -0.35rem 0 0;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      margin: -0.3rem -0.3rem 0 0;
     }
 
     .clubs-filter-clear {
@@ -745,6 +746,10 @@ const slotCount = clubs.length;
     display: inline-flex;
     align-items: baseline;
     gap: 0.55rem;
+    /* The whole heading row is the target, at least 44px tall, so a thumb does
+       not have to hit the words (QA, 30 Dec 2026). */
+    width: 100%;
+    min-height: 2.75rem;
     padding: 0;
     border: 0;
     background: none;

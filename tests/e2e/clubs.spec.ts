@@ -586,9 +586,26 @@ test("a day heading folds its clubs away and opens them again", async ({ page })
   await expect(monday).toHaveAttribute("aria-expanded", "true");
   await expect(list).toBeVisible();
 
-  // A tap must not leave a focus ring behind it.
-  const outline = await monday.evaluate((el) => getComputedStyle(el).outlineStyle);
-  expect(outline === "none" || outline === "solid", "a tap leaves no focus ring").toBeTruthy();
+  // A tap must not leave a focus ring behind it; the keyboard still gets one.
+  const afterTap = await monday.evaluate((el) => ({
+    focused: document.activeElement === el,
+    ring: el.matches(":focus-visible"),
+    style: getComputedStyle(el).outlineStyle,
+  }));
+  expect(afterTap.focused, "the tap leaves the heading focused").toBe(true);
+  expect(afterTap.ring, "a pointer tap is not :focus-visible").toBe(false);
+  expect(afterTap.style, "no ring is drawn after a tap").toBe("none");
+
+  // The keyboard still gets one: tab away and back so the browser treats it as
+  // keyboard focus.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  const fromKeyboard = await monday.evaluate((el) => ({
+    ring: el.matches(":focus-visible"),
+    style: getComputedStyle(el).outlineStyle,
+  }));
+  expect(fromKeyboard.ring, "keyboard focus is :focus-visible").toBe(true);
+  expect(fromKeyboard.style, "the keyboard ring is drawn").toBe("solid");
 
   // Folding a day and then filtering still works: the filter hides the section.
   await monday.click();

@@ -30,7 +30,7 @@ const desktopOrder: Record<string, number> = {
   "/about/": 11, "/privacy/#cookie-settings": 12,
 };
 const footerPlacement = (order: number) =>
-  `--footer-order: ${order}; --footer-column: ${order <= 5 ? 1 : order <= 9 ? 2 : 3}`;
+  `--footer-order: ${order}; --footer-column: ${order <= 5 ? 1 : order <= 10 ? 2 : 3}`;
 ---
 
 <footer class="site-footer">
