@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { clubDays, clubNotes, clubProviders, clubs, clubsForYear } from "../src/lib/clubs.ts";
+import { clubDays, clubProviders, clubs, clubsForYear } from "../src/lib/clubs.ts";
 
 const visible = (html) => html
   .replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "")
@@ -87,11 +87,9 @@ test("the page states the term and that the FOA takes no bookings", async () => 
   assert.match(text, /11th January to 15th March/);
   assert.match(text, /19th March/);
   assert.match(text, /12th, 19th and 26th January, 2nd and 9th February/);
-  assert.match(text, /The FOA does not take club bookings or payments/);
   // Nick, 29 Dec: the hero carries the title only, no intro paragraph.
   assert.ok(!text.includes("Outside providers"), "the page has no intro paragraph");
   assert.ok(!text.includes("Book direct"), "the page has no intro paragraph");
-  assert.equal(clubNotes.length >= 1, true);
-  // Nick, 29 Dec: nothing under "Worth knowing" may repeat a card or say where a fact came from.
-  for (const note of clubNotes) assert.doesNotMatch(note, /flyer|letter|school.s list|unconfirmed/i);
+  // Nick, 30 Dec: the "Before you book / Worth knowing" section is gone.
+  assert.ok(!text.includes("Worth knowing"), "the notes section is removed");
 });

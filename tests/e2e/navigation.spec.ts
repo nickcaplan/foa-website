@@ -55,6 +55,9 @@ for (const width of [390, 1440]) {
     expect(to!.y).toBeGreaterThanOrEqual(from!.y + from!.height);
     await whatsOn.focus();
     await page.keyboard.press("Tab");
+    // The clubs link sits between them in the footer (30 Dec 2026).
+    await expect(footer.getByRole("link", { name: "Spring clubs", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(gallery).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/gallery\/$/);

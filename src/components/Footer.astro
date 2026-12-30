@@ -13,9 +13,9 @@ const linkColumns = [
     ["/committee/", "Committee"],
     ["/uniform/", "Uniform"],
     ["/meeting-minutes/", "Meeting Minutes"],
-    ["/contact/", "Contact Us"],
   ],
   [
+    ["/contact/", "Contact Us"],
     ["/get-involved/", "Get Involved"],
     ["/reps/", "Reps Hub"],
     ["/newsletter/", "Newsletter"],
@@ -26,8 +26,8 @@ const linkColumns = [
 // Reading order for the three-column desktop footer (column by column). Phones keep the two columns above.
 const desktopOrder: Record<string, number> = {
   "/whats-on/": 1, "/clubs/": 2, "/gallery/": 3, "/get-involved/": 4, "/newsletter/": 5,
-  "/reps/": 6, "/uniform/": 7, "/committee/": 8, "/meeting-minutes/": 9, "/about/": 10,
-  "/contact/": 11, "/privacy/#cookie-settings": 12,
+  "/reps/": 6, "/uniform/": 7, "/committee/": 8, "/meeting-minutes/": 9, "/contact/": 10,
+  "/about/": 11, "/privacy/#cookie-settings": 12,
 };
 const footerPlacement = (order: number) =>
   `--footer-order: ${order}; --footer-column: ${order <= 5 ? 1 : order <= 9 ? 2 : 3}`;

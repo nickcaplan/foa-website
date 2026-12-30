@@ -4,7 +4,6 @@ import PageHero from "../components/PageHero.astro";
 import MailIcon from "../components/MailIcon.astro";
 import {
   clubDays,
-  clubNotes,
   clubProviders,
   clubTerm,
   clubYearGroups,
@@ -38,7 +37,6 @@ const slotCount = clubs.length;
     compact
     eyebrow={clubTerm.label}
     title="Clubs at Ashley"
-    intro="Outside clubs at Ashley, before school and at lunchtime, with dates, costs and how to book."
   />
 
   <section class="content-section content-section--compact clubs-intro">
@@ -55,10 +53,6 @@ const slotCount = clubs.length;
         </button>
         <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
         <div class="clubs-filter-head">
-          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg>
-            <span>Clear filters</span>
-          </button>
           <button type="button" class="clubs-filter-close" data-clubs-filter-close aria-label="Close filters">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
           </button>
@@ -77,6 +71,10 @@ const slotCount = clubs.length;
           <button type="button" class="clubs-chip clubs-chip--when" data-when="before" aria-pressed="false" aria-label="Before school"><span class="clubs-chip-label">Before school</span></button>
           <button type="button" class="clubs-chip clubs-chip--when" data-when="during" aria-pressed="false" aria-label="During school"><span class="clubs-chip-label">During school</span></button>
         </div>
+        <button type="button" class="clubs-filter-clear" data-clubs-filter-clear disabled>
+          <span>Clear filters</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+        </button>
         </div>
         <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
       </div>
@@ -86,10 +84,16 @@ const slotCount = clubs.length;
   {days.map(({ day, slots }) => (
     <section class="content-section content-section--compact clubs-day" id={day.toLowerCase()} data-club-day>
       <div class="site-width">
-        <div class="section-heading">
-          <h2>{day}</h2>
+        <div class="section-heading clubs-day-heading">
+          <h2>
+            <button type="button" class="clubs-day-toggle" data-clubs-day-toggle aria-expanded="true" aria-controls={`club-list-${day.toLowerCase()}`}>
+              <span class="clubs-day-toggle-label">{day}</span>
+              <span class="clubs-day-toggle-count">{slots.length} {slots.length === 1 ? "club" : "clubs"}</span>
+              <svg class="clubs-day-toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+          </h2>
         </div>
-        <ul class:list={["club-list", slots.length % 2 === 0 ? "club-list--pair" : "club-list--triple"]}>
+        <ul class:list={["club-list", slots.length % 2 === 0 ? "club-list--pair" : "club-list--triple"]} id={`club-list-${day.toLowerCase()}`} data-club-list>
           {slots.map((club) => (
             <li class="club-card" data-club data-when={club.when} data-years={club.years.join(" ")}>
               <p class="club-time">{club.time}</p>
@@ -135,18 +139,6 @@ const slotCount = clubs.length;
     </section>
   ))}
 
-  <section class="content-section content-section--compact tinted-section clubs-notes">
-    <div class="site-width">
-      <div class="section-heading">
-        <p class="eyebrow">Before you book</p>
-        <h2>Worth knowing</h2>
-      </div>
-      <ul class="clubs-note-list">
-        {clubNotes.map((note) => <li>{withOrdinals(note)}</li>)}
-      </ul>
-    </div>
-  </section>
-
   <script>
     const filter = document.querySelector<HTMLElement>("[data-clubs-filter]");
     const status = document.querySelector<HTMLElement>("[data-clubs-status]");
@@ -191,13 +183,19 @@ const slotCount = clubs.length;
       };
       panelClose.addEventListener("click", closePanel);
       document.addEventListener("pointerdown", (event) => {
-        if (panelEl.hidden) return;
+        // Phone panel only: on a wide screen the filters are part of the page,
+        // so a click anywhere must not fold them away.
+        if (panelEl.hidden || !toggleEl.offsetParent) return;
         const target = event.target as Node | null;
         if (!target || panelEl.contains(target) || toggleEl.contains(target)) return;
         setPanelOpen(false);
       });
       document.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape" || panelEl.hidden) return;
+        // Only the phone panel closes this way, and only when the keyboard is
+        // inside it: focusing the button from elsewhere scrolled the page.
+        if (event.key !== "Escape" || panelEl.hidden || !toggleEl.offsetParent) return;
+        const active = document.activeElement;
+        if (!active || (!panelEl.contains(active) && active !== toggleEl)) return;
         closePanel();
       });
       const defaultSummary = status.innerHTML;
@@ -294,7 +292,7 @@ const slotCount = clubs.length;
 
         const active = chosenDays.size > 0 || chosenYears.size > 0 || chosenWhens.size > 0;
         clear.hidden = !active;
-        panelClear.hidden = !active;
+        panelClear.disabled = !active;
         empty.hidden = shown > 0;
         if (!active) {
           status.innerHTML = defaultSummary;
@@ -326,6 +324,20 @@ const slotCount = clubs.length;
         filterHint.hidden = chosen.length > 0;
         toggleEl.setAttribute("aria-label", chosen.length ? `Filters: ${chosen.join(", ")}` : "Filters");
       };
+
+      // Nick, 30 Dec 2026: a day heading folds its clubs away, so a parent who
+      // is not looking for that day can put it out of the way. Every day starts
+      // open so nothing is hidden from someone who does not notice the arrow.
+      for (const dayToggle of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-clubs-day-toggle]"))) {
+        const listId = dayToggle.getAttribute("aria-controls") || "";
+        const list = document.getElementById(listId);
+        if (!list) continue;
+        dayToggle.addEventListener("click", () => {
+          const open = dayToggle.getAttribute("aria-expanded") === "true";
+          dayToggle.setAttribute("aria-expanded", String(!open));
+          list.hidden = open;
+        });
+      }
 
       const toggle = (set: Set<string>, value: string) => {
         if (set.has(value)) set.delete(value);
@@ -429,21 +441,37 @@ const slotCount = clubs.length;
     cursor: pointer;
   }
 
-  /* A proper button, not an underlined link (Nick, 30 Dec 2026). */
+  /* A proper button at the foot of the panel, the reset arrow after the words
+     (Nick, 30 Dec 2026). Always there, switched off until something is picked,
+     so it never appears or resizes under a thumb. */
   .clubs-filter-clear {
-    display: inline-flex;
+    /* Phones only: the panel is the filter UI there. A wide screen keeps the
+       small Clear beside the count. */
+    display: none;
     align-items: center;
+    align-items: center;
+    justify-content: flex-start;
     gap: 0.4rem;
+    justify-self: start;
+    margin-top: 0.45rem;
+    min-height: 2.75rem;
     padding: 0.35rem 0.85rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--surface);
+    font: inherit;
     font-weight: 600;
+    cursor: pointer;
   }
 
   .clubs-filter-clear svg {
     width: 1.05rem;
     height: 1.05rem;
+  }
+
+  .clubs-filter-clear:disabled {
+    color: var(--ink-soft);
+    cursor: not-allowed;
   }
 
   .clubs-filter-close {
@@ -466,6 +494,10 @@ const slotCount = clubs.length;
       align-items: center;
       gap: 0.5rem;
       margin-bottom: 0.35rem;
+    }
+
+    .clubs-filter-clear {
+      display: inline-flex;
     }
 
     /* One Clear on a phone, where the filters are: the small one by the count
@@ -706,6 +738,40 @@ const slotCount = clubs.length;
   /* Nick, 30 Dec 2026: the weekday headings were too big. They stay the
      second level of the page - above the club titles, below the page title -
      at a size that reads as a heading rather than as a poster. */
+  .clubs-day-toggle {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .clubs-day-toggle-count {
+    color: var(--ink-soft);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .clubs-day-toggle-arrow {
+    width: 0.8em;
+    height: 0.8em;
+    color: var(--green);
+    align-self: center;
+    transition: transform 120ms ease;
+  }
+
+  .clubs-day-toggle[aria-expanded="false"] .clubs-day-toggle-arrow {
+    transform: rotate(-90deg);
+  }
+
   .clubs-day .section-heading h2 {
     /* Capped by the same 8vw ceiling the site gives its display headings, so
        at enlarged text the day headings can never reach the page title, which
@@ -879,20 +945,6 @@ const slotCount = clubs.length;
     border-top: 1px solid var(--line);
     color: var(--ink-soft);
     font-size: 0.9rem;
-  }
-
-  .clubs-note-list {
-    display: grid;
-    gap: 0.65rem;
-    margin: 0;
-    padding-left: 1.1rem;
-    max-width: 52rem;
-  }
-
-  /* The notes name an email address, which is long enough to overflow a narrow
-     screen at enlarged text if it cannot break. */
-  .clubs-note-list li {
-    overflow-wrap: anywhere;
   }
 
   @media (max-width: 47.99rem) {

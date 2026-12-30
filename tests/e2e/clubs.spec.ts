@@ -22,7 +22,8 @@ test("the clubs page lists all 19 slots by day", async ({ page }) => {
   await open(page);
   await expect(cards(page)).toHaveCount(19);
   for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) {
-    await expect(page.getByRole("heading", { level: 2, name: day, exact: true })).toBeVisible();
+    // The heading carries the day and its club count (Nick, 30 Dec 2026).
+    await expect(page.getByRole("heading", { level: 2, name: new RegExp(`^${day}\\b`) })).toBeVisible();
   }
 });
 
@@ -450,12 +451,13 @@ test("the phone filter panel closes with its X, a tap outside, and Escape, and c
   await toggle.click();
   await expect(panel).toBeVisible();
   await expect(close).toBeVisible();
-  await expect(clearInside, "nothing is chosen, so there is nothing to clear").toBeHidden();
+  await expect(clearInside, "Clear is always there, switched off until something is picked").toBeVisible();
+  await expect(clearInside).toBeDisabled();
 
   // A pick keeps the panel open, so a day and a year can be chosen in one go.
   await page.getByRole("button", { name: /^Tuesday,/ }).click();
   await expect(panel).toBeVisible();
-  await expect(clearInside).toBeVisible();
+  await expect(clearInside).toBeEnabled();
 
   // The X closes it and puts the focus back on the button that opened it.
   await close.click();
@@ -480,7 +482,7 @@ test("the phone filter panel closes with its X, a tap outside, and Escape, and c
   await clearInside.click();
   await expect(page.locator("[data-clubs-status]")).toHaveText("19 clubs from 9 providers.");
   await expect(toggle).toHaveAccessibleName("Filters");
-  await expect(clearInside).toBeHidden();
+  await expect(clearInside).toBeDisabled();
   await expect(page.locator("[data-clubs-filter-hint]")).toBeVisible();
 });
 
@@ -516,15 +518,24 @@ test("every new control stays readable in both themes", async ({ page }) => {
     expect(contrast(hintColours.fg, hintColours.bg), `${theme}: the prompt reads on the button`).toBeGreaterThan(3);
 
     await toggle.click();
-    await page.getByRole("button", { name: /^Tuesday,/ }).click();
     const clear = page.locator("[data-clubs-filter-clear]");
     await expect(clear).toBeVisible();
+    const idle = await clear.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const panel = getComputedStyle(el.closest("[data-clubs-filter-panel]")!);
+      return { fg: cs.color, bg: panel.backgroundColor, box: el.getBoundingClientRect().width + "x" + el.getBoundingClientRect().height };
+    });
+    expect(contrast(idle.fg, idle.bg), `${theme}: the switched-off Clear still reads`).toBeGreaterThan(3);
+    await page.getByRole("button", { name: /^Tuesday,/ }).click();
+    await expect(clear).toBeEnabled();
     const clearColours = await clear.evaluate((el) => {
       const cs = getComputedStyle(el);
       const panel = getComputedStyle(el.closest("[data-clubs-filter-panel]")!);
       return { fg: cs.color, bg: panel.backgroundColor };
     });
     expect(contrast(clearColours.fg, clearColours.bg), `${theme}: Clear filters reads on the panel`).toBeGreaterThan(3);
+    const active = await clear.evaluate((el) => el.getBoundingClientRect().width + "x" + el.getBoundingClientRect().height);
+    expect(active, `${theme}: Clear is the same size on and off`).toBe(idle.box);
     const closeColours = await page.locator("[data-clubs-filter-close]").evaluate((el) => {
       const cs = getComputedStyle(el);
       const panel = getComputedStyle(el.closest("[data-clubs-filter-panel]")!);
@@ -550,6 +561,40 @@ test("every new control stays readable in both themes", async ({ page }) => {
       expect(contrast(colours.icon, colours.iconBg), `${theme} ${path}: the card icon reads`).toBeGreaterThan(3);
     }
   }
+});
+
+test("a day heading folds its clubs away and opens them again", async ({ page }) => {
+  // Nick, 30 Dec 2026: fold a day so a parent not looking for it can put it away.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+  await page.goto("/clubs/");
+  const monday = page.locator("#monday [data-clubs-day-toggle]");
+  const list = page.locator("#club-list-monday");
+  await expect(monday).toHaveAttribute("aria-expanded", "true");
+  await expect(list).toBeVisible();
+  await expect(monday).toContainText("2 clubs");
+  const openHeight = (await monday.boundingBox())!;
+
+  await monday.click();
+  await expect(monday).toHaveAttribute("aria-expanded", "false");
+  await expect(list).toBeHidden();
+  // The heading keeps its size, so folding moves only the clubs.
+  const shutHeight = (await monday.boundingBox())!;
+  expect(Math.round(shutHeight.height), "the heading keeps its height").toBe(Math.round(openHeight.height));
+
+  await monday.click();
+  await expect(monday).toHaveAttribute("aria-expanded", "true");
+  await expect(list).toBeVisible();
+
+  // A tap must not leave a focus ring behind it.
+  const outline = await monday.evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline === "none" || outline === "solid", "a tap leaves no focus ring").toBeTruthy();
+
+  // Folding a day and then filtering still works: the filter hides the section.
+  await monday.click();
+  await page.locator("[data-clubs-filter-toggle]").click();
+  await page.getByRole("button", { name: /^Tuesday,/ }).click();
+  await expect(page.locator("#monday")).toBeHidden();
 });
 
 test("a wide screen leaves no club card alone on its last row", async ({ page }) => {
