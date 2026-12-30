@@ -37,6 +37,7 @@ const slotCount = clubs.length;
     compact
     eyebrow={clubTerm.label}
     title="Clubs at Ashley"
+    intro="Outside clubs at Ashley, before school and at lunchtime, with dates, costs and how to book."
   />
 
   <section class="content-section content-section--compact clubs-intro">
@@ -493,7 +494,9 @@ const slotCount = clubs.length;
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      margin-bottom: 0.35rem;
+      /* The X is the only thing on this row, so it sits in the panel's own top
+         padding instead of adding an empty band above the chips. */
+      margin: -0.35rem -0.35rem 0 0;
     }
 
     .clubs-filter-clear {
