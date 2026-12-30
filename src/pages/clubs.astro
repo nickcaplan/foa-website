@@ -705,7 +705,10 @@ const slotCount = clubs.length;
      second level of the page - above the club titles, below the page title -
      at a size that reads as a heading rather than as a poster. */
   .clubs-day .section-heading h2 {
-    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    /* Capped by the same 8vw ceiling the site gives its display headings, so
+       at enlarged text the day headings can never reach the page title, which
+       is itself capped at 11vw. */
+    font-size: min(clamp(1.25rem, 2.6vw, 2rem), 8vw);
     line-height: 1.1;
   }
 
@@ -939,11 +942,12 @@ const slotCount = clubs.length;
       .club-list--triple > .club-card:last-child {
         grid-column: 1 / -1;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-        /* Rows sized to their own content, top aligned: the title sits directly
-           under the time instead of floating in the middle of a stretched row. */
+        /* Same 50/50 split and same gap as the list itself, so the facts column
+           starts exactly where the card in the right-hand column starts and its
+           values line up with the rows above. */
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: min-content min-content 1fr;
-        column-gap: 2.5rem;
+        column-gap: 0.7rem;
         align-content: start;
         align-items: start;
       }
@@ -964,6 +968,10 @@ const slotCount = clubs.length;
         grid-column: 2;
         grid-row: 1 / span 3;
         align-self: start;
+        /* The card's own padding again: the column above starts inside the
+           right-hand card's padding, so the facts need the same inset to line
+           up with it. */
+        padding-inline-start: clamp(0.7rem, 3vw, 1rem);
       }
     }
 

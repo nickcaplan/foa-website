@@ -156,6 +156,20 @@ Check performance after changes (confirmed 2 November 2026). For changes that ma
 
 - When a PR changes, remove or replace superseded and WIP screenshots in its description and comments so only current evidence remains. Clearly labelled before-and-after comparisons are fine; do not leave stale WIP images that could be mistaken for the latest result. Keep the current desktop screenshot comment easy to find.
 
+## Merging: QA and code review verdicts
+
+A pull request merges only when the current commit carries a QA pass and an independent code review pass. Each is a pull request comment whose first two lines are exactly (no quoting, list marker or indentation):
+
+    Verdict: QA PASS
+    Head: <the full 40-character commit SHA>
+
+Use a verdict line of CODE REVIEW PASS for the review. Write HOLD instead of PASS to block. The SHA must be the current head of the pull request, so any new commit needs both verdicts again. Only the newest verdict for each role counts, so post a fresh comment rather than editing an old one, and a later HOLD blocks again. Verdicts from any account other than the repository owner are ignored. Post each verdict as its own comment. A comment carrying both a QA line and a CODE REVIEW line registers only the QA one.
+
+
+The gate catches a skipped, stale or missing verdict. It cannot prove who wrote one: verdicts post through the repository owner's account, and a commit date can be backdated.
+
+The workflow .github/workflows/verdict-gate.yml reports this as the QA + code review status, which branch protection requires. Never merge past it, and never weaken it without Nick's explicit instruction.
+
 ## Independent PR review
 
 Before a PR is presented for a merge decision, have a reviewer other than the author review the exact head commit. Read the complete diff, relevant surrounding code, existing instructions and linked requirements. Recheck the head before posting; a later code change needs review of the updated revision. Review is advice, not permission to merge: wait for Nick's explicit merge approval for that PR and confirm required checks are green. An urgent fix may skip checks only with Nick's explicit yes for that fix; never change branch protection to bypass checks.
