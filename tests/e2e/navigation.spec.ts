@@ -274,7 +274,7 @@ test.describe("mobile navigation", () => {
     await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
   });
 
-  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 30], [390, 844, 100, 84, 30], [375, 667, 140, 84, null], [320, 568, 200, 112, 60]] as const) {
+  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 22], [390, 844, 100, 84, 22], [375, 667, 140, 84, null], [320, 568, 200, 112, 60]] as const) {
     test(`drawer badge stays centred and clear of controls at ${width}px / ${scale}%`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/newsletter/");
@@ -291,6 +291,26 @@ test.describe("mobile navigation", () => {
       await expect(panel.locator(".mobile-menu-home")).toHaveAttribute("href", "/");
       await page.keyboard.press("Escape");
       await expect(trigger).toBeFocused();
+    });
+  }
+
+  for (const [width, height] of [[375, 812], [390, 844]] as const) {
+    test(`the drawer keeps air between the badge and the site name at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/newsletter/");
+      await page.getByRole("button", { name: "Open menu" }).click();
+      const panel = page.locator(".mobile-menu-panel");
+      const logo = panel.locator(".mobile-menu-logo");
+      const name = panel.locator(".mobile-menu-name strong");
+      const head = panel.locator(".mobile-menu-head");
+      const [logoBox, nameBox, headBox] = await Promise.all([logo.boundingBox(), name.boundingBox(), head.boundingBox()]);
+      // 30 Dec 2026: the name sat 2px under the badge, which read as jammed
+      // against the logo. It is 12px now, with 7px below it to the divider.
+      const above = nameBox!.y - (logoBox!.y + logoBox!.height);
+      const below = headBox!.y + headBox!.height - (nameBox!.y + nameBox!.height);
+      expect(above).toBeGreaterThanOrEqual(10);
+      expect(above).toBeCloseTo(12, 0);
+      expect(below).toBeCloseTo(7, 0);
     });
   }
 
