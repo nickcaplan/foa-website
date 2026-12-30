@@ -208,7 +208,6 @@ export const clubs: Club[] = [
     sessions: 9,
     cost: "£70 for 9 weeks",
     booking: { label: "markjosse@hotmail.com", href: "mailto:markjosse@hotmail.com" },
-    note: "No session on 18 February. Paid by bank transfer; the provider sends the details with the booking request.",
   },
   {
     day: "Thursday",
