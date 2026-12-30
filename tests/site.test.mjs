@@ -57,7 +57,7 @@ test("the retired Fayre URLs redirect home", async () => {
 });
 
 test("the changed pages use compact purpose-made social cards", async () => {
-  const cards={"":"home-2026-v3","whats-on":"whats-on-2026-v3",gallery:"gallery-v1"};
+  const cards={"":"home-2026-v3","whats-on":"whats-on-2026-v3",gallery:"gallery-v1",clubs:"clubs-2027-v1"};
   for(const [route,name] of Object.entries(cards)) {
     const html=await readFile(path.join(dist,route,"index.html"),"utf8");
     const imageUrl = html.match(/property="og:image" content="([^"]+)"/)?.[1];
