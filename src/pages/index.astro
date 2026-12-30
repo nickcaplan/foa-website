@@ -4,6 +4,7 @@ import HomepageThankYou from "../components/HomepageThankYou.astro";
 import HomepageGrotto from "../components/HomepageGrotto.astro";
 import HomepageNewsletterPreview from "../components/HomepageNewsletterPreview.astro";
 import HomepageMobileIdentity from "../components/HomepageMobileIdentity.astro";
+import ClubsCallout from "../components/ClubsCallout.astro";
 import EventVisibilityInit from "../components/EventVisibilityInit.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FundraisingSummary from "../components/FundraisingSummary.astro";
@@ -14,6 +15,7 @@ if (!appeal) throw new Error("Homepage fundraising content is missing");
    <BaseLayout socialTitle="The Friends of Ashley | Ashley School PTA" socialDescription="School events, volunteering and fundraising for the Ashley C of E Primary School community in Walton-on-Thames." image="/social/home-2026-v3.jpg" imageAlt="Ashley School PTA: school events, community and fundraising, with the Friends of Ashley logo." imageWidth={1200} imageHeight={630} title="The Friends of Ashley" description="The Friends of Ashley, the PTA for Ashley C of E Primary School in Walton-on-Thames." bodyClass="homepage" noindex={christmasPreview} homepage={christmasPreview} preloadImage="/brand/narnia-hero-landscape.avif">
 
   <HomepageMobileIdentity logo="/brand/foa-logo-christmas-ivory.svg" />
+  <ClubsCallout />
   <div class="hero homepage-seasonal">
     <div class="site-width hero-grid homepage-seasonal__container">
       <div class="homepage-seasonal__layout">

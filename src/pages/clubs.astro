@@ -38,6 +38,7 @@ const slotCount = clubs.length;
     compact
     eyebrow={clubTerm.label}
     title="Clubs at Ashley"
+    intro="Outside clubs at Ashley, before school and at lunchtime, with dates, costs and how to book."
   />
 
   <section class="content-section content-section--compact clubs-intro">
@@ -49,9 +50,16 @@ const slotCount = clubs.length;
       <div class="clubs-filter" data-clubs-filter hidden>
         <button type="button" class="clubs-filter-toggle" data-clubs-filter-toggle aria-expanded="false" aria-controls="clubs-filter-panel">
           <svg class="clubs-filter-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"></path></svg>
+          <span class="clubs-filter-toggle-hint" data-clubs-filter-hint>Filter by day, year, time</span>
           <span class="clubs-filter-toggle-picks" data-clubs-filter-picks hidden></span>
         </button>
         <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
+        <div class="clubs-filter-head">
+          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear hidden>Clear filters</button>
+          <button type="button" class="clubs-filter-close" data-clubs-filter-close aria-label="Close filters">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
         <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
           {days.map(({ day }) => (
             <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false"><span class="clubs-chip-label">{day.slice(0, 3)}</span></button>
@@ -78,7 +86,7 @@ const slotCount = clubs.length;
         <div class="section-heading">
           <h2>{day}</h2>
         </div>
-        <ul class="club-list">
+        <ul class:list={["club-list", slots.length % 2 === 0 ? "club-list--pair" : "club-list--triple"]}>
           {slots.map((club) => (
             <li class="club-card" data-club data-when={club.when} data-years={club.years.join(" ")}>
               <p class="club-time">{club.time}</p>
@@ -147,13 +155,16 @@ const slotCount = clubs.length;
     const filterToggle = document.querySelector<HTMLButtonElement>("[data-clubs-filter-toggle]");
     const filterPanel = document.querySelector<HTMLElement>("[data-clubs-filter-panel]");
     const filterPicks = document.querySelector<HTMLElement>("[data-clubs-filter-picks]");
+    const filterHint = document.querySelector<HTMLElement>("[data-clubs-filter-hint]");
+    const panelClose = document.querySelector<HTMLButtonElement>("[data-clubs-filter-close]");
+    const panelClear = document.querySelector<HTMLButtonElement>("[data-clubs-filter-clear]");
     // Phones start with the filters behind one button, so the clubs get the
     // first screen; a wide screen has the room to show them.
     const phoneQuery = window.matchMedia("(max-width: 47.99rem)");
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-club]"));
     const daySections = Array.from(document.querySelectorAll<HTMLElement>("[data-club-day]"));
 
-    if (filter && status && clear && empty && filterToggle && filterPanel && filterPicks && dayButtons.length && yearButtons.length && whenButtons.length) {
+    if (filter && status && clear && empty && filterToggle && filterPanel && filterPicks && filterHint && panelClose && panelClear && dayButtons.length && yearButtons.length && whenButtons.length) {
       // The filter is an enhancement: without JavaScript every club stays listed.
       filter.hidden = false;
       // Narrowed once here: TypeScript does not carry the guard's narrowing into
@@ -169,6 +180,23 @@ const slotCount = clubs.length;
       setPanelOpen(!phoneQuery.matches);
       toggleEl.addEventListener("click", () => setPanelOpen(panelEl.hidden));
       phoneQuery.addEventListener("change", () => setPanelOpen(!phoneQuery.matches));
+      // Nick, 30 Dec 2026: the panel had no obvious way to close it. The X
+      // closes it, so does a tap anywhere outside it, and Escape for a keyboard.
+      const closePanel = () => {
+        setPanelOpen(false);
+        toggleEl.focus();
+      };
+      panelClose.addEventListener("click", closePanel);
+      document.addEventListener("pointerdown", (event) => {
+        if (panelEl.hidden) return;
+        const target = event.target as Node | null;
+        if (!target || panelEl.contains(target) || toggleEl.contains(target)) return;
+        setPanelOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || panelEl.hidden) return;
+        closePanel();
+      });
       const defaultSummary = status.innerHTML;
       const chosenDays = new Set<string>();
       const chosenYears = new Set<string>();
@@ -263,11 +291,15 @@ const slotCount = clubs.length;
 
         const active = chosenDays.size > 0 || chosenYears.size > 0 || chosenWhens.size > 0;
         clear.hidden = !active;
+        panelClear.hidden = !active;
         empty.hidden = shown > 0;
         if (!active) {
           status.innerHTML = defaultSummary;
           filterPicks.textContent = "";
           filterPicks.hidden = true;
+          // Nothing picked: the button carries a short italic prompt instead of
+          // an empty row. Nick, 30 Dec 2026.
+          filterHint.hidden = false;
           toggleEl.setAttribute("aria-label", "Filters");
           return;
         }
@@ -287,6 +319,8 @@ const slotCount = clubs.length;
         const chosen = [...days, ...years.map((year) => `Y${year}`), ...(chosenWhens.size === 1 ? [chosenWhens.has("before") ? "before" : "during"] : [])];
         filterPicks.textContent = chosen.join(", ");
         filterPicks.hidden = chosen.length === 0;
+        // The picks replace the prompt, so the button says what is filtered.
+        filterHint.hidden = chosen.length > 0;
         toggleEl.setAttribute("aria-label", chosen.length ? `Filters: ${chosen.join(", ")}` : "Filters");
       };
 
@@ -300,13 +334,15 @@ const slotCount = clubs.length;
       for (const button of dayButtons) button.addEventListener("click", () => toggle(chosenDays, button.dataset.day || ""));
       for (const button of yearButtons) button.addEventListener("click", () => toggle(chosenYears, button.dataset.year || ""));
       for (const button of whenButtons) button.addEventListener("click", () => toggle(chosenWhens, button.dataset.when || ""));
-      clear.addEventListener("click", () => {
+      const clearAll = () => {
         chosenDays.clear();
         chosenYears.clear();
         chosenWhens.clear();
         writeUrl();
         apply();
-      });
+      };
+      clear.addEventListener("click", clearAll);
+      panelClear.addEventListener("click", clearAll);
       window.addEventListener("popstate", () => {
         readUrl();
         apply();
@@ -355,6 +391,9 @@ const slotCount = clubs.length;
   .clubs-filter {
     display: grid;
     min-width: 0;
+    /* A query container: inside it, em follows the text size, which is how the
+       prompt knows it has run out of room at 200% text. */
+    container-type: inline-size;
     gap: 0.5rem;
     /* 20px before the first weekday heading, so it reads as a heading rather
        than as part of the chip rows. QA measured 4px here. */
@@ -369,13 +408,68 @@ const slotCount = clubs.length;
     gap: 0.35rem;
   }
 
+  /* Phones only: the panel is always open on a wide screen, so it has nothing
+     to close and no separate Clear. */
+  .clubs-filter-head {
+    display: none;
+  }
+
+  .clubs-filter-clear,
+  .clubs-filter-close {
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    color: var(--green-dark);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .clubs-filter-clear {
+    padding: 0 0.25rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .clubs-filter-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    margin-left: auto;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .clubs-filter-close svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .clubs-filter-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    /* One Clear on a phone, where the filters are: the small one by the count
+       sat beside the chips' own Clear and was easy to miss. The wrapper in the
+       selector keeps this above the base rule whatever order the build emits. */
+    .clubs-summary .clubs-clear {
+      display: none;
+    }
+  }
+
   /* The button that holds the filters on a phone: a filter icon and what is
      picked. Hidden on a wide screen, where the panel is always open. */
   .clubs-filter-toggle {
     display: none;
     align-items: center;
     gap: 0.45rem;
-    min-height: 2.75rem;
+    /* The em floor keeps the button the same height at large text, where a
+       pick is taller than the rem minimum. */
+    min-height: max(2.75rem, 1.9em);
     padding: 0.3rem 0.9rem;
     border: 1px solid var(--line);
     border-radius: 999px;
@@ -420,6 +514,33 @@ const slotCount = clubs.length;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Nick, 30 Dec 2026: with nothing picked the button was a row of empty
+     space, so it carries an italic prompt. The picks replace it. One line and
+     one height in both states, so choosing a filter never moves the cards. */
+  .clubs-filter-toggle-hint {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--heading);
+    min-width: 0;
+    line-height: 1.15;
+    /* One line like the picks: a prompt that wrapped to two lines would make
+       the button taller than it is with a pick, and the cards would move when
+       a parent chose a filter. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* At very large text on the narrowest screen the prompt cannot fit on one
+     line without running off the page, so the button falls back to the icon
+     alone - rule 16's default - rather than showing half a word. The em width
+     tracks the root font size, so this is 200% text at 320px, not a phone at
+     normal size. */
+  @container (max-width: 12em) {
+    .clubs-filter-toggle-hint {
+      display: none;
+    }
   }
 
   .clubs-filter-row {
@@ -565,6 +686,14 @@ const slotCount = clubs.length;
      air around it is cut. */
   .clubs-day .section-heading {
     margin-bottom: 0.55rem;
+  }
+
+  /* Nick, 30 Dec 2026: the weekday headings were too big. They stay the
+     second level of the page - above the club titles, below the page title -
+     at a size that reads as a heading rather than as a poster. */
+  .clubs-day .section-heading h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.1;
   }
 
   .clubs-day + .clubs-day {
@@ -787,6 +916,14 @@ const slotCount = clubs.length;
 
     .club-list {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Nick, 30 Dec 2026: a day with an odd number of clubs left the last card
+       alone on its row. An odd day takes three columns so every row is full. */
+    @media (min-width: 72rem) {
+      .club-list--triple {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     .clubs-day + .clubs-day {

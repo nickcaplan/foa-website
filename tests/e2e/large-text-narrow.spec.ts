@@ -225,6 +225,50 @@ for (const theme of ["day", "night"] as const) {
 }
 
 
+// Nick, 30 Dec: at 200% text on 320px the prompt cannot fit, so the button
+// falls back to the icon alone and keeps one height in both states.
+for (const theme of ["day", "night"] as const) {
+  test(`${theme} mode: the clubs filter button at 320px with 200% text stays on screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.addInitScript((mode) => {
+      localStorage.setItem("foa-theme", mode);
+      localStorage.setItem("foa-cookie-preferences", "essential");
+    }, theme);
+    await page.goto("/clubs/");
+    await useLargeText(page);
+    const toggle = page.locator("[data-clubs-filter-toggle]");
+    const hint = toggle.locator("[data-clubs-filter-hint]");
+    // The prompt is a normal-text nicety; at this size the icon alone is right.
+    await expect(hint).toBeHidden();
+    const measured = await page.evaluate(() => {
+      const button = document.querySelector<HTMLElement>("[data-clubs-filter-toggle]");
+      const prompt = document.querySelector<HTMLElement>("[data-clubs-filter-hint]");
+      if (!button || !prompt) return null;
+      const box = button.getBoundingClientRect();
+      const text = prompt.getBoundingClientRect();
+      return {
+        buttonHeight: Math.round(box.height),
+        buttonWidth: Math.round(box.width),
+        promptWidth: Math.round(text.width),
+        fontSize: parseFloat(getComputedStyle(prompt).fontSize),
+        lines: Math.round(text.height / (parseFloat(getComputedStyle(prompt).lineHeight) || 1)),
+        overflowX: Math.round(document.documentElement.scrollWidth - innerWidth),
+      };
+    });
+    expect(measured, "the filter button is on the page").not.toBeNull();
+    const m = measured!;
+    expect(m.overflowX, "no sideways scroll").toBeLessThanOrEqual(0);
+    expect(m.promptWidth, "the hidden prompt takes no room").toBe(0);
+    expect(m.buttonWidth, "the button stays inside the screen").toBeLessThanOrEqual(320);
+    // Choosing a filter must not change the button's height, so the cards never move.
+    await toggle.click();
+    await page.getByRole("button", { name: /^Tuesday,/ }).click();
+    const pickedHeight = await page.locator("[data-clubs-filter-toggle]").evaluate((el) => Math.round(el.getBoundingClientRect().height));
+    expect(pickedHeight, "the button is the same height with a pick as with the prompt").toBe(m.buttonHeight);
+  });
+}
+
+
 // Nick, 29 Dec: at 200% text the club filter chips must reflow, never overlap.
 // The spill check above cannot see this: a chip whose label is wider than its
 // grid column keeps its own box inside the screen and draws over its neighbour.

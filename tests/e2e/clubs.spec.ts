@@ -293,7 +293,11 @@ test("every card's fact values start at one shared left edge, and stay in it whe
               rowRight: row.getBoundingClientRect().right,
             };
           });
-          return { title: card.querySelector(".club-title")?.textContent?.trim() ?? "", rows };
+          return {
+            day: card.closest("[data-club-day]")?.id ?? "",
+            title: card.querySelector(".club-title")?.textContent?.trim() ?? "",
+            rows,
+          };
         }),
       );
       for (const card of cards) {
@@ -304,9 +308,18 @@ test("every card's fact values start at one shared left edge, and stay in it whe
           expect(row.valueRight, `${width}px ${scale * 100}% "${card.title}" ${row.label}: the value stays inside the card`).toBeLessThanOrEqual(row.rowRight + 0.6);
         }
       }
-      const firsts = cards.map((card) => card.rows[0].valueLeft);
-      const distinct = new Set(firsts.map((left) => Math.round(left)));
-      expect(distinct.size, `${width}px ${scale * 100}%: at most one left edge per card column`).toBeLessThanOrEqual(width >= 768 ? 2 : 1);
+      // A day with an odd number of clubs lays out in three columns and an even
+      // day in two, so the edges are counted within each day, not across the page.
+      const byDay = new Map<string, number[]>();
+      for (const card of cards) {
+        const list = byDay.get(card.day) ?? [];
+        list.push(card.rows[0].valueLeft);
+        byDay.set(card.day, list);
+      }
+      for (const [day, lefts] of byDay) {
+        const distinct = new Set(lefts.map((left) => Math.round(left)));
+        expect(distinct.size, `${width}px ${scale * 100}% ${day}: one left edge per card column`).toBeLessThanOrEqual(width >= 768 ? 3 : 1);
+      }
     }
   }
 });
@@ -378,6 +391,122 @@ test("every chip group counts against the other two choices", async ({ page }) =
   await page.getByRole("button", { name: /^Year 4,/ }).click();
   await page.getByRole("button", { name: /^Before school,/ }).click();
   await checkChips("Thursday + Y4 + before school");
+});
+
+test("with nothing picked the phone filter button says what it filters, in italics", async ({ page }) => {
+  // Nick, 30 Dec 2026: the collapsed button with nothing picked was a whole row
+  // of empty space, so it carries an italic prompt that the picks replace.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+  await page.goto("/clubs/");
+
+  const toggle = page.locator("[data-clubs-filter-toggle]");
+  const hint = toggle.locator("[data-clubs-filter-hint]");
+  const picks = toggle.locator("[data-clubs-filter-picks]");
+  await expect(toggle).toBeVisible();
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText("Filter by day, year, time");
+  await expect(picks).toBeHidden();
+  const style = await hint.evaluate((el) => {
+    const css = getComputedStyle(el);
+    return { fontStyle: css.fontStyle, whiteSpace: css.whiteSpace };
+  });
+  expect(style.fontStyle, "the prompt is italic").toBe("italic");
+  expect(style.whiteSpace, "the prompt stays on one line").toBe("nowrap");
+  const hintHeight = await toggle.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  const firstCardTop = await page.locator("[data-club]:visible").first().evaluate((card) => Math.round(card.getBoundingClientRect().top));
+
+  await toggle.click();
+  await page.getByRole("button", { name: /^Tuesday,/ }).click();
+  await expect(hint).toBeHidden();
+  await expect(picks).toBeVisible();
+  await expect(toggle).toContainText("Tue");
+  const pickedHeight = await toggle.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  expect(pickedHeight, "the button is the same height with a pick as with the prompt").toBe(hintHeight);
+  await toggle.click();
+  expect(await page.locator("[data-club]:visible").first().evaluate((card) => Math.round(card.getBoundingClientRect().top)), "choosing a filter does not move the cards").toBe(firstCardTop);
+
+  // Clearing puts the prompt back.
+  await toggle.click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(hint).toBeVisible();
+  await expect(picks).toBeHidden();
+  await expect(toggle).toHaveAccessibleName("Filters");
+});
+
+test("the phone filter panel closes with its X, a tap outside, and Escape, and carries its own Clear", async ({ page }) => {
+  // Nick, 30 Dec 2026: there was no obvious way to close the panel, and the
+  // small Clear by the count was easy to miss.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+  await page.goto("/clubs/");
+  const toggle = page.locator("[data-clubs-filter-toggle]");
+  const panel = page.locator("[data-clubs-filter-panel]");
+  const close = page.locator("[data-clubs-filter-close]");
+  const clearInside = page.locator("[data-clubs-filter-clear]");
+  await expect(panel).toBeHidden();
+  await expect(close).toBeHidden();
+
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await expect(close).toBeVisible();
+  await expect(clearInside, "nothing is chosen, so there is nothing to clear").toBeHidden();
+
+  // A pick keeps the panel open, so a day and a year can be chosen in one go.
+  await page.getByRole("button", { name: /^Tuesday,/ }).click();
+  await expect(panel).toBeVisible();
+  await expect(clearInside).toBeVisible();
+
+  // The X closes it and puts the focus back on the button that opened it.
+  await close.click();
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+
+  // A tap outside closes it too.
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await page.locator("[data-clubs-status]").click();
+  await expect(panel).toBeHidden();
+
+  // Escape closes it from the keyboard.
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+
+  // Clear filters inside the panel empties the choice and the button's label.
+  await toggle.click();
+  await clearInside.click();
+  await expect(page.locator("[data-clubs-status]")).toHaveText("19 clubs from 9 providers.");
+  await expect(toggle).toHaveAccessibleName("Filters");
+  await expect(clearInside).toBeHidden();
+  await expect(page.locator("[data-clubs-filter-hint]")).toBeVisible();
+});
+
+test("a wide screen leaves no club card alone on its last row", async ({ page }) => {
+  // Nick, 30 Dec 2026: Mini Dance was stranded on a row of its own.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+  await page.goto("/clubs/");
+  const stranded = await page.evaluate(() => {
+    const problems: string[] = [];
+    for (const day of document.querySelectorAll("[data-club-day]")) {
+      const cards = [...day.querySelectorAll<HTMLElement>("[data-club]")];
+      const rows = new Map<number, number>();
+      for (const card of cards) {
+        const top = Math.round(card.getBoundingClientRect().top);
+        rows.set(top, (rows.get(top) ?? 0) + 1);
+      }
+      const counts = [...rows.values()];
+      const widest = Math.max(...counts);
+      if (counts.length > 1 && counts[counts.length - 1] === 1 && widest > 1) {
+        problems.push(`${day.id}: ${cards.length} cards in rows of ${counts.join("+")}`);
+      }
+    }
+    return problems;
+  });
+  expect(stranded, "a day ends with a card alone on its row").toEqual([]);
 });
 
 test("phones keep the filters behind one button that says what is picked", async ({ page }) => {
