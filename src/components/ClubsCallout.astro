@@ -105,7 +105,9 @@ const {
     height: 2.5rem;
     border-radius: 50%;
     background: var(--green-light);
-    color: var(--green-dark);
+    /* --green reads on the tinted circle in both themes; --green-dark went
+       invisible on the night surface. */
+    color: var(--green);
   }
 
   .clubs-callout__icon svg {

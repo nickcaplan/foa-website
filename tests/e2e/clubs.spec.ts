@@ -484,6 +484,74 @@ test("the phone filter panel closes with its X, a tap outside, and Escape, and c
   await expect(page.locator("[data-clubs-filter-hint]")).toBeVisible();
 });
 
+test("every new control stays readable in both themes", async ({ page }) => {
+  // Nick, 30 Dec 2026: the Clear button was blank on the preview, because its
+  // colour was a dark green that vanished on the night surface.
+  const contrast = (a: string, b: string) => {
+    const lum = (rgb: string) => {
+      const [r, g, bl] = rgb.match(/\d+/g)!.slice(0, 3).map(Number).map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    };
+    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  for (const theme of ["day", "night"] as const) {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.addInitScript((mode) => {
+      localStorage.setItem("foa-theme", mode);
+      localStorage.setItem("foa-cookie-preferences", "essential");
+    }, theme);
+    await page.goto("/clubs/");
+    const toggle = page.locator("[data-clubs-filter-toggle]");
+    const hint = toggle.locator("[data-clubs-filter-hint]");
+    await expect(hint).toBeVisible();
+    const hintColours = await hint.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const parent = getComputedStyle(el.closest("[data-clubs-filter-toggle]")!);
+      return { fg: cs.color, bg: parent.backgroundColor };
+    });
+    expect(contrast(hintColours.fg, hintColours.bg), `${theme}: the prompt reads on the button`).toBeGreaterThan(3);
+
+    await toggle.click();
+    await page.getByRole("button", { name: /^Tuesday,/ }).click();
+    const clear = page.locator("[data-clubs-filter-clear]");
+    await expect(clear).toBeVisible();
+    const clearColours = await clear.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const panel = getComputedStyle(el.closest("[data-clubs-filter-panel]")!);
+      return { fg: cs.color, bg: panel.backgroundColor };
+    });
+    expect(contrast(clearColours.fg, clearColours.bg), `${theme}: Clear filters reads on the panel`).toBeGreaterThan(3);
+    const closeColours = await page.locator("[data-clubs-filter-close]").evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const panel = getComputedStyle(el.closest("[data-clubs-filter-panel]")!);
+      return { fg: cs.color, bg: panel.backgroundColor };
+    });
+    expect(contrast(closeColours.fg, closeColours.bg), `${theme}: the X reads on the panel`).toBeGreaterThan(3);
+  }
+
+  // The homepage and What's On cards carry the same colours.
+  for (const theme of ["day", "night"] as const) {
+    for (const path of ["/", "/whats-on/"]) {
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.addInitScript((mode) => localStorage.setItem("foa-theme", mode), theme);
+      await page.goto(path);
+      const card = page.locator(".clubs-callout").first();
+      await expect(card).toBeVisible();
+      const colours = await card.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const icon = getComputedStyle(el.querySelector(".clubs-callout__icon")!);
+        return { fg: cs.color, bg: cs.backgroundColor, icon: icon.color, iconBg: icon.backgroundColor };
+      });
+      expect(contrast(colours.fg, colours.bg), `${theme} ${path}: the card text reads`).toBeGreaterThan(3);
+      expect(contrast(colours.icon, colours.iconBg), `${theme} ${path}: the card icon reads`).toBeGreaterThan(3);
+    }
+  }
+});
+
 test("a wide screen leaves no club card alone on its last row", async ({ page }) => {
   // Nick, 30 Dec 2026: Mini Dance was stranded on a row of its own. The
   // two-column list starts at 48rem, so the fix is checked from there up.
