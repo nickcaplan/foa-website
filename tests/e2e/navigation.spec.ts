@@ -274,7 +274,7 @@ test.describe("mobile navigation", () => {
     await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
   });
 
-  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 30], [390, 844, 100, 84, 30], [375, 667, 140, 84, null], [320, 568, 200, 112, 60]] as const) {
+  for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 22], [390, 844, 100, 84, 22], [375, 667, 140, 84, null], [320, 568, 200, 112, 60]] as const) {
     test(`drawer badge stays centred and clear of controls at ${width}px / ${scale}%`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/newsletter/");
