@@ -294,6 +294,26 @@ test.describe("mobile navigation", () => {
     });
   }
 
+  for (const [width, height] of [[375, 812], [390, 844]] as const) {
+    test(`the drawer keeps air between the badge and the site name at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/newsletter/");
+      await page.getByRole("button", { name: "Open menu" }).click();
+      const panel = page.locator(".mobile-menu-panel");
+      const logo = panel.locator(".mobile-menu-logo");
+      const name = panel.locator(".mobile-menu-name strong");
+      const head = panel.locator(".mobile-menu-head");
+      const [logoBox, nameBox, headBox] = await Promise.all([logo.boundingBox(), name.boundingBox(), head.boundingBox()]);
+      // 30 Dec 2026: the name sat 2px under the badge, which read as jammed
+      // against the logo. It is 12px now, with 7px below it to the divider.
+      const above = nameBox!.y - (logoBox!.y + logoBox!.height);
+      const below = headBox!.y + headBox!.height - (nameBox!.y + nameBox!.height);
+      expect(above).toBeGreaterThanOrEqual(10);
+      expect(above).toBeCloseTo(12, 0);
+      expect(below).toBeCloseTo(7, 0);
+    });
+  }
+
   test("opens with accessible state and closes by button, Escape and backdrop", async ({ page }) => {
     await page.goto("/");
 
