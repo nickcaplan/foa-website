@@ -515,6 +515,12 @@ const slotCount = clubs.length;
       margin-top: 0;
     }
 
+    /* The close button's auto margin pushed the X to the right edge and left
+       Clear alone on the left; the two belong together in the corner. */
+    .clubs-filter-close {
+      margin-left: 0;
+    }
+
     /* One Clear on a phone, where the filters are: the small one by the count
        sat beside the chips' own Clear and was easy to miss. The wrapper in the
        selector keeps this above the base rule whatever order the build emits. */
