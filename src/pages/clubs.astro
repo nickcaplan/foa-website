@@ -53,7 +53,7 @@ const slotCount = clubs.length;
         </button>
         <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
         <div class="clubs-filter-head">
-          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear disabled>
+          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear aria-label="Clear filters" disabled>
             <span>Clear filters</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
           </button>
@@ -421,7 +421,16 @@ const slotCount = clubs.length;
 
   .clubs-filter-panel {
     display: grid;
+    /* One column that can be narrower than the chips' own minimum: at 200% text
+       on a 320px screen the day chips' min-content used to widen this column and
+       push the panel past the page edge. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
+  }
+
+  .clubs-filter-head,
+  .clubs-filter-row {
+    min-width: 0;
   }
 
   /* Phones only: the panel is always open on a wide screen, so it has nothing
@@ -502,6 +511,8 @@ const slotCount = clubs.length;
 
     .clubs-filter-clear {
       display: inline-flex;
+      /* The foot-of-panel margin would drop Clear below the X's centre line. */
+      margin-top: 0;
     }
 
     /* One Clear on a phone, where the filters are: the small one by the count
@@ -591,6 +602,25 @@ const slotCount = clubs.length;
   @container (max-width: 12em) {
     .clubs-filter-toggle-hint {
       display: none;
+    }
+
+    /* The same fallback for Clear filters: at 200% text on a 320px screen the
+       words wrapped to three lines inside the pill. It becomes the reset icon
+       alone, the same size as the X beside it, and the name stays on the
+       button for a screen reader. */
+    .clubs-filter-clear {
+      width: 2.75rem;
+      padding-inline: 0;
+      justify-content: center;
+    }
+
+    .clubs-filter-clear span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 
