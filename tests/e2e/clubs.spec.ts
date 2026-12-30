@@ -485,10 +485,13 @@ test("the phone filter panel closes with its X, a tap outside, and Escape, and c
 });
 
 test("a wide screen leaves no club card alone on its last row", async ({ page }) => {
-  // Nick, 30 Dec 2026: Mini Dance was stranded on a row of its own.
-  await page.setViewportSize({ width: 1440, height: 900 });
+  // Nick, 30 Dec 2026: Mini Dance was stranded on a row of its own. The
+  // two-column list starts at 48rem, so the fix is checked from there up.
   await page.addInitScript(() => localStorage.setItem("foa-cookie-preferences", "essential"));
+  for (const width of [768, 1024, 1280, 1440]) {
+  await page.setViewportSize({ width, height: 900 });
   await page.goto("/clubs/");
+  await page.waitForTimeout(200);
   const stranded = await page.evaluate(() => {
     const problems: string[] = [];
     for (const day of document.querySelectorAll("[data-club-day]")) {
@@ -509,7 +512,8 @@ test("a wide screen leaves no club card alone on its last row", async ({ page })
     }
     return problems;
   });
-  expect(stranded, "a day ends with a card alone on its row").toEqual([]);
+  expect(stranded, `${width}px: a day ends with a card alone on its row`).toEqual([]);
+  }
 });
 
 test("phones keep the filters behind one button that says what is picked", async ({ page }) => {

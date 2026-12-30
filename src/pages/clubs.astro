@@ -933,8 +933,9 @@ const slotCount = clubs.length;
 
     /* Nick, 30 Dec 2026: a day with an odd number of clubs left a hole at the
        end of its last row. The odd day's last card spans the width instead, and
-       its facts move to the right, so every row is full. */
-    @media (min-width: 72rem) {
+       its facts move to the right, so every row is full. It applies from the
+       same width as the two-column list itself, so a tablet never strands one. */
+    @media (min-width: 48rem) {
       .club-list--triple > .club-card:last-child {
         grid-column: 1 / -1;
         display: grid;
