@@ -492,17 +492,20 @@ test("a wide screen leaves no club card alone on its last row", async ({ page })
   const stranded = await page.evaluate(() => {
     const problems: string[] = [];
     for (const day of document.querySelectorAll("[data-club-day]")) {
+      const list = day.querySelector<HTMLElement>(".club-list");
+      if (!list) continue;
       const cards = [...day.querySelectorAll<HTMLElement>("[data-club]")];
+      const right = list.getBoundingClientRect().right;
+      // A row is full when its cards reach the list's right edge: a lone card
+      // that spans the row counts as full, a card with a hole beside it does not.
       const rows = new Map<number, number>();
       for (const card of cards) {
-        const top = Math.round(card.getBoundingClientRect().top);
-        rows.set(top, (rows.get(top) ?? 0) + 1);
+        const box = card.getBoundingClientRect();
+        const top = Math.round(box.top);
+        rows.set(top, Math.max(rows.get(top) ?? 0, box.right));
       }
-      const counts = [...rows.values()];
-      const widest = Math.max(...counts);
-      if (counts.length > 1 && counts[counts.length - 1] === 1 && widest > 1) {
-        problems.push(`${day.id}: ${cards.length} cards in rows of ${counts.join("+")}`);
-      }
+      const short = [...rows.entries()].filter(([, rowRight]) => rowRight < right - 2);
+      if (short.length) problems.push(`${day.id}: ${cards.length} cards, ${short.length} row(s) stop short of the edge`);
     }
     return problems;
   });

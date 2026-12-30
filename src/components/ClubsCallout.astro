@@ -58,16 +58,19 @@ const {
        instead of floating as a small card on the left. The wrapper in the
        selector keeps these above the base rules whatever order the build
        emits them in. */
+    /* Nick, 30 Dec 2026: the card was a small box stranded on the left. It
+       spans the content width and its two lines sit on one row, so the arrow
+       is not left at the end of a long empty run. */
     .clubs-callout-wrap .clubs-callout {
-      /* The card hugs its own text rather than stretching the full width and
-         leaving a long empty run out to the arrow. */
-      width: fit-content;
-      max-width: min(100%, 44rem);
+      max-width: none;
       padding: 0.85rem 1.25rem;
     }
 
     .clubs-callout-wrap .clubs-callout__text {
-      flex: 0 1 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.85rem;
     }
 
     .clubs-callout-wrap .clubs-callout__title {

@@ -55,7 +55,10 @@ const slotCount = clubs.length;
         </button>
         <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
         <div class="clubs-filter-head">
-          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear hidden>Clear filters</button>
+          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg>
+            <span>Clear filters</span>
+          </button>
           <button type="button" class="clubs-filter-close" data-clubs-filter-close aria-label="Close filters">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
           </button>
@@ -424,11 +427,21 @@ const slotCount = clubs.length;
     cursor: pointer;
   }
 
+  /* A proper button, not an underlined link (Nick, 30 Dec 2026). */
   .clubs-filter-clear {
-    padding: 0 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  }
+
+  .clubs-filter-clear svg {
+    width: 1.05rem;
+    height: 1.05rem;
   }
 
   .clubs-filter-close {
@@ -893,10 +906,10 @@ const slotCount = clubs.length;
       inset-inline: 0;
       top: calc(100% + 0.35rem);
       z-index: 20;
-      padding: 0.6rem;
+      padding: 0.6rem 0.6rem 0.85rem;
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
-      background: var(--paper);
+      background: var(--surface);
       box-shadow: var(--shadow);
     }
   }
@@ -918,11 +931,27 @@ const slotCount = clubs.length;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* Nick, 30 Dec 2026: a day with an odd number of clubs left the last card
-       alone on its row. An odd day takes three columns so every row is full. */
+    /* Nick, 30 Dec 2026: a day with an odd number of clubs left a hole at the
+       end of its last row. The odd day's last card spans the width instead, and
+       its facts move to the right, so every row is full. */
     @media (min-width: 72rem) {
-      .club-list--triple {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+      .club-list--triple > .club-card:last-child {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        column-gap: 2.5rem;
+        align-content: start;
+      }
+
+      .club-list--triple > .club-card:last-child .club-time,
+      .club-list--triple > .club-card:last-child .club-title {
+        grid-column: 1;
+      }
+
+      .club-list--triple > .club-card:last-child .club-facts {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: start;
       }
     }
 
