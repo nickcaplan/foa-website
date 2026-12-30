@@ -1,0 +1,1092 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import MailIcon from "../components/MailIcon.astro";
+import {
+  clubDays,
+  clubProviders,
+  clubTerm,
+  clubYearGroups,
+  clubs,
+  clubsOn,
+} from "../lib/clubs";
+import { withOrdinals } from "../../scripts/ordinals.mjs";
+
+const description = `External clubs at Ashley School for the spring term, ${withOrdinals(clubTerm.starts)} to ${withOrdinals(clubTerm.ends)}: times, year groups, costs and how to book with each provider.`;
+const days = clubDays.map((day) => ({ day, slots: clubsOn(day) }));
+// Split a booking label so the last word can carry the external-link icon with
+// it: the icon is glued to that word, so it is never stranded on its own line.
+const splitLabel = (label: string) => {
+  const match = label.match(/^(.*?)(\S+)$/s);
+  const word = match ? match[2] : label;
+  // The last two letters travel with the icon, so the icon can never be left
+  // alone on a line at enlarged text while the word can still break.
+  return { head: match ? match[1] : "", last: word.slice(0, -2), tail: word.slice(-2) };
+};
+const slotCount = clubs.length;
+---
+
+<BaseLayout
+  title="Spring clubs 2027"
+  description={description}
+  image="/brand/foa-logo-og.png"
+  imageAlt="The Friends of Ashley logo."
+>
+  <div class="clubs-page">
+  <PageHero
+    compact
+    eyebrow={clubTerm.label}
+    title="Clubs at Ashley"
+  />
+
+  <section class="content-section content-section--compact clubs-intro">
+    <div class="site-width">
+      <div class="clubs-summary">
+        <p class="clubs-count" role="status" data-clubs-status><strong>{slotCount} clubs</strong> from {clubProviders.length} providers.</p>
+        <button type="button" class="clubs-clear" data-clubs-clear hidden aria-label="Clear filters"><span class="clubs-chip-label">Clear</span></button>
+      </div>
+      <div class="clubs-filter" data-clubs-filter hidden>
+        <button type="button" class="clubs-filter-toggle" data-clubs-filter-toggle aria-expanded="false" aria-controls="clubs-filter-panel">
+          <svg class="clubs-filter-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"></path></svg>
+          <span class="clubs-filter-toggle-hint" data-clubs-filter-hint>Filter by day, year, time</span>
+          <span class="clubs-filter-toggle-picks" data-clubs-filter-picks hidden></span>
+        </button>
+        <div class="clubs-filter-panel" id="clubs-filter-panel" data-clubs-filter-panel>
+        <div class="clubs-filter-head">
+          <button type="button" class="clubs-filter-clear" data-clubs-filter-clear aria-label="Clear filters" disabled>
+            <span>Clear filters</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
+          </button>
+          <button type="button" class="clubs-filter-close" data-clubs-filter-close aria-label="Close filters">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
+          {days.map(({ day }) => (
+            <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false"><span class="clubs-chip-label">{day.slice(0, 3)}</span></button>
+          ))}
+        </div>
+        <div class="clubs-filter-row clubs-filter-row--years" role="group" aria-label="Filter by year group" data-clubs-year>
+          {clubYearGroups.map((year) => (
+            <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}><span class="clubs-chip-label">Y{year}</span></button>
+          ))}
+        </div>
+        <div class="clubs-filter-row clubs-filter-row--when" role="group" aria-label="Filter by time of day">
+          <button type="button" class="clubs-chip clubs-chip--when" data-when="before" aria-pressed="false" aria-label="Before school"><span class="clubs-chip-label">Before school</span></button>
+          <button type="button" class="clubs-chip clubs-chip--when" data-when="during" aria-pressed="false" aria-label="During school"><span class="clubs-chip-label">During school</span></button>
+        </div>
+
+        </div>
+        <p class="clubs-empty" data-clubs-empty hidden>No clubs match those filters. Clear one of them to see the rest.</p>
+      </div>
+    </div>
+  </section>
+
+  {days.map(({ day, slots }) => (
+    <section class="content-section content-section--compact clubs-day" id={day.toLowerCase()} data-club-day>
+      <div class="site-width">
+        <div class="section-heading clubs-day-heading">
+          <h2>
+            <button type="button" class="clubs-day-toggle" data-clubs-day-toggle aria-expanded="true" aria-controls={`club-list-${day.toLowerCase()}`}>
+              <span class="clubs-day-toggle-label">{day}</span>
+              <span class="clubs-day-toggle-count">{slots.length} {slots.length === 1 ? "club" : "clubs"}</span>
+              <svg class="clubs-day-toggle-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+          </h2>
+        </div>
+        <ul class:list={["club-list", slots.length % 2 === 0 ? "club-list--pair" : "club-list--triple"]} id={`club-list-${day.toLowerCase()}`} data-club-list>
+          {slots.map((club) => (
+            <li class="club-card" data-club data-when={club.when} data-years={club.years.join(" ")}>
+              <p class="club-time">{club.time}</p>
+              <h3 class="club-title">{club.title}</h3>
+
+              <dl class="club-facts">
+                <div>
+                  <dt>For</dt>
+                  <dd>{club.yearsLabel}</dd>
+                </div>
+                {club.dates && (
+                  <div>
+                    <dt>Dates</dt>
+                    <dd>{withOrdinals(club.dates)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Cost</dt>
+                  <dd>{club.cost}</dd>
+                </div>
+                <div>
+                  <dt>Book</dt>
+                  <dd>
+                    {club.booking.href ? (
+                      club.booking.href.startsWith("http") ? (
+                        <a class="club-book" href={club.booking.href} target="_blank" rel="noopener noreferrer">{splitLabel(club.booking.label).head}<span class="club-book-last">{splitLabel(club.booking.label).last}<span class="club-book-tail">{splitLabel(club.booking.label).tail}<svg class="external-link-icon club-book-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg></span></span><span class="visually-hidden"> (opens in a new tab)</span></a>
+                      ) : (
+                        <a class="club-book club-book--email" href={club.booking.href}>{club.booking.label.split("@")[0]}@<wbr />{club.booking.label.split("@")[1].slice(0, -2)}<span class="club-book-tail">{club.booking.label.split("@")[1].slice(-2)}<MailIcon /></span><span class="visually-hidden"> (opens your email app)</span></a>
+                      )
+                    ) : (
+                      <span class="club-book club-book--none">{club.booking.label}</span>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              {club.note && <p class="club-note">{withOrdinals(club.note)}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <script>
+    const filter = document.querySelector<HTMLElement>("[data-clubs-filter]");
+    const status = document.querySelector<HTMLElement>("[data-clubs-status]");
+    const clear = document.querySelector<HTMLButtonElement>("[data-clubs-clear]");
+    const empty = document.querySelector<HTMLElement>("[data-clubs-empty]");
+    const dayButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-day]"));
+    const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-year]"));
+    const whenButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("button[data-when]"));
+    const filterToggle = document.querySelector<HTMLButtonElement>("[data-clubs-filter-toggle]");
+    const filterPanel = document.querySelector<HTMLElement>("[data-clubs-filter-panel]");
+    const filterPicks = document.querySelector<HTMLElement>("[data-clubs-filter-picks]");
+    const filterHint = document.querySelector<HTMLElement>("[data-clubs-filter-hint]");
+    const panelClose = document.querySelector<HTMLButtonElement>("[data-clubs-filter-close]");
+    const panelClear = document.querySelector<HTMLButtonElement>("[data-clubs-filter-clear]");
+    // Phones start with the filters behind one button, so the clubs get the
+    // first screen; a wide screen has the room to show them.
+    const phoneQuery = window.matchMedia("(max-width: 47.99rem)");
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-club]"));
+    const daySections = Array.from(document.querySelectorAll<HTMLElement>("[data-club-day]"));
+
+    if (filter && status && clear && empty && filterToggle && filterPanel && filterPicks && filterHint && panelClose && panelClear && dayButtons.length && yearButtons.length && whenButtons.length) {
+      // The filter is an enhancement: without JavaScript every club stays listed.
+      filter.hidden = false;
+      // Narrowed once here: TypeScript does not carry the guard's narrowing into
+      // a closure, and the minifier also renamed an arrow onto the toggle's own
+      // binding, which threw on load. A declaration over narrowed consts avoids
+      // both.
+      const toggleEl = filterToggle;
+      const panelEl = filterPanel;
+      function setPanelOpen(open: boolean) {
+        panelEl.hidden = !open;
+        toggleEl.setAttribute("aria-expanded", String(open));
+        // The floating menu button sits over the panel's top right corner on a
+        // narrow screen, where the X is, so it steps aside while the panel is
+        // open (Nick, 30 Dec 2026).
+        document.documentElement.classList.toggle("clubs-filters-open", open && !panelEl.hidden && Boolean(toggleEl.offsetParent));
+      }
+      setPanelOpen(!phoneQuery.matches);
+      toggleEl.addEventListener("click", () => setPanelOpen(panelEl.hidden));
+      phoneQuery.addEventListener("change", () => setPanelOpen(!phoneQuery.matches));
+      // Nick, 30 Dec 2026: the panel had no obvious way to close it. The X
+      // closes it, so does a tap anywhere outside it, and Escape for a keyboard.
+      const closePanel = () => {
+        setPanelOpen(false);
+        toggleEl.focus();
+      };
+      panelClose.addEventListener("click", closePanel);
+      document.addEventListener("pointerdown", (event) => {
+        // Phone panel only: on a wide screen the filters are part of the page,
+        // so a click anywhere must not fold them away.
+        if (panelEl.hidden || !toggleEl.offsetParent) return;
+        const target = event.target as Node | null;
+        if (!target || panelEl.contains(target) || toggleEl.contains(target)) return;
+        setPanelOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        // Only the phone panel closes this way, and only when the keyboard is
+        // inside it: focusing the button from elsewhere scrolled the page.
+        if (event.key !== "Escape" || panelEl.hidden || !toggleEl.offsetParent) return;
+        const active = document.activeElement;
+        if (!active || (!panelEl.contains(active) && active !== toggleEl)) return;
+        closePanel();
+      });
+      const defaultSummary = status.innerHTML;
+      const chosenDays = new Set<string>();
+      const chosenYears = new Set<string>();
+      const chosenWhens = new Set<string>();
+
+      const label = (day: string) => day.charAt(0).toUpperCase() + day.slice(1);
+      const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+      const dayOf = (card: HTMLElement) => card.closest<HTMLElement>("[data-club-day]")?.id ?? "";
+      const yearsOf = (card: HTMLElement) => (card.dataset.years || "").split(" ").filter(Boolean);
+      const matchesYears = (card: HTMLElement) => chosenYears.size === 0 || yearsOf(card).some((year) => chosenYears.has(year));
+      const matchesDays = (card: HTMLElement) => chosenDays.size === 0 || chosenDays.has(dayOf(card));
+      const whenOf = (card: HTMLElement) => card.dataset.when || "";
+      const matchesWhen = (card: HTMLElement) => chosenWhens.size === 0 || chosenWhens.has(whenOf(card));
+
+      // The choice lives in the address, so a filtered list can be sent to
+      // someone else and survives a reload. Unknown values are ignored.
+      const readUrl = () => {
+        const params = new URLSearchParams(location.search);
+        const knownDays = new Set(dayButtons.map((button) => button.dataset.day));
+        const knownYears = new Set(yearButtons.map((button) => button.dataset.year));
+        const knownWhens = new Set(whenButtons.map((button) => button.dataset.when));
+        const tokens = (value: string | null) => (value || "").split(",").map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+        chosenDays.clear();
+        chosenYears.clear();
+        chosenWhens.clear();
+        // "mon" and "monday" both work, so a hand-typed link is not a dead end.
+        for (const token of tokens(params.get("day"))) {
+          const match = dayButtons.find((button) => (button.dataset.day || "").startsWith(token));
+          if (match?.dataset.day && knownDays.has(match.dataset.day)) chosenDays.add(match.dataset.day);
+        }
+        for (const token of tokens(params.get("year"))) if (knownYears.has(token)) chosenYears.add(token);
+        // "before", "before school" and "lunchtime" all read naturally in a
+        // hand-typed link, so all of them land on the same choice.
+        const whenToken = (token: string) => {
+          if (token === "b" || token.startsWith("before") || token === "breakfast") return "before";
+          if (token === "d" || token.startsWith("during") || token.startsWith("lunch") || token === "midday") return "during";
+          return "";
+        };
+        for (const token of tokens(params.get("when"))) {
+          const value = whenToken(token);
+          if (value && knownWhens.has(value)) chosenWhens.add(value);
+        }
+      };
+
+      const writeUrl = () => {
+        const url = new URL(location.href);
+        // Built by hand so the commas stay readable in a shared link.
+        const parts: string[] = [];
+        if (chosenDays.size) parts.push(`day=${[...chosenDays].map((day) => day.slice(0, 3)).join(",")}`);
+        if (chosenYears.size) parts.push(`year=${[...chosenYears].sort().join(",")}`);
+        if (chosenWhens.size) parts.push(`when=${["before", "during"].filter((when) => chosenWhens.has(when)).join(",")}`);
+        url.search = parts.join("&");
+        history.replaceState(null, "", url);
+      };
+
+      const setChip = (button: HTMLButtonElement, pressed: boolean, count: number, name: string) => {
+        button.setAttribute("aria-pressed", String(pressed));
+        // A choice that would leave nothing to show is offered but switched off:
+        // the row keeps its shape, so nothing moves when the counts change.
+        button.disabled = !pressed && count === 0;
+        button.setAttribute("aria-label", `${name}, ${count === 1 ? "1 club" : `${count} clubs`}`);
+      };
+
+      const apply = () => {
+        let shown = 0;
+        for (const card of cards) {
+          card.hidden = !(matchesDays(card) && matchesYears(card) && matchesWhen(card));
+          if (!card.hidden) shown += 1;
+        }
+        for (const section of daySections) {
+          section.hidden = !Array.from(section.querySelectorAll<HTMLElement>("[data-club]")).some((card) => !card.hidden);
+        }
+
+        // Each choice shows what picking it would leave, given the other axis.
+        for (const button of dayButtons) {
+          const day = button.dataset.day || "";
+          // A day chip shows what picking it would leave, so it has to account
+          // for the other two choices, not just the year.
+          const count = cards.filter((card) => dayOf(card) === day && matchesYears(card) && matchesWhen(card)).length;
+          setChip(button, chosenDays.has(day), count, label(day));
+        }
+        for (const button of yearButtons) {
+          const year = button.dataset.year || "";
+          const count = cards.filter((card) => yearsOf(card).includes(year) && matchesDays(card) && matchesWhen(card)).length;
+          setChip(button, chosenYears.has(year), count, `Year ${year}`);
+        }
+        for (const button of whenButtons) {
+          const when = button.dataset.when || "";
+          const count = cards.filter((card) => whenOf(card) === when && matchesDays(card) && matchesYears(card)).length;
+          setChip(button, chosenWhens.has(when), count, when === "before" ? "Before school" : "During school");
+        }
+
+        const active = chosenDays.size > 0 || chosenYears.size > 0 || chosenWhens.size > 0;
+        clear.hidden = !active;
+        panelClear.disabled = !active;
+        empty.hidden = shown > 0;
+        if (!active) {
+          status.innerHTML = defaultSummary;
+          filterPicks.textContent = "";
+          filterPicks.hidden = true;
+          // Nothing picked: the button carries a short italic prompt instead of
+          // an empty row. Nick, 30 Dec 2026.
+          filterHint.hidden = false;
+          toggleEl.setAttribute("aria-label", "Filters");
+          return;
+        }
+        // Kept short enough to stay on one line, so filtering never changes the
+        // row's height and nothing below it moves.
+        // Only what narrows the list: a choice that keeps everything adds no
+        // words, which is what keeps the line to one row at phone width.
+        const days = [...chosenDays].map((day) => label(day).slice(0, 3));
+        const years = [...chosenYears].sort();
+        const parts = [`${shown} ${shown === 1 ? "club" : "clubs"}`];
+        if (days.length && days.length < dayButtons.length) parts.push(days.length > 3 ? `${days.length} days` : list(days));
+        if (years.length && years.length < yearButtons.length) parts.push(years.length > 3 ? `${years.length} years` : years.map((year) => `Y${year}`).join(" and "));
+        if (chosenWhens.size === 1) parts.push(chosenWhens.has("before") ? "before" : "during");
+        status.textContent = parts.join(" · ");
+        // The button says what is picked, so a closed panel still tells a
+        // parent what they are looking at.
+        const chosen = [...days, ...years.map((year) => `Y${year}`), ...(chosenWhens.size === 1 ? [chosenWhens.has("before") ? "before" : "during"] : [])];
+        filterPicks.textContent = chosen.join(", ");
+        filterPicks.hidden = chosen.length === 0;
+        // The picks replace the prompt, so the button says what is filtered.
+        filterHint.hidden = chosen.length > 0;
+        toggleEl.setAttribute("aria-label", chosen.length ? `Filters: ${chosen.join(", ")}` : "Filters");
+      };
+
+      // Nick, 30 Dec 2026: a day heading folds its clubs away, so a parent who
+      // is not looking for that day can put it out of the way. Every day starts
+      // open so nothing is hidden from someone who does not notice the arrow.
+      for (const dayToggle of Array.from(document.querySelectorAll<HTMLButtonElement>("[data-clubs-day-toggle]"))) {
+        const listId = dayToggle.getAttribute("aria-controls") || "";
+        const list = document.getElementById(listId);
+        if (!list) continue;
+        dayToggle.addEventListener("click", () => {
+          const open = dayToggle.getAttribute("aria-expanded") === "true";
+          dayToggle.setAttribute("aria-expanded", String(!open));
+          list.hidden = open;
+        });
+      }
+
+      const toggle = (set: Set<string>, value: string) => {
+        if (set.has(value)) set.delete(value);
+        else set.add(value);
+        writeUrl();
+        apply();
+      };
+
+      for (const button of dayButtons) button.addEventListener("click", () => toggle(chosenDays, button.dataset.day || ""));
+      for (const button of yearButtons) button.addEventListener("click", () => toggle(chosenYears, button.dataset.year || ""));
+      for (const button of whenButtons) button.addEventListener("click", () => toggle(chosenWhens, button.dataset.when || ""));
+      const clearAll = () => {
+        chosenDays.clear();
+        chosenYears.clear();
+        chosenWhens.clear();
+        writeUrl();
+        apply();
+      };
+      clear.addEventListener("click", clearAll);
+      panelClear.addEventListener("click", clearAll);
+      window.addEventListener("popstate", () => {
+        readUrl();
+        apply();
+      });
+
+      readUrl();
+      apply();
+    }
+  </script>
+  </div>
+</BaseLayout>
+
+<style>
+  .clubs-intro {
+    padding-top: 1rem;
+    padding-bottom: 0;
+  }
+
+  /* The count and the filter status share one line, so choosing a filter
+     rewrites that line instead of adding a row and pushing the page down.
+     Clear appears beside it, never on a row of its own. */
+  .clubs-summary {
+    display: flex;
+    /* One line, no wrapping: Clear stays beside the count and the row keeps its
+       height, so filtering never pushes the cards down. */
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 0.3rem 0.75rem;
+    margin: 0 0 0.65rem;
+  }
+
+  .clubs-count {
+    margin: 0;
+    color: var(--ink-soft);
+    /* Never clipped: the summary is short enough to stay on one line at every
+       width, and at enlarged text it wraps rather than cutting a word off. */
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .clubs-count strong {
+    color: var(--heading);
+  }
+
+  /* Inline, multi-select filters: day chips on one row, year chips on the next. */
+  .clubs-filter {
+    display: grid;
+    min-width: 0;
+    /* A query container: inside it, em follows the text size, which is how the
+       prompt knows it has run out of room at 200% text. */
+    container-type: inline-size;
+    gap: 0.5rem;
+    /* 20px before the first weekday heading, so it reads as a heading rather
+       than as part of the chip rows. QA measured 4px here. */
+    margin-bottom: 1.25rem;
+    /* Keeps the chips a sensible size on a wide screen instead of stretching
+       five of them across the whole page. */
+    max-width: 40rem;
+  }
+
+  .clubs-filter-panel {
+    display: grid;
+    /* One column that can be narrower than the chips' own minimum: at 200% text
+       on a 320px screen the day chips' min-content used to widen this column and
+       push the panel past the page edge. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .clubs-filter-head,
+  .clubs-filter-row {
+    min-width: 0;
+  }
+
+  /* Phones only: the panel is always open on a wide screen, so it has nothing
+     to close and no separate Clear. */
+  .clubs-filter-head {
+    display: none;
+  }
+
+  .clubs-filter-clear,
+  .clubs-filter-close {
+    min-height: 2.75rem;
+    border: 0;
+    background: none;
+    /* --green, not --green-dark: in night mode the dark green vanishes on the
+       night surface, which left the Clear button blank (Nick, 30 Dec 2026). */
+    color: var(--green);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* A proper button at the foot of the panel, the reset arrow after the words
+     (Nick, 30 Dec 2026). Always there, switched off until something is picked,
+     so it never appears or resizes under a thumb. */
+  .clubs-filter-clear {
+    /* Phones only: the panel is the filter UI there. A wide screen keeps the
+       small Clear beside the count. */
+    display: none;
+    align-items: center;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    justify-self: start;
+    margin-top: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .clubs-filter-clear svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .clubs-filter-clear:disabled {
+    color: var(--ink-soft);
+    cursor: not-allowed;
+  }
+
+  .clubs-filter-close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    margin-left: auto;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .clubs-filter-close svg {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* Clear filters and the close X sit together at the top right, on one row
+       (Nick, 30 Dec 2026): one place for "start again" and "done". */
+    .clubs-filter-head {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.4rem;
+      margin: -0.3rem -0.3rem 0 0;
+    }
+
+    .clubs-filter-clear {
+      display: inline-flex;
+      /* The foot-of-panel margin would drop Clear below the X's centre line. */
+      margin-top: 0;
+    }
+
+    /* The close button's auto margin pushed the X to the right edge and left
+       Clear alone on the left; the two belong together in the corner. */
+    .clubs-filter-close {
+      margin-left: 0;
+    }
+
+    /* One Clear on a phone, where the filters are: the small one by the count
+       sat beside the chips' own Clear and was easy to miss. The wrapper in the
+       selector keeps this above the base rule whatever order the build emits. */
+    .clubs-summary .clubs-clear {
+      display: none;
+    }
+  }
+
+  /* The button that holds the filters on a phone: a filter icon and what is
+     picked. Hidden on a wide screen, where the panel is always open. */
+  .clubs-filter-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.45rem;
+    /* The em floor keeps the button the same height at large text, where a
+       pick is taller than the rem minimum. */
+    min-height: max(2.75rem, 1.9em);
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--green);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  .clubs-filter-toggle:hover {
+    border-color: var(--green);
+  }
+
+  .clubs-filter-icon {
+    flex: 0 0 auto;
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  /* The button keeps one line and one height whatever is picked: the picks are
+     cut with an ellipsis rather than wrapped, so choosing a filter never moves
+     the cards below it. The full list stays in the accessible name. */
+  .clubs-filter-toggle {
+    /* Full width on a phone: a button that grows with its own label would widen
+       the filter grid and reflow the chips, which is a layout jump. The picks
+       truncate instead, and the full list stays in the accessible name. */
+    width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .clubs-filter-toggle-label,
+  .clubs-filter-icon {
+    flex: 0 0 auto;
+  }
+
+  .clubs-filter-toggle-picks {
+    color: var(--heading);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Nick, 30 Dec 2026: with nothing picked the button was a row of empty
+     space, so it carries an italic prompt. The picks replace it. One line and
+     one height in both states, so choosing a filter never moves the cards. */
+  .clubs-filter-toggle-hint {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--heading);
+    min-width: 0;
+    line-height: 1.15;
+    /* One line like the picks: a prompt that wrapped to two lines would make
+       the button taller than it is with a pick, and the cards would move when
+       a parent chose a filter. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* At very large text on the narrowest screen the prompt cannot fit on one
+     line without running off the page, so the button falls back to the icon
+     alone - rule 16's default - rather than showing half a word. The em width
+     tracks the root font size, so this is 200% text at 320px, not a phone at
+     normal size. */
+  @container (max-width: 12em) {
+    .clubs-filter-toggle-hint {
+      display: none;
+    }
+
+    /* The same fallback for Clear filters: at 200% text on a 320px screen the
+       words wrapped to three lines inside the pill. It becomes the reset icon
+       alone, the same size as the X beside it, and the name stays on the
+       button for a screen reader. */
+    .clubs-filter-clear {
+      width: 2.75rem;
+      padding-inline: 0;
+      justify-content: center;
+    }
+
+    .clubs-filter-clear span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .clubs-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /* Equal columns at normal text. The floor is in em on purpose: it grows with
+     the text, so when a label no longer fits a column the grid takes fewer
+     columns and the chips wrap instead of spilling over their neighbours. */
+  .clubs-filter-row--days {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(3em, 1fr));
+  }
+
+  .clubs-filter-row--years {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(3em, 1fr));
+  }
+
+  /* Before school and during school are words, not two-letter codes, so these
+     two pills size to their labels and sit side by side. If a narrow screen
+     cannot fit both, the row wraps to a second row of the same height rather
+     than squeezing a label onto two lines inside its pill. */
+  .clubs-filter-row--when {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .clubs-chip--when {
+    padding-inline: 0.5rem;
+    /* No nowrap: at enlarged text the label wraps inside its own pill instead
+       of pushing the page sideways, and the pill keeps the row's 44px height
+       at normal text. */
+    max-width: 100%;
+  }
+
+  .clubs-filter-row--days .clubs-chip,
+  .clubs-filter-row--years .clubs-chip {
+    padding-inline: 0.2rem;
+  }
+
+  .clubs-filter-label {
+    margin-inline-end: 0.15rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .clubs-chip {
+    display: inline-flex;
+    /* Centred both ways. A baseline-aligned label sat high in the pill, and the
+       font's own ascent leaves the ink a hair high even when the line box is
+       centred, so the padding is nudged by a fraction to sit the words optically
+       in the middle. */
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1;
+    min-width: 0;
+    /* 44px tap target, and the label stays centred in it. */
+    min-height: 2.75rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--green);
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* An inline-block label centres properly inside the pill; a bare text node
+     sat high because the button's flex line used the font's own metrics. */
+  .clubs-chip-label {
+    display: inline-block;
+  }
+
+  .clubs-chip:hover {
+    border-color: var(--green);
+  }
+
+  /* A choice that would leave nothing to show stays in place, switched off, so
+     the row keeps its shape. The count is not printed on the chip: it is in the
+     accessible name only, so the row stays quiet. */
+  .clubs-chip:disabled {
+    color: var(--ink-soft);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+
+  .clubs-chip:disabled:hover {
+    border-color: var(--line);
+  }
+
+  .clubs-chip[aria-pressed="true"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--paper);
+  }
+
+  .clubs-clear {
+    /* Centred by the box, not by the line: the label sat 1.8px high in the
+       pill because the button's line box was taller than its text. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: none;
+    color: var(--green);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    /* After font: inherit, so the line box stays no taller than the count line
+       beside it and the row never grows when Clear appears. */
+    line-height: 1.3;
+    padding: 0 0.55rem;
+  }
+
+  .clubs-empty {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .clubs-empty {
+    color: var(--ink);
+  }
+
+  .clubs-day {
+    padding-top: 0;
+    padding-bottom: 1rem;
+  }
+
+  /* Nick, 29 Dec: the space between the filters and the first day heading, and
+     between days, was doing no work. The day heading keeps its size; only the
+     air around it is cut. */
+  .clubs-day .section-heading {
+    margin-bottom: 0.55rem;
+  }
+
+  /* Nick, 30 Dec 2026: the weekday headings were too big. They stay the
+     second level of the page - above the club titles, below the page title -
+     at a size that reads as a heading rather than as a poster. */
+  .clubs-day-toggle {
+    display: inline-flex;
+    /* Centred, not baseline: on a 44px row the baseline put the words at the
+       top and left the chevron hanging below them (QA, 30 Dec 2026). */
+    align-items: center;
+    gap: 0.55rem;
+    /* The whole heading row is the target, at least 44px tall, so a thumb does
+       not have to hit the words (QA, 30 Dec 2026). */
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  /* The floating menu button would sit on the filter panel's close X. */
+  :global(html.clubs-filters-open .menu-toggle) {
+    display: none;
+  }
+
+  .clubs-day-toggle-count {
+    color: var(--ink-soft);
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .clubs-day-toggle-arrow {
+    width: 0.8em;
+    height: 0.8em;
+    color: var(--green);
+    align-self: center;
+    transition: transform 120ms ease;
+  }
+
+  .clubs-day-toggle[aria-expanded="false"] .clubs-day-toggle-arrow {
+    transform: rotate(-90deg);
+  }
+
+  .clubs-day .section-heading h2 {
+    /* Capped by the same 8vw ceiling the site gives its display headings, so
+       at enlarged text the day headings can never reach the page title, which
+       is itself capped at 11vw. */
+    font-size: min(clamp(1.25rem, 2.6vw, 2rem), 8vw);
+    line-height: 1.1;
+  }
+
+  .clubs-day + .clubs-day {
+    padding-top: 0;
+  }
+
+  .club-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .club-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+    align-content: start;
+    overflow-wrap: anywhere;
+    /* Nick, 29 Dec: the cards carry four short rows, so the padding and the
+       gaps do the work of fitting more of them on a screen. */
+    padding: 0.7rem clamp(0.7rem, 3vw, 1rem) 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .club-time {
+    margin: 0;
+    color: var(--amber-dark);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+  }
+
+  .club-title {
+    margin: 0;
+    /* Capped against the viewport so a long provider name never splits
+       mid-word when the root text is enlarged on a narrow phone. */
+    font-size: min(1.15rem, 4.8vw);
+    line-height: 1.15;
+    overflow-wrap: normal;
+    color: var(--heading);
+  }
+
+  .club-provider {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .club-facts {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0.4rem 0 0;
+  }
+
+  /* Nick, 29 Dec: every value starts at one shared left edge, and a value that
+     wraps stays in its own column. The label column is in em so it widens with
+     enlarged text instead of letting a label run into its value. */
+  .club-facts > div {
+    display: grid;
+    grid-template-columns: 3.4em minmax(0, 1fr);
+    column-gap: 0.4em;
+    align-items: baseline;
+  }
+
+  .club-facts dt {
+    flex: 0 0 auto;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+    /* Tighter than the page's body leading: four short rows in one card. */
+    line-height: 1.4;
+  }
+
+  .club-facts dd {
+    flex: 1 1 12ch;
+    margin: 0;
+    min-width: 0;
+    /* A hair under body size so a whole date range fits on one line at phone
+       width instead of breaking after "8". */
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .club-book--none {
+    color: var(--ink-soft);
+  }
+
+  /* A booking address shares the line with its label when it fits, and drops
+     to its own line only when it cannot. It breaks after the @ rather than
+     mid-name when it does have to wrap. */
+  .club-book--email {
+    overflow-wrap: anywhere;
+  }
+
+  /* Nick, 29 Dec: the arrow and the envelope on a Book row must be the same
+     size and sit on the same line as the words. Both take the site's CTA icon
+     size (1.05em), centred by the same offset, so a card's icon matches its
+     neighbours' whether it links to a site or an address. */
+  /* In rem, not em: the Book row's own text is a hair smaller than body, and
+     the mail icon elsewhere on the site is pinned in rem too, so this is the
+     one size both icons share on every card. The global mail rule sets 1.3rem
+     with !important, so this has to match it. */
+  /* :global because the envelope arrives as raw SVG markup and carries no
+     scoped-style attribute, so a scoped selector would miss it. */
+  .clubs-page :global(.club-book :is(.external-link-icon, .mail-icon, svg)) {
+    width: 1.05rem !important;
+    height: 1.05rem !important;
+    margin-inline-start: 0.3em !important;
+    vertical-align: -0.22em !important;
+  }
+
+  .club-book {
+    display: inline;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* The icon is glued to the label's last word, so it can never be stranded on
+     a line of its own, and the gap stays the shared inline icon gap. */
+  /* The last word and its icon move as one unit, so the icon is never left on
+     a line of its own, and the gap stays the shared inline icon gap. */
+  .club-book-last {
+    /* The word may break inside itself at enlarged text, but its last letters
+       and the icon are held together in one nowrap span, so the icon can never
+       be left on a line of its own. */
+    overflow-wrap: anywhere;
+  }
+
+  .club-book-tail {
+    white-space: nowrap;
+  }
+
+  .club-book-last .external-link-icon {
+    margin-inline-start: 0.3em;
+  }
+
+  /* Night Mode has no dark amber: the global --amber-dark stays at 1.8:1 on the
+     night surface, so the time line takes the night amber ink instead. */
+  :global(:root[data-theme="night"]) .club-time {
+    color: var(--night-amber-ink);
+  }
+
+  /* The menu button floats over the hero's top-right corner; at enlarged text
+     the title ran underneath it. Reserve that corner and tighten the hero. */
+  .clubs-page :global(.view-hero) h1 {
+    /* Fixed, not rem: the corner the menu button occupies does not grow with text. */
+    padding-inline-end: 48px;
+    overflow-wrap: normal;
+  }
+
+  .clubs-page :global(.view-hero) :global(.view-hero-copy) > p {
+    margin-block: 0.5rem 0;
+  }
+
+  .club-note {
+    margin: 0.5rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .clubs-filter-toggle {
+      display: inline-flex;
+    }
+
+    .clubs-filter {
+      position: relative;
+    }
+
+    /* The panel overlays the cards instead of pushing them down: opening the
+       filters must not move the clubs. */
+    .clubs-filter-panel {
+      position: absolute;
+      inset-inline: 0;
+      top: calc(100% + 0.35rem);
+      z-index: 20;
+      padding: 0.6rem 0.6rem 0.85rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+  }
+
+  @media (min-width: 48rem) {
+    /* Desktop: content-sized pills with normal padding, not six stretched columns. */
+    .clubs-days {
+      display: flex;
+      flex-wrap: wrap;
+      width: auto;
+      gap: 0.4rem;
+    }
+
+    .clubs-day-filter {
+      padding: 0.4rem 0.95rem;
+    }
+
+    .club-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Nick, 30 Dec 2026: a day with an odd number of clubs left a hole at the
+       end of its last row. The odd day's last card spans the width instead, and
+       its facts move to the right, so every row is full. It applies from the
+       same width as the two-column list itself, so a tablet never strands one. */
+    @media (min-width: 48rem) {
+      .club-list--triple > .club-card:last-child {
+        grid-column: 1 / -1;
+        display: grid;
+        /* Same 50/50 split and same gap as the list itself, so the facts column
+           starts exactly where the card in the right-hand column starts and its
+           values line up with the rows above. */
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: min-content min-content 1fr;
+        column-gap: 0.7rem;
+        align-content: start;
+        align-items: start;
+      }
+
+      .club-list--triple > .club-card:last-child .club-time {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: start;
+      }
+
+      .club-list--triple > .club-card:last-child .club-title {
+        grid-column: 1;
+        grid-row: 2;
+        align-self: start;
+      }
+
+      .club-list--triple > .club-card:last-child .club-facts {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        align-self: start;
+        /* The card's own padding again: the column above starts inside the
+           right-hand card's padding, so the facts need the same inset to line
+           up with it. */
+        padding-inline-start: clamp(0.7rem, 3vw, 1rem);
+      }
+    }
+
+    .clubs-day + .clubs-day {
+      padding-top: 2rem;
+    }
+  }
+
+</style>

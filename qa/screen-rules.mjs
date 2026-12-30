@@ -346,6 +346,10 @@ function findingsFor(page, name) {
   if (name === 'filter-label') {
     for (const c of page.data.controls) {
       const label = normalise(c.label);
+      // Recorded exception, rule 16: Nick asked for a visible italic prompt on
+      // the clubs filter button when nothing is picked (30 Dec 2026), and for
+      // that button to keep the accessible name "Filters" for a screen reader.
+      if (/\bclubs-filter-toggle\b/.test(c.classes)) continue;
       if (/^filters?$/.test(label) || /^filter by\b/.test(label)) {
         add(`filter control is labelled "${c.label}"`, { elements: [c.path] });
       }

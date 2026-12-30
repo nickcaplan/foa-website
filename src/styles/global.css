@@ -2396,6 +2396,14 @@ body.menu-open .cookie-banner {
   visibility: hidden;
 }
 
+/* Preview builds: analytics is treated as declined, so the prompt never appears
+   and the Privacy control that opens it has nothing to change. PreviewHostInit
+   sets the flag in the head, before the body paints. */
+:root[data-preview-host] .cookie-banner,
+:root[data-preview-host] [data-cookie-preferences] {
+  display: none;
+}
+
 .cookie-banner .eyebrow {
   margin-bottom: 0.4rem;
 }

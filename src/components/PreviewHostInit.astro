@@ -1,0 +1,14 @@
+---
+---
+
+<script is:inline data-preview-host-initializer>
+  (() => {
+    // Preview builds are for review, not for measuring: on a preview host the
+    // analytics prompt never appears and nothing is loaded, so reviewing a page
+    // is not interrupted by a consent question. The live site keeps its prompt.
+    const host = location.hostname.toLowerCase();
+    if (/(^|\.)(pages\.dev|netlify\.app|onrender\.com)$/.test(host)) {
+      document.documentElement.dataset.previewHost = "true";
+    }
+  })();
+</script>

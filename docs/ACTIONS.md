@@ -139,6 +139,9 @@ These facts appear on the site or in drafts but are not confirmed by an authoris
 
 ## Open Questions
 
+**Spring clubs page (29 December 2026).** Resolved by the project owner on 29 December 2026 (WhatsApp 17:56 and 21:09): `/clubs/` shows the providers' own booking addresses where that is how a parent books, so Our Art Club (`ourartclub4fun@gmail.com`) and Surrey Kings chess (`markjosse@hotmail.com`) appear on their cards, both from the school's clubs letter. Booking contact only, with no bank details or other personal information; the rule is recorded in `PROJECT-BRIEF.md` under Personal information and safeguarding.
+
+
 Resolve these as part of the related items above, then record outcomes in the brief.
 
 ### Brand and tone

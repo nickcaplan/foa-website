@@ -33,7 +33,7 @@ The feedback is recorded as a paraphrase with its date and screen, not as a quot
 | 13 | One-word CTAs. | 21 Dec 2026: keep CTAs to one word, as with Status or Maps. | Every screen | `cta-word-count` (advisory) |
 | 14 | No underlined text links; use an icon, an arrow or a proper CTA. | 21 Dec 2026: an icon, an arrow or a proper CTA. 20 Dec 2026: underlined words read as old-fashioned. | Every screen | `underlined-links` (advisory) |
 | 15 | X, not "Close". | 23 Dec 2026: X rather than Close, the same on every site. | Every screen | `close-label` |
-| 16 | One filter icon, no "Filters" label; the chosen value says what is filtered. | 23 Dec 2026: one standard filter icon everywhere, and never label a filter as a filter. | Every screen | `filter-label` |
+| 16 | One filter icon, no "Filters" label; the chosen value says what is filtered. Exception, clubs on a phone: with nothing picked the button carries an italic prompt, "Filter by day, year, time", and the picks replace it once chosen. | 23 Dec 2026: one standard filter icon everywhere, and never label a filter as a filter. 30 Dec 2026: the collapsed clubs filter button was a whole row of empty space, so he asked for that italic prompt beside the icon. | Every screen; the clubs prompt is the one recorded exception | `filter-label` |
 | 17 | No "demo" or "test" wording in any UI, outside a product's own staging build. | 11 Dec 2026: no app should say test or demo in its interface. | Every screen; a product's staging build is exempt | `demo-wording` |
 | 18 | No decorative pulsing, blinking or status dots; a countdown or status is stated in words. | 29 Dec 2026: a pulsing dot beside a countdown, which reads as decoration rather than information. | Every screen | Review only: decoration rubric |
 
