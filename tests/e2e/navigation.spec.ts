@@ -182,7 +182,7 @@ test.describe("mobile navigation", () => {
   for (const [width, height] of [[390, 844], [320, 568], [320, 480]] as const) {
     for (const scale of [100, 200]) {
       for (const colorScheme of ["light", "dark"] as const) {
-        test(`no-scroll drawer at ${width}×${height}, ${scale}% text, ${colorScheme}`, async ({ page }) => {
+        test(`one continuous drawer list at ${width}×${height}, ${scale}% text, ${colorScheme}`, async ({ page }) => {
           await page.setViewportSize({ width, height });
           await page.emulateMedia({ colorScheme });
           await page.goto("/");
@@ -190,12 +190,8 @@ test.describe("mobile navigation", () => {
           const opener = page.getByRole("button", { name: "Open menu" });
           const panel = page.locator("[data-drawer-panel]");
           const closer = panel.getByRole("button", { name: "Close menu" });
-          const pager = panel.locator("[data-drawer-pager]");
-          const previous = pager.getByRole("button", { name: "Previous" });
-          const next = pager.getByRole("button", { name: "Next" });
           const rows = panel.locator("[data-drawer-row]:visible");
           const expected = ["/", "/newsletter/", "/whats-on/", "/gallery/", "/fundraising/", "/get-involved/", "/uniform/", "/committee/", "/about/", "https://www.instagram.com/thefriendsofashley/", "https://www.justgiving.com/charity/Friends-of-Ashley"];
-          const seen: string[] = [];
           await page.evaluate(() => window.scrollTo(0, 120));
           const originalScroll = await page.evaluate(() => window.scrollY);
           await opener.click();
@@ -205,44 +201,36 @@ test.describe("mobile navigation", () => {
             await document.fonts.ready;
             await Promise.all(element.getAnimations().map(animation => animation.finished));
           });
-          await page.mouse.move(width - 16, Math.floor(height / 2));
-          await page.mouse.wheel(0, 500);
-          const paginated = await pager.isVisible();
-          if (width === 390) expect(paginated).toBe(false);
-          for (let step = 1; step <= expected.length; step++) {
-            const layout = await panel.evaluate(element => {
+          // 31 Dec 2026 (Nick): a menu never pages. Every row is in the list at
+          // once, and where it cannot fit the panel scrolls rather than paging.
+          await expect(panel.locator("[data-drawer-pager]")).toHaveCount(0);
+          await expect(rows).toHaveCount(expected.length);
+          expect(await rows.evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(expected);
+          const fit = await panel.evaluate((element) => ({ dx: element.scrollWidth - element.clientWidth, dy: element.scrollHeight - element.clientHeight }));
+          expect(fit.dx).toBe(0);
+          // One list, no pages. At 390x844 every row fits at both text sizes, so
+          // nothing overflows. On a 320px phone the list is taller than the
+          // panel at every text size, and the panel scrolls: the last row is
+          // reached by scrolling, never by turning a page.
+          if (width === 320) expect(fit.dy).toBeGreaterThan(0);
+          else expect(fit.dy).toBe(0);
+          // Nothing spills sideways or shrinks below a touch target, at any scroll position.
+          for (const position of [0, 0.5, 1]) {
+            await panel.evaluate((element, share) => { element.scrollTop = (element.scrollHeight - element.clientHeight) * share; }, position);
+            const spill = await panel.evaluate((element) => {
               const frame = element.getBoundingClientRect();
-              const targets = [...element.querySelectorAll("a,button")].filter(node => node.getClientRects().length);
-              return {
-                spill: targets.filter(node => {
-                  const rect = node.getBoundingClientRect();
-                  return rect.width < 43.95 || rect.height < 43.95 || rect.left < frame.left - .05 || rect.right > frame.right + .05 || rect.top < frame.top - .05 || rect.bottom > frame.bottom + .05 || node.scrollWidth > node.clientWidth + 1;
-                }).map(node => node.getAttribute("aria-label") || node.textContent),
-                dx: element.scrollWidth - element.clientWidth,
-                dy: element.scrollHeight - element.clientHeight,
-                scroll: window.scrollY,
-              };
+              return [...element.querySelectorAll("a,button")].filter(node => node.getClientRects().length).filter(node => {
+                const rect = node.getBoundingClientRect();
+                return rect.width < 43.95 || rect.height < 43.95 || rect.left < frame.left - .05 || rect.right > frame.right + .05 || node.scrollWidth > node.clientWidth + 1;
+              }).map(node => node.getAttribute("aria-label") || node.textContent);
             });
-            expect(layout).toEqual({ spill: [], dx: 0, dy: 0, scroll: originalScroll });
-            seen.push(...await rows.evaluateAll(links => links.map(link => link.getAttribute("href")!)));
-            if (paginated) await expect(pager.getByText(new RegExp(`^${step} of `))).toBeVisible();
-            if (!paginated || await next.isDisabled()) break;
-            await next.focus();
-            await next.press("Enter");
-            await expect(rows.first()).toBeFocused();
+            expect(spill).toEqual([]);
           }
-          expect(seen).toEqual(expected);
           const donate = panel.getByRole("link", { name: /Donate via JustGiving/ });
-          await expect(donate).toBeInViewport({ ratio: 1 });
+          await panel.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+          await expect(donate).toBeInViewport();
           if (scale === 200) await expect(donate.locator(".mobile-menu-action__full")).toBeHidden();
-          if (paginated) {
-            await previous.focus();
-            await previous.press("Enter");
-            await expect(rows.first()).toBeFocused();
-            await page.setViewportSize({ width: 390, height: 844 });
-            await expect(pager).toBeHidden();
-            await expect(rows).toHaveCount(expected.length);
-          }
+          expect(await page.evaluate(() => window.scrollY)).toBe(originalScroll);
           await page.keyboard.press("Escape");
           await expect(opener).toBeFocused();
           await opener.click();
@@ -255,23 +243,25 @@ test.describe("mobile navigation", () => {
     }
   }
 
-  test("extremely short windows show a readable notice and recover when made taller", async ({ page }) => {
+  test("an extremely short window opens the drawer and scrolls it", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 220 });
     await page.goto("/");
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     const opener = page.getByRole("button", { name: "Open menu" });
     const menu = page.locator("[data-mobile-menu]");
-    const notice = page.locator("[data-menu-status]");
+    const panel = page.locator("[data-drawer-panel]");
     await opener.click();
-    await expect(notice).toHaveText("Try a taller window.");
-    await expect(notice).toBeInViewport({ ratio: 1 });
+    await expect(menu).toBeVisible();
+    await expect(menu.locator("[data-drawer-pager]")).toHaveCount(0);
+    // The list is continuous and the panel scrolls to its last row.
+    const donate = panel.getByRole("link", { name: /Donate via JustGiving/ });
+    await panel.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+    await expect(donate).toBeInViewport();
+    const atEnd = await panel.evaluate((element) => element.scrollTop + element.clientHeight >= element.scrollHeight - 1);
+    expect(atEnd).toBe(true);
+    await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
-    await expect(opener).toHaveAttribute("aria-expanded", "false");
     await expect(opener).toBeFocused();
-    await page.setViewportSize({ width: 320, height: 480 });
-    await opener.click();
-    await expect(notice).toBeHidden();
-    await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
   });
 
   for (const [width, height, scale, size, top] of [[320, 568, 100, 80, 54], [375, 667, 100, 84, 22], [390, 844, 100, 84, 22], [375, 667, 140, 84, null], [320, 568, 200, 112, 60]] as const) {
