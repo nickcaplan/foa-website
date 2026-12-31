@@ -353,6 +353,51 @@ test("the chip rows end well clear of the first weekday heading", async ({ page 
   }
 });
 
+test("the wide-screen filter bar spans the page, names its rows and keeps its pills compact", async ({ page }) => {
+  // Nick, 31 Dec 2026: on desktop the filter block stopped at 640px beside
+  // 1200px cards, so its right edge was ragged, the three rows had three
+  // different widths, "Mon" sat in a 124px stretched pill and the two Time
+  // pills were left alone on a third row. The bar now spans the page like the
+  // hero and the cards, each row is named in a shared label column, and the
+  // pills size to their words.
+  for (const width of [1280, 1440]) {
+    await open(page, width);
+    const bar = await page.evaluate(() => {
+      const box = (selector: string) => {
+        const element = document.querySelector(selector) as HTMLElement;
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, width: rect.width };
+      };
+      const chipLefts = (selector: string) =>
+        [...document.querySelectorAll<HTMLElement>(`${selector} .clubs-chip`)].map((chip) => Math.round(chip.getBoundingClientRect().left));
+      return {
+        filter: box(".clubs-filter"),
+        list: box("#monday .club-list"),
+        rows: [".clubs-filter-row--days", ".clubs-filter-row--years", ".clubs-filter-row--when"].map(chipLefts),
+        dayWidths: [...document.querySelectorAll<HTMLElement>(".clubs-filter-row--days .clubs-chip")].map((chip) => Math.round(chip.getBoundingClientRect().width)),
+        labels: [...document.querySelectorAll<HTMLElement>(".clubs-filter-label")].map((label) => getComputedStyle(label).display),
+        pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    // One block, one width: the bar lines up with the cards below it on both edges.
+    expect(Math.abs(bar.filter.right - bar.list.right), `${width}px: the bar ends where the cards end`).toBeLessThanOrEqual(1);
+    expect(Math.abs(bar.filter.left - bar.list.left), `${width}px: the bar starts where the cards start`).toBeLessThanOrEqual(1);
+    // One left edge for every pill, across all three rows.
+    const firstLefts = new Set(bar.rows.map((lefts) => lefts[0]));
+    expect(firstLefts.size, `${width}px: every row's pills start at one left edge`).toBe(1);
+    // Content-sized: no pill stretched to fill a column.
+    for (const pill of bar.dayWidths) expect(pill, `${width}px: a day pill is sized to its label`).toBeLessThan(100);
+    // The rows are named on a wide screen, which is what stops the short Time row reading as an orphan.
+    expect(bar.labels.filter((display) => display !== "none").length, `${width}px: each row carries its label`).toBe(3);
+    expect(bar.pageOverflow, `${width}px: nothing spills sideways`).toBeLessThanOrEqual(0);
+  }
+
+  // A phone has no room for the label column, and keeps its two equal rows.
+  await open(page, 390);
+  const phoneLabels = await page.locator(".clubs-filter-label").evaluateAll((all) => all.map((label) => getComputedStyle(label).display));
+  expect(phoneLabels).toEqual(["none", "none", "none"]);
+});
+
 test("every chip group counts against the other two choices", async ({ page }) => {
   // Reviewer, 29 Dec: with Year 1 and Before school chosen, Wednesday stayed
   // enabled claiming one club while the list showed none. Every chip must agree
