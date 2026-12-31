@@ -64,16 +64,19 @@ const slotCount = clubs.length;
           </button>
         </div>
         <div class="clubs-filter-row clubs-filter-row--days" role="group" aria-label="Filter by day">
+          <span class="clubs-filter-label" aria-hidden="true">Day</span>
           {days.map(({ day }) => (
             <button type="button" class="clubs-chip" data-day={day.toLowerCase()} aria-pressed="false"><span class="clubs-chip-label">{day.slice(0, 3)}</span></button>
           ))}
         </div>
         <div class="clubs-filter-row clubs-filter-row--years" role="group" aria-label="Filter by year group" data-clubs-year>
+          <span class="clubs-filter-label" aria-hidden="true">Year</span>
           {clubYearGroups.map((year) => (
             <button type="button" class="clubs-chip" data-year={String(year)} aria-pressed="false" aria-label={`Year ${year}`}><span class="clubs-chip-label">Y{year}</span></button>
           ))}
         </div>
         <div class="clubs-filter-row clubs-filter-row--when" role="group" aria-label="Filter by time of day">
+          <span class="clubs-filter-label" aria-hidden="true">Time</span>
           <button type="button" class="clubs-chip clubs-chip--when" data-when="before" aria-pressed="false" aria-label="Before school"><span class="clubs-chip-label">Before school</span></button>
           <button type="button" class="clubs-chip clubs-chip--when" data-when="during" aria-pressed="false" aria-label="During school"><span class="clubs-chip-label">During school</span></button>
         </div>
@@ -678,7 +681,11 @@ const slotCount = clubs.length;
     padding-inline: 0.2rem;
   }
 
+  /* Phones have no room for a label column: the rows are self-evident there and
+     the panel is the filter UI. A wide screen names each row instead, which is
+     what stops the short Time row reading as an orphan under two full rows. */
   .clubs-filter-label {
+    display: none;
     margin-inline-end: 0.15rem;
     color: var(--ink-soft);
     font-size: 0.95rem;
@@ -1029,7 +1036,42 @@ const slotCount = clubs.length;
   }
 
   @media (min-width: 48rem) {
-    /* Desktop: content-sized pills with normal padding, not six stretched columns. */
+    /* Nick, 31 Dec 2026: on a wide screen the filter block stopped at 640px while
+       the cards ran the full 1200px, so its right edge was ragged, the rows had
+       three different widths and "Mon" sat in a 124px pill. It now spans the page
+       like the hero and the cards, each row carries a label in a shared column,
+       and the chips size to their words so the rows read as one tidy bar. */
+    .clubs-filter {
+      max-width: none;
+    }
+
+    .clubs-filter-panel {
+      gap: 0.45rem;
+    }
+
+    .clubs-filter-row,
+    .clubs-filter-row--days,
+    .clubs-filter-row--years,
+    .clubs-filter-row--when {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .clubs-filter-label {
+      display: inline-block;
+      flex: 0 0 3.1rem;
+      margin-inline-end: 0.1rem;
+      line-height: 2.75rem;
+    }
+
+    /* Content-sized pills: wide enough to read, never stretched to fill a column. */
+    .clubs-filter-row--days .clubs-chip,
+    .clubs-filter-row--years .clubs-chip {
+      min-width: 3.6rem;
+      padding-inline: 0.9rem;
+    }
+
     .clubs-days {
       display: flex;
       flex-wrap: wrap;
