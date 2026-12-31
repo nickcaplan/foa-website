@@ -173,6 +173,16 @@ function collect() {
       decoration: getComputedStyle(el).textDecorationLine,
       ariaExpanded: el.getAttribute('aria-expanded'),
       ariaHasPopup: el.getAttribute('aria-haspopup') || '',
+      // What aria-controls points at. A disclosure whose region is a menu,
+      // listbox or dialog is a menu opener even without aria-haspopup; one whose
+      // region is plain content (an FAQ answer) is not.
+      controlsRole: (() => {
+        const id = el.getAttribute('aria-controls');
+        if (!id) return '';
+        const target = document.getElementById(id);
+        if (!target) return '';
+        return (target.getAttribute('role') || target.tagName.toLowerCase());
+      })(),
       href: el.getAttribute('href') || '',
       target: el.getAttribute('target') || '',
       type: el.getAttribute('type') || '',
@@ -461,7 +471,8 @@ async function interactionFindings(page, name, browserPage) {
       const identity = `${c.path} ${c.label} ${c.classes}`;
       const namedFilterOrMenu = /\b(?:filters?|menus?|dropdowns?)\b/i.test(identity);
       const hasPopup = c.ariaHasPopup && c.ariaHasPopup !== 'false';
-      return namedFilterOrMenu || hasPopup;
+      const controlsMenu = /^(menu|menubar|listbox|dialog|alertdialog|grid|tree)$/.test(c.controlsRole || '');
+      return namedFilterOrMenu || hasPopup || controlsMenu;
     }).slice(0, 3);
     // Wait for the page to stop moving before marking anything. A heading that
     // is still settling would otherwise be marked mid-reflow and its own
