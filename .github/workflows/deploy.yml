@@ -58,6 +58,13 @@ jobs:
         env:
           SITE_URL: https://www.thefriendsofashley.org
           BASE_PATH: /
+      # The shared design rules (qa/design-rules.md) on the same build, with the
+      # checks' own tests first so a broken copy fails loudly. Shard 1 only.
+      - name: Design rules on the built site
+        if: matrix.shard == 1
+        run: |
+          node --test qa/screen-rules.test.mjs qa/screen-rules-server.test.mjs
+          node qa/screen-rules-site.mjs --root dist --same-site https://www.thefriendsofashley.org --width 320 --width 390 --width 1440 --fail-on error
       - name: Browser tests (shard ${{ matrix.shard }} of 2)
         run: npx playwright test --shard=${{ matrix.shard }}/2
         env:
