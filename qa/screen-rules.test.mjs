@@ -466,7 +466,98 @@ dialog { position: fixed; top: 0; left: 0; width: 320px; height: 200vh; padding:
 </html>
 `;
 
-const pages = { '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+const VANISHING = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>Screen rules fixture: vanishing</title>
+<style> body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; } </style>
+</head>
+<body>
+<main>
+  <h1>Coming up</h1>
+  <button type="button" aria-expanded="false" id="filter">All events</button>
+  <section id="list"><p>First event</p><p>Second event</p></section>
+  <script>
+    document.getElementById('filter').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      document.getElementById('list').remove();
+    });
+  </script>
+</main>
+</body>
+</html>
+`;
+
+const RESTLESS = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>Screen rules fixture: restless</title>
+<style> body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; } </style>
+</head>
+<body>
+<main>
+  <h1>Coming up</h1>
+  <button type="button" aria-expanded="false" id="filter">All events</button>
+  <div id="grow" style="height: 10px"></div>
+  <p>First event</p>
+  <script>
+    let height = 10;
+    setInterval(() => {
+      height += 1;
+      document.getElementById('grow').style.height = height + 'px';
+    }, 40);
+  </script>
+</main>
+</body>
+</html>
+`;
+
+const DRIFTING = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>Screen rules fixture: drifting</title>
+<style> body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; } </style>
+</head>
+<body>
+<main>
+  <h1>Coming up</h1>
+  <button type="button" aria-expanded="false" id="filter">All events</button>
+  <div id="move" style="margin-top: 0">First event</div>
+  <script>
+    document.getElementById('filter').addEventListener('click', (event) => {
+      event.currentTarget.setAttribute('aria-expanded', 'true');
+      let margin = 0;
+      const id = setInterval(() => {
+        margin += 3;
+        document.getElementById('move').style.marginTop = margin + 'px';
+        if (margin > 90) clearInterval(id);
+      }, 80);
+    });
+  </script>
+</main>
+</body>
+</html>
+`;
+
+const FAQ_SHIFT = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><title>FAQ disclosure fixture</title></head>
+<body>
+<main>
+  <h1>Questions</h1>
+  <button class="faq-q" type="button" aria-expanded="false" id="faq-1">How much will it cost?</button>
+  <div class="faq-a" id="faq-a-1" hidden><p>The answer is shown below.</p></div>
+  <p id="following-content">Next section</p>
+  <script>
+    const button = document.getElementById('faq-1');
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-expanded', 'true');
+      document.getElementById('faq-a-1').hidden = false;
+    });
+  </script>
+</main>
+</body>
+</html>
+`;
+
+const pages = { '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -627,4 +718,30 @@ test('an as-loaded dialog is checked for vertical clipping', async () => {
   const { findings } = await audit(options('/as-loaded-clipped-dialog'));
   const clipped = findings.filter((f) => /clipped by the viewport/.test(f.message));
   assert.ok(clipped.length > 0, 'an as-loaded dialog running past the viewport must be reported');
+});
+
+test('FAQ disclosures are not treated as filter or menu controls', async () => {
+  const { findings } = await audit({ ...options('/faq-shift'), checks: ['filter-shift'] });
+  assert.deepEqual(findings, []);
+});
+
+test('a click that removes the marked content is a failed measurement, not a pass', async () => {
+  const { findings } = await audit({ ...options('/vanishing'), checks: ['filter-shift'] });
+  assert.equal(findings.length, 1, `expected one finding, got ${JSON.stringify(findings.map((f) => f.message))}`);
+  assert.match(findings[0].message, /could not be measured/);
+  assert.equal(findings[0].severity, 'error');
+});
+
+test('a page that never settles is a failed measurement, not a pass', async () => {
+  const { findings } = await audit({ ...options('/restless'), checks: ['filter-shift'] });
+  assert.equal(findings.length, 1, `expected one finding, got ${JSON.stringify(findings.map((f) => f.message))}`);
+  assert.match(findings[0].message, /still settling/);
+  assert.equal(findings[0].severity, 'error');
+});
+
+test('content that keeps moving after the click is a finding', async () => {
+  const { findings } = await audit({ ...options('/drifting'), checks: ['filter-shift'] });
+  assert.equal(findings.length, 1, `expected one finding, got ${JSON.stringify(findings.map((f) => f.message))}`);
+  assert.match(findings[0].message, /still moving/);
+  assert.equal(findings[0].severity, 'error');
 });
