@@ -415,9 +415,14 @@ main#main-content[tabindex="-1"]:focus {
 }
 
 .mobile-menu-head {
+  /* 31 Dec 2026: the list is one continuous column and the panel scrolls at
+     enlarged text, so the head stays put and the close button stays reachable. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
   --badge: max(84px, 3.5rem);
   --badge-start: calc(var(--menu-touch-target) + 4px);
-  position: relative;
   display: grid;
   justify-items: center;
   /* 15 Dec 2026: tightened (was 4px/5px) so the nine-item list with Gallery
@@ -4878,39 +4883,16 @@ main :is(a.button,button.button,.fayre-supporters__button,.event-list-cta--butto
   min-height: 0;
   --menu-touch-target: 44px;
   padding-bottom: max(8px, env(safe-area-inset-bottom));
-  overflow: visible;
+  /* 31 Dec 2026: a menu never pages. The rows are one continuous list and the
+     panel is the scroller, so nothing is ever cut off or paged away. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-.mobile-menu-panel [data-drawer-row][hidden], .mobile-menu-pager[hidden] { display: none; }
+.mobile-menu-panel [data-drawer-row][hidden] { display: none; }
 .mobile-menu nav a[data-drawer-row] { padding-block: 3px; }
 .mobile-menu-controls [data-theme-toggle] { width: var(--menu-touch-target); height: var(--menu-touch-target); }
 .mobile-menu-action { min-height: var(--menu-touch-target); margin-top: 6px; }
 .mobile-menu-panel :is([data-drawer-row], .mobile-menu-home, button):focus-visible { outline-offset: -3px; }
-.mobile-menu-pager {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 6px;
-  align-items: center;
-  text-align: center;
-  font-size: min(1rem, calc(12px + 0.25rem));
-  flex: 0 0 auto;
-  margin-top: auto;
-  border-top: 1px solid var(--line);
-  padding-top: 6px;
-}
-.mobile-menu-pager button {
-  min-height: var(--menu-touch-target);
-  min-width: var(--menu-touch-target);
-  padding: 2px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--ink);
-  background: var(--surface);
-  font: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.mobile-menu-pager button:disabled { color: var(--ink-soft); }
-.mobile-menu-resize-probe { position: absolute; inline-size: 1rem; block-size: 0; visibility: hidden; }
 
 @media (max-height: 520px) {
   /* The named home badge already identifies the site. Keep it, and give the
