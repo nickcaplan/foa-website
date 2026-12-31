@@ -557,7 +557,37 @@ const FAQ_SHIFT = `<!doctype html>
 </html>
 `;
 
-const pages = { '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+
+// A menu opener that says nothing about itself: aria-expanded and aria-controls
+// pointing at a role=menu, but no aria-haspopup and no filter wording.
+const CONTROLS_MENU_SHIFT = `<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: controls menu shift</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+#menu { margin-top: 0; }</style>
+</head>
+<body>
+<main>
+  <h1>Coming up</h1>
+  <button type="button" aria-expanded="false" aria-controls="menu" id="more">More actions</button>
+  <div id="menu" role="menu" hidden><button type="button">Edit</button></div>
+  <p id="following">First event</p>
+  <script>
+    const more = document.getElementById('more');
+    more.addEventListener('click', () => {
+      more.setAttribute('aria-expanded', 'true');
+      const menu = document.getElementById('menu');
+      menu.hidden = false;
+      menu.style.marginTop = '21px';
+    });
+  </script>
+</main>
+</body>
+</html>
+`;
+
+const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -744,4 +774,10 @@ test('content that keeps moving after the click is a finding', async () => {
   assert.equal(findings.length, 1, `expected one finding, got ${JSON.stringify(findings.map((f) => f.message))}`);
   assert.match(findings[0].message, /still moving/);
   assert.equal(findings[0].severity, 'error');
+});
+
+test('a menu opener with aria-controls and no aria-haspopup is still measured', async () => {
+  const { findings } = await audit({ ...options('/controls-menu-shift'), checks: ['filter-shift'] });
+  assert.equal(findings.length, 1, `expected the 21px shift to be reported, got ${JSON.stringify(findings.map((f) => f.message))}`);
+  assert.match(findings[0].message, /moved the content \d+px/);
 });
