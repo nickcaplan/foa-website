@@ -208,12 +208,12 @@ test.describe("mobile navigation", () => {
           expect(await rows.evaluateAll(links => links.map(link => link.getAttribute("href")))).toEqual(expected);
           const fit = await panel.evaluate((element) => ({ dx: element.scrollWidth - element.clientWidth, dy: element.scrollHeight - element.clientHeight }));
           expect(fit.dx).toBe(0);
-          // One list, no pages. Where the list cannot fit, the panel is the
-          // scroller: on the tallest phone at default text nothing overflows,
-          // and on a 568px phone the last row is reached by scrolling, not by
-          // turning a page.
-          if (scale === 100 && height >= 667) expect(fit.dy).toBe(0);
-          if (fit.dy > 0) expect(fit.dy).toBeGreaterThan(0);
+          // One list, no pages. At 390x844 every row fits at both text sizes, so
+          // nothing overflows. On a 320px phone the list is taller than the
+          // panel at every text size, and the panel scrolls: the last row is
+          // reached by scrolling, never by turning a page.
+          if (width === 320) expect(fit.dy).toBeGreaterThan(0);
+          else expect(fit.dy).toBe(0);
           // Nothing spills sideways or shrinks below a touch target, at any scroll position.
           for (const position of [0, 0.5, 1]) {
             await panel.evaluate((element, share) => { element.scrollTop = (element.scrollHeight - element.clientHeight) * share; }, position);

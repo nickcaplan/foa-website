@@ -65,11 +65,11 @@ for (const width of [320, 375, 390, 768, 1024]) {
         await page.getByRole("button", { name: "Open menu" }).click();
         const menu = page.getByRole("dialog", { name: "Site menu" });
         await expect(menu).toBeVisible();
-        const next = menu.getByRole("button", { name: "Next", exact: true });
-        for (let pageIndex = 0; await next.isVisible() && await next.isEnabled() && pageIndex < 10; pageIndex++) {
-          await next.click();
-        }
-        const previous = menu.getByRole("button", { name: "Previous", exact: true });
+        // 31 Dec 2026: the drawer is one continuous list and never pages, so the
+        // actions are reached by scrolling the panel rather than by turning a page.
+        await expect(menu.getByRole("button", { name: /^(Previous|Next)$/ })).toHaveCount(0);
+        const panel = menu.locator(".mobile-menu-panel");
+        await panel.evaluate((element) => element.scrollTo(0, element.scrollHeight));
         const navigation = menu.getByRole("navigation", { name: "Mobile navigation" });
         const about = navigation.getByRole("link", { name: "About the FOA" });
         const instagram = menu.getByRole("link", { name: /Instagram/ });
@@ -87,7 +87,7 @@ for (const width of [320, 375, 390, 768, 1024]) {
           await expect(link).toBeInViewport({ ratio: 0.99 }); // Fractional pixels round at the clip edge.
         }
         const layout = await menu.evaluate((root) => {
-          const panel = root.querySelector(".mobile-menu-panel")!;
+          const box = root.querySelector(".mobile-menu-panel")!;
           const nav = root.querySelector("nav")!.getBoundingClientRect();
           const arrow = root.querySelector("nav a:last-child svg")!.getBoundingClientRect();
           const pills = [...root.querySelectorAll(".mobile-menu-action")].map((el) => {
@@ -96,7 +96,7 @@ for (const width of [320, 375, 390, 768, 1024]) {
             const label = el.firstElementChild!.getBoundingClientRect();
             return { box: box.toJSON(), icon: icon.toJSON(), label: label.toJSON() };
           });
-          return { pills, nav: nav.toJSON(), arrow: arrow.toJSON(), overflow: panel.scrollWidth - panel.clientWidth };
+          return { pills, nav: nav.toJSON(), arrow: arrow.toJSON(), overflow: box.scrollWidth - box.clientWidth };
         });
         const [a, b] = layout.pills;
         expect(layout.overflow).toBeLessThanOrEqual(0);
@@ -122,15 +122,7 @@ for (const width of [320, 375, 390, 768, 1024]) {
         await page.keyboard.press("Tab");
         await expect(donate).toBeFocused();
         await page.keyboard.press("Tab");
-        if (await previous.isVisible()) {
-          await expect(previous).toBeFocused();
-          await page.keyboard.press("Tab");
-          await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
-          await page.keyboard.press("Shift+Tab");
-          await expect(previous).toBeFocused();
-        } else {
-          await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
-        }
+        await expect(menu.getByRole("link", { name: "The Friends of Ashley home", exact: true })).toBeFocused();
         await page.keyboard.press("Shift+Tab");
         await expect(donate).toBeFocused();
         await page.keyboard.press("Shift+Tab");
