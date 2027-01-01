@@ -64,11 +64,24 @@ const FAULTS = `<!doctype html>
   <p><a class="button" href="/open">Open event</a></p>
 
   <p>This is demo data for the review.</p>
+
+  <section class="quiz">
+    <h2>Quiz</h2>
+    <p>Question one: which city is the capital of France?</p>
+    <button type="button" id="reveal">Reveal all five</button>
+    <div style="height:900px"></div>
+  </section>
 </main>
 <footer>
   <p>Last updated: time unavailable</p>
 </footer>
 <script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    const answers = document.createElement('div');
+    answers.innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p><p>Answer three: Rome.</p><p>Answer four: Cairo.</p><p>Answer five: Oslo.</p>';
+    document.querySelector('main').appendChild(answers);
+  });
+
   document.getElementById('filter').addEventListener('click', (event) => {
     const menu = document.createElement('div');
     menu.textContent = 'All events, Grotto, Christmas Fayre';
@@ -120,6 +133,13 @@ const CLEAN = `<!doctype html>
     <button type="button" id="apps">Apps</button>
   </div>
 
+  <div class="card quiz">
+    <h2>Quiz</h2>
+    <p>Question one: which city is the capital of France?</p>
+    <button type="button" id="reveal">Reveal all five</button>
+    <div id="answers"></div>
+  </div>
+
   <div class="card">
     <h2>Christmas Fayre</h2>
     <p>Saturday 10th January, 10am to 2pm in the school hall.</p>
@@ -145,6 +165,10 @@ const CLEAN = `<!doctype html>
   <p>Last updated 27th December, 12:00</p>
 </footer>
 <script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p><p>Answer three: Rome.</p><p>Answer four: Cairo.</p><p>Answer five: Oslo.</p>';
+  });
+
   document.getElementById('filter').addEventListener('click', (event) => {
     const menu = document.createElement('div');
     menu.className = 'menu';
@@ -587,7 +611,392 @@ const CONTROLS_MENU_SHIFT = `<!doctype html>
 </html>
 `;
 
-const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
+const REVEAL_PAIR = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: two reveal controls</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two rounds</h1>
+
+  <section>
+    <h2>Round one</h2>
+    <p>Question one: which city is the capital of France?</p>
+    <button type="button" id="first">Reveal all five</button>
+    <div id="first-answers"></div>
+  </section>
+
+  <section>
+    <h2>Round two</h2>
+    <p>Question two: which city is the capital of Portugal?</p>
+    <button type="button" id="second">Reveal all five</button>
+    <div style="height:900px"></div>
+  </section>
+
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('first').addEventListener('click', () => {
+    document.getElementById('first-answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p><p>Answer three: Rome.</p><p>Answer four: Cairo.</p><p>Answer five: Oslo.</p>';
+  });
+  document.getElementById('second').addEventListener('click', () => {
+    const answers = document.createElement('div');
+    answers.innerHTML = '<p>Answer one: Lisbon.</p><p>Answer two: Porto.</p><p>Answer three: Braga.</p>';
+    document.querySelector('main').appendChild(answers);
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_BLOCKED = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: a reveal control that cannot be clicked</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  #cover { position: fixed; inset: 0; background: rgba(0,0,0,.01); z-index: 9; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<div id="cover"></div>
+<main>
+  <h1>Blocked reveal</h1>
+  <p>Question one: which city is the capital of France?</p>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div id="answers"></div>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_ANCHORED = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: a reveal where the control stays put</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 0; }
+  a { text-decoration: none; }
+  h1 { padding: 0 1rem; }
+  .bar { position: sticky; top: 0; background: #fff; padding: .5rem 1rem; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><button type="button" id="reveal">Reveal all five</button></div>
+  <h1>Anchored reveal</h1>
+  <section id="answers"></section>
+  <div style="height:2000px"></div>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The page moves, the control does not: it is sticky, so the reader keeps
+    // the control exactly where it was. The documented exception.
+    window.scrollBy(0, 400);
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_ANCHORED_BELOW = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: an excused scroll that still hides the answers</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 0; }
+  a { text-decoration: none; }
+  h1 { padding: 0 1rem; }
+  .bar { position: sticky; top: 0; background: #fff; padding: .5rem 1rem; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><button type="button" id="reveal">Reveal all five</button></div>
+  <h1>Anchored reveal, hidden answers</h1>
+  <div style="height:2000px"></div>
+  <section id="answers"></section>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The control does not move, so the scroll is excused; the answers still land
+    // far below the fold, and that is a finding of its own.
+    window.scrollBy(0, 400);
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_HIDDEN = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: answers that stay hidden</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hidden answers</h1>
+  <p>Question one: which city is the capital of France?</p>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div id="answers"></div>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The answers exist and have a box, but the reader cannot see them.
+    document.getElementById('answers').innerHTML = '<p style="visibility:hidden">Answer one: Paris.</p><p style="opacity:0">Answer two: Lisbon.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_EXPAND = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: expand everything</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Expand everything</h1>
+  <p>Question one: which city is the capital of France?</p>
+  <button type="button" id="reveal">Expand everything</button>
+  <div style="height:900px"></div>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    const answers = document.createElement('div');
+    answers.innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p>';
+    document.querySelector('main').appendChild(answers);
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_EXPANDED = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: a global reveal that expands each section</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two rounds</h1>
+  <button type="button" id="all">Reveal all five</button>
+  <section id="a">
+    <p>Question one: which city is the capital of France?</p>
+    <button type="button" class="round" aria-expanded="false">Reveal all five</button>
+    <div id="a-answers"></div>
+  </section>
+  <section id="b">
+    <p>Question two: which city is the capital of Portugal?</p>
+    <button type="button" class="round" aria-expanded="false">Reveal all five</button>
+    <div id="b-answers"></div>
+  </section>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('all').addEventListener('click', () => {
+    for (const id of ['a', 'b']) {
+      document.getElementById(id + '-answers').innerHTML = '<p>Answer one: Paris.</p>';
+      document.querySelector('#' + id + ' .round').setAttribute('aria-expanded', 'true');
+    }
+  });
+  for (const btn of document.querySelectorAll('.round')) {
+    btn.addEventListener('click', () => {
+      // Once the global reveal has filled this section, its own control flips the
+      // arrow and shows nothing new, which is exactly the false finding to avoid.
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      const box = document.getElementById(btn.closest('section').id + '-answers');
+      if (!open) box.innerHTML = '<p>Answer one: Paris.</p>';
+    });
+  }
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_DETAILS = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: answers inside a closed details element</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Closed answers</h1>
+  <p>Question one: which city is the capital of France?</p>
+  <button type="button" id="reveal">Reveal all five</button>
+  <details><summary>Answers</summary><div id="answers"></div></details>
+  <p>Last updated 27th December, 12:00</p>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The answers are in the page with a box and visible styles, but they sit in a
+    // closed details element, so the reader sees nothing.
+    document.getElementById('answers').innerHTML = '<p>Answer one: Paris.</p><p>Answer two: Lisbon.</p>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_DIV_SPAN = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: answers in a div and a span</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Div and span answers</h1>
+  <div class="q">Question one: which city is the capital of France?</div>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div id="answers"></div>
+  <div>Last updated 27th December, 12:00</div>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    document.getElementById('answers').innerHTML = '<div>Answer one: Paris.</div><span>Answer two: Lisbon.</span>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_DIV_SPAN_BELOW = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: div answers below the fold</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Div answers, below the fold</h1>
+  <div>Question one: which city is the capital of France?</div>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div style="height:900px"></div>
+  <div id="answers"></div>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    document.getElementById('answers').innerHTML = '<div>Answer one: Paris.</div><span>Answer two: Lisbon.</span>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const REVEAL_MIXED = `<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen rules fixture: visible answer text with a hidden child</title>
+<link rel="icon" href="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 1rem; }
+  a { text-decoration: none; }
+  button:focus-visible, a:focus-visible { outline: 2px solid blue; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mixed answers</h1>
+  <div>Question one: which city is the capital of France?</div>
+  <button type="button" id="reveal">Reveal all five</button>
+  <div id="answers"></div>
+  <div>Last updated 27th December, 12:00</div>
+</main>
+<script>
+  document.getElementById('reveal').addEventListener('click', () => {
+    // The answer is visible text in the div itself; the span beside it is hidden
+    // and must not suppress the text the reader can see.
+    document.getElementById('answers').innerHTML = '<div>Answer one: Paris.<span hidden>hint</span></div>';
+  });
+</script>
+</body>
+</html>
+`;
+
+const pages = { '/controls-menu-shift': CONTROLS_MENU_SHIFT, '/vanishing': VANISHING, '/restless': RESTLESS, '/drifting': DRIFTING, '/faq-shift': FAQ_SHIFT, '/as-loaded-stuck-dialog': AS_LOADED_STUCK_DIALOG, '/as-loaded-clipped-dialog': AS_LOADED_CLIPPED_DIALOG, '/expanded-on-load': EXPANDED_ON_LOAD, '/record-list': RECORD_LIST, '/record-duplicate': RECORD_DUPLICATE, '/blocked-opener': BLOCKED_OPENER, '/delayed-shift': DELAYED_SHIFT, '/native-details': NATIVE_DETAILS, '/stuck-menu': STUCK_MENU, '/same-site-link': SAME_SITE_LINK, '/test-wording': TEST_WORDING, '/phone-framed': PHONE_FRAMED, '/faults': FAULTS, '/clean': CLEAN, '/reveal-pair': REVEAL_PAIR, '/reveal-blocked': REVEAL_BLOCKED, '/reveal-anchored': REVEAL_ANCHORED, '/reveal-anchored-below': REVEAL_ANCHORED_BELOW, '/reveal-hidden': REVEAL_HIDDEN, '/reveal-expand': REVEAL_EXPAND, '/reveal-expanded': REVEAL_EXPANDED, '/reveal-details': REVEAL_DETAILS, '/reveal-div-span': REVEAL_DIV_SPAN, '/reveal-div-span-below': REVEAL_DIV_SPAN_BELOW, '/reveal-mixed': REVEAL_MIXED, '/phone-thresholds': PHONE_THRESHOLDS, '/desktop-thresholds': DESKTOP_THRESHOLDS };
 let server;
 let base;
 
@@ -619,6 +1028,87 @@ test('the faulty page trips every check', async () => {
   const hit = new Set(findings.map((f) => f.check));
   const missing = Object.keys(CHECKS).filter((name) => !hit.has(name));
   assert.deepEqual(missing, [], `checks that did not fire: ${missing.join(', ')}`);
+});
+
+test('revealing everything below the fold is a finding, with the distance', async () => {
+  const { findings } = await audit(options('/faults'));
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected one reveal-all finding, got ${hit.length}`);
+  assert.match(hit[0].message, /below the fold|scrolled the page/);
+  assert.equal(hit[0].rule, 23);
+});
+
+test('every reveal control on a route is checked, not just the first', async () => {
+  const { findings } = await audit(options('/reveal-pair'));
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the second control to be the finding, got ${hit.length}`);
+  assert.match(hit[0].message, /below the fold/);
+  assert.match(String(hit[0].elements?.[0] || ''), /second|section/i);
+});
+
+test('a reveal control that cannot be clicked is a finding, not a silent skip', async () => {
+  const { findings } = await audit({ ...options('/reveal-blocked'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected a click finding, got ${hit.length}`);
+  assert.match(hit[0].message, /could not click the reveal control/);
+});
+
+test('a reveal that scrolls the page is a finding even when the control stays put', async () => {
+  const { findings } = await audit({ ...options('/reveal-anchored'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the scroll finding, got ${hit.length}`);
+  assert.match(hit[0].message, /scrolled the page \d+px/);
+});
+
+test('a reveal is judged on the scroll and on where its content landed', async () => {
+  const { findings } = await audit({ ...options('/reveal-anchored-below'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 2, `expected both findings, got ${hit.length}`);
+  assert.match(hit.map((f) => f.message).join(' | '), /scrolled the page \d+px/);
+  assert.match(hit.map((f) => f.message).join(' | '), /below the fold/);
+});
+
+test('a reveal that leaves every answer hidden is a finding, not a pass', async () => {
+  const { findings } = await audit({ ...options('/reveal-hidden'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the nothing-visible finding, got ${hit.length}`);
+  assert.match(hit[0].message, /showed nothing visible/);
+});
+
+test('expand everything and open all are reveal controls too', async () => {
+  const { findings } = await audit({ ...options('/reveal-expand'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the expand-all control to be measured, got ${hit.length}`);
+  assert.match(hit[0].message, /below the fold/);
+});
+
+test('a per-section control already expanded by a global reveal is not clicked again', async () => {
+  const { findings } = await audit({ ...options('/reveal-expanded'), checks: ['reveal-all-in-view'] });
+  assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
+});
+
+test('answers inside a closed details element have not been revealed', async () => {
+  const { findings } = await audit({ ...options('/reveal-details'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the nothing-visible finding, got ${hit.length}`);
+  assert.match(hit[0].message, /showed nothing visible/);
+});
+
+test('a reveal that shows its answers in a div and a span counts as revealed', async () => {
+  const { findings } = await audit({ ...options('/reveal-div-span'), checks: ['reveal-all-in-view'] });
+  assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
+});
+
+test('div and span answers are located for the below-fold judgement too', async () => {
+  const { findings } = await audit({ ...options('/reveal-div-span-below'), checks: ['reveal-all-in-view'] });
+  const hit = findings.filter((f) => f.check === 'reveal-all-in-view');
+  assert.equal(hit.length, 1, `expected the below-fold finding, got ${hit.length}`);
+  assert.match(hit[0].message, /below the fold/);
+});
+
+test('visible answer text is not suppressed by a hidden child beside it', async () => {
+  const { findings } = await audit({ ...options('/reveal-mixed'), checks: ['reveal-all-in-view'] });
+  assert.deepEqual(findings.map((f) => `${f.check}: ${f.message}`), []);
 });
 
 test('the clean page has no findings', async () => {
