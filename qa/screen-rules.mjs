@@ -57,10 +57,11 @@ export const CHECKS = {
   'filter-label': { severity: 'error', rule: 16, summary: 'A filter control is labelled "Filter"' },
   'demo-wording': { severity: 'error', rule: 17, summary: 'UI copy says "test" or "demo"' },
   'phone-inset': { severity: 'error', rule: 20, summary: 'A phone view on a card is cropped, stretched, in the wrong theme or too small' },
+  'reveal-all-in-view': { severity: 'error', rule: 23, summary: 'Revealing everything leaves the new content below the fold or scrolls the page' },
   'interactive-state': { severity: 'error', rule: 22, summary: 'An opened menu, dialog or expanded row overflows the viewport, cannot be dismissed, or was not captured for review' },
 };
 const DEFAULT_CHECKS = Object.keys(CHECKS);
-const INTERACTION_CHECKS = new Set(['filter-shift', 'focus-pointer', 'interactive-state']);
+const INTERACTION_CHECKS = new Set(['filter-shift', 'focus-pointer', 'interactive-state', 'reveal-all-in-view']);
 
 function normalise(text) {
   return String(text)
@@ -429,10 +430,6 @@ function findingsFor(page, name) {
   if (name === 'filter-label') {
     for (const c of page.data.controls) {
       const label = normalise(c.label);
-      // Recorded exception, rule 16: Nick asked for a visible italic prompt on
-      // the clubs filter button when nothing is picked (30 Dec 2026), and for
-      // that button to keep the accessible name "Filters" for a screen reader.
-      if (/\bclubs-filter-toggle\b/.test(c.classes)) continue;
       if (/^filters?$/.test(label) || /^filter by\b/.test(label)) {
         add(`filter control is labelled "${c.label}"`, { elements: [c.path] });
       }
@@ -560,6 +557,145 @@ async function interactionFindings(page, name, browserPage) {
       }
       await browserPage.evaluate(() => document.querySelectorAll('[data-screen-rules-mark]').forEach((el) => el.removeAttribute('data-screen-rules-mark'))).catch(() => {});
       await browserPage.keyboard.press('Escape').catch(() => {});
+    }
+  }
+
+  if (name === 'reveal-all-in-view') {
+    // 31 Dec 2026 (Nick): "Reveal all 5 shouldn't involve scrolling down". A
+    // control that reveals everything at once has to leave what it revealed on
+    // screen, without moving the reader or making them scroll, and a control
+    // that shows nothing at all is broken.
+    // A control that is already expanded would collapse on a click, so it is not
+    // a reveal to measure; a page that expands everything first must not make its
+    // own per-section reveals look broken.
+    const triggers = page.data.controls.filter((c) => c.tag === 'button' && !c.href && c.ariaExpanded !== 'true'
+      && /(reveal|show|expand|open)\s+(all|everything|every|the\s+rest)|all\s+(answers|responses)/i.test(c.label));
+
+    // Condition waits, not fixed sleeps: settle until the scroll position and the
+    // visible-block count have both stopped changing.
+    const settle = async () => {
+      const started = Date.now();
+      let last = null;
+      while (Date.now() - started < 3000) {
+        const now = await browserPage.evaluate(() => {
+          const root = document.querySelector('main') || document.body;
+          const running = document.getAnimations().filter((a) => a.playState === 'running').length;
+          const count = [...root.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().height > 8 && (n.textContent || '').trim()).length;
+          return `${Math.round(scrollY)}:${running}:${count}`;
+        }).catch(() => null);
+        if (now === last) return;
+        last = now;
+        await browserPage.waitForTimeout(60);
+      }
+    };
+
+    for (const trigger of triggers) {
+      // A fresh load per control: a reveal that expands the page must not change
+      // what the next control's click is measured against.
+      await browserPage.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+      // Re-read the control's state at click time: a page whose "reveal all" has
+      // already expanded its sections would otherwise have each per-section
+      // control collapse on the click and look like a reveal that shows nothing.
+      const expandedNow = await browserPage.evaluate((sel) => document.querySelector(sel)?.getAttribute('aria-expanded'), trigger.path).catch(() => null);
+      if (expandedNow === 'true') continue;
+      await browserPage.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'center' }), trigger.path).catch(() => {});
+      await settle();
+      const before = await browserPage.evaluate((sel) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const root = document.querySelector('main') || document.body;
+        const shown = (node) => {
+          const r = node.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return false;
+          if (node.closest('[hidden],[aria-hidden="true"],details:not([open])')) return false;
+          let walk = node;
+          while (walk && walk !== root) {
+            const style = getComputedStyle(walk);
+            if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+            walk = walk.parentElement;
+          }
+          return true;
+        };
+        const contentNodes = (root) => {
+          // Any element the reader can see that carries its own text or media, not
+          // a fixed list of tags: a reveal may show a div, a span, a definition
+          // list or an image, and all of them count.
+          const media = /^(IMG|PICTURE|VIDEO|SVG|CANVAS)$/;
+          // An element counts when it holds text of its own or is media. Text in a
+          // child belongs to that child, and a hidden child never suppresses the
+          // visible text around it.
+          return [...root.querySelectorAll('*')].filter((node) => {
+            if (media.test(node.tagName)) return true;
+            return [...node.childNodes].some((child) => child.nodeType === 3 && (child.textContent || '').trim());
+          });
+        };
+        contentNodes(root).forEach((node) => {
+          node.setAttribute('data-sr-known', '');
+          if (shown(node)) node.setAttribute('data-sr-was', '');
+        });
+        const ownText = (node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent || '').join(' ');
+        const text = contentNodes(root).filter(shown).map(ownText).join(' ').replace(/\s+/g, ' ').trim();
+        return { scrollY: Math.round(scrollY), text };
+      }, trigger.path);
+      if (!before) continue;
+      const clean = () => browserPage.evaluate(() => document.querySelectorAll('[data-sr-known]').forEach((el) => { el.removeAttribute('data-sr-known'); el.removeAttribute('data-sr-was'); })).catch(() => {});
+      try {
+        // A real click, so a control that something covers or that cannot be
+        // clicked is reported rather than measured as a pass.
+        await browserPage.click(trigger.path, { timeout: 2000 });
+      } catch {
+        await clean();
+        add(`could not click the reveal control "${trigger.label.slice(0, 40)}", so its reveal was never measured`, { elements: [trigger.path] });
+        continue;
+      }
+      await settle();
+      const after = await browserPage.evaluate((beforeText) => {
+        const root = document.querySelector('main') || document.body;
+        const shown = (node) => {
+          const r = node.getBoundingClientRect();
+          if (r.width < 1 || r.height < 1) return false;
+          if (node.closest('[hidden],[aria-hidden="true"],details:not([open])')) return false;
+          let walk = node;
+          while (walk && walk !== root) {
+            const style = getComputedStyle(walk);
+            if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return false;
+            walk = walk.parentElement;
+          }
+          return true;
+        };
+        // Newly added nodes have no marker; unhidden ones have the marker but no
+        // record of having been visible. An answer still hidden or transparent
+        // counts as neither.
+        const contentNodes = (root) => {
+          // Any element the reader can see that carries its own text or media, not
+          // a fixed list of tags: a reveal may show a div, a span, a definition
+          // list or an image, and all of them count.
+          const media = /^(IMG|PICTURE|VIDEO|SVG|CANVAS)$/;
+          // An element counts when it holds text of its own or is media. Text in a
+          // child belongs to that child, and a hidden child never suppresses the
+          // visible text around it.
+          return [...root.querySelectorAll('*')].filter((node) => {
+            if (media.test(node.tagName)) return true;
+            return [...node.childNodes].some((child) => child.nodeType === 3 && (child.textContent || '').trim());
+          });
+        };
+        const fresh = contentNodes(root)
+          .filter((node) => !node.hasAttribute('data-sr-was') && shown(node))
+          .map((node) => node.getBoundingClientRect())
+          .sort((a, b) => a.top - b.top);
+        const ownText = (node) => [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent || '').join(' ');
+        const text = contentNodes(root).filter(shown).map(ownText).join(' ').replace(/\s+/g, ' ').trim();
+        return { scrollY: Math.round(scrollY), changed: text !== beforeText, revealed: fresh.length, firstTop: fresh.length ? Math.round(fresh[0].top) : null, viewport: Math.round(innerHeight) };
+      }, before.text);
+      await clean();
+      if (after.scrollY !== before.scrollY) {
+        add(`revealing everything scrolled the page ${after.scrollY - before.scrollY}px`, { elements: [trigger.path] });
+      }
+      if (!after.changed && after.revealed === 0) {
+        add('revealing everything showed nothing visible, so the control revealed no content', { elements: [trigger.path] });
+      } else if (after.revealed > 0 && after.firstTop !== null && after.firstTop > after.viewport - 1) {
+        add(`revealing everything put the first new item ${after.firstTop - after.viewport}px below the fold`, { elements: [trigger.path] });
+      }
     }
   }
 
